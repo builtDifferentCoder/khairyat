@@ -90,7 +90,7 @@ test.describe("landing page", () => {
     expect(outline).not.toBe("none");
   });
 
-  test("waitlist form shows errors, then the success message (UI only)", async ({ page }) => {
+  test("waitlist form shows errors, then the success message", async ({ page }, testInfo) => {
     await page.goto("/");
     const form = page.locator("#waitlist");
     await form.getByRole("button", { name: "Join the waitlist" }).click();
@@ -98,7 +98,7 @@ test.describe("landing page", () => {
     await expect(form.getByLabel("Your name")).toBeFocused();
 
     await form.getByLabel("Your name").fill("Ayesha Khan");
-    await form.getByLabel("Your email").fill("ayesha@example.com");
+    await form.getByLabel("Your email").fill(`home-${testInfo.project.name}-${Date.now()}@example.com`);
     await form.getByLabel("Your WhatsApp number").fill("+971 50 123 4567");
     await form.getByLabel("Where do you live?").selectOption("UAE");
     await form.getByLabel("Where does your parent live?").fill("Lahore");

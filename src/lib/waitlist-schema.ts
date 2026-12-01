@@ -37,3 +37,14 @@ export function fieldErrors(error: z.ZodError): FieldErrors {
   }
   return out;
 }
+
+// TODO(copy): these two messages are not in docs/content.md; written for the owner to confirm.
+export const TRY_AGAIN_MESSAGE = "Sorry, we couldn’t save your details right now. Please try again later.";
+export const DUPLICATE_MESSAGE = "You’re already on the list with this email. We’ll be in touch.";
+
+/** Honeypot input name. Real people never see or fill it. */
+export const HONEYPOT = "company";
+
+/** Success message, word for word from docs/content.md. */
+export const SUCCESS_MESSAGE =
+  "You’re on the list. We’ll message you on WhatsApp when Khairiyat opens in your area.";
