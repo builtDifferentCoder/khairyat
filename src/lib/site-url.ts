@@ -1,13 +1,28 @@
+import type { Metadata } from "next";
+import { DEFAULT_LOCALE, LOCALE_CODES } from "@/i18n/locales";
+import { SITE_URL } from "./site";
+
 /**
- * The public site URL, used for metadata, sitemap and robots.
- * 1. NEXT_PUBLIC_SITE_URL, once the custom domain is live (e.g. https://khairyat.com)
- * 2. Vercel's production domain (set automatically on Vercel)
- * 3. localhost for development and tests
+ * The public site URL, used for metadata, canonical links, the sitemap and robots.
+ * Always https://khairyat.com, unless NEXT_PUBLIC_SITE_URL overrides it.
  */
 export function siteUrl(): URL {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL;
-  if (explicit) return new URL(explicit);
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (vercel) return new URL(`https://${vercel}`);
-  return new URL("http://localhost:3000");
+  return new URL(process.env.NEXT_PUBLIC_SITE_URL || SITE_URL);
+}
+
+/** "/privacy" in "ur" -> "/ur/privacy"; English has no prefix. */
+export function localizedPath(locale: string, path: string): string {
+  if (locale === DEFAULT_LOCALE) return path;
+  return path === "/" ? `/${locale}` : `/${locale}${path}`;
+}
+
+/** Canonical URL for this page in this language, plus links to the other languages. */
+export function pageAlternates(locale: string, path: string): Metadata["alternates"] {
+  return {
+    canonical: localizedPath(locale, path),
+    languages: {
+      ...Object.fromEntries(LOCALE_CODES.map((l) => [l, localizedPath(l, path)])),
+      "x-default": path,
+    },
+  };
 }

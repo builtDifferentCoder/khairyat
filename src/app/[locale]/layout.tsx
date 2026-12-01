@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     // The share image lives at /opengraph-image (outside the locale segment), so link it explicitly.
     openGraph: {
       type: "website",
-      siteName: "Khairiyat",
+      siteName: "Khairyat",
       title,
       description,
       locale,
@@ -34,9 +34,6 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     },
     twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
     icons: { icon: [{ url: "/icon", type: "image/png", sizes: "64x64" }] },
-    alternates: {
-      languages: Object.fromEntries(LOCALE_CODES.map((l) => [l, l === routing.defaultLocale ? "/" : `/${l}`])),
-    },
   };
 }
 

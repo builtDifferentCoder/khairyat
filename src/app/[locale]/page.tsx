@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { Closing } from "@/components/sections/Closing";
 import { Faq } from "@/components/sections/Faq";
@@ -9,6 +10,12 @@ import { NoReplyTimeline } from "@/components/sections/NoReplyTimeline";
 import { Pricing } from "@/components/sections/Pricing";
 import { WaitlistForm } from "@/components/sections/WaitlistForm";
 import { WeekGrid } from "@/components/sections/WeekGrid";
+import { pageAlternates } from "@/lib/site-url";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  return { alternates: pageAlternates(locale, "/") };
+}
 
 /** Section order from docs/content.md. Bands alternate (never more than two in a row). */
 export default async function Home({ params }: PageProps<"/[locale]">) {

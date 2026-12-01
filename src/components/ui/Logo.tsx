@@ -14,24 +14,22 @@ function DottedI() {
 }
 
 /**
- * Wordmark: "khairiyat" in Schibsted Grotesk Bold, lowercase, primary colour,
- * with madder dots replacing the dots of the i's. No icon, no emoji.
+ * Wordmark: "khairyat" in Schibsted Grotesk Bold, lowercase, primary colour,
+ * with a madder dot replacing the dot of the i. No icon, no emoji.
  * Always rendered LTR, even on RTL pages.
  */
 export function Logo({ className }: { className?: string }) {
   return (
     <span
       role="img"
-      aria-label="Khairiyat"
+      aria-label="Khairyat"
       dir="ltr"
       className={cn("inline-flex items-baseline font-sans font-bold leading-none tracking-heading text-primary", className)}
     >
       <span aria-hidden="true" className="inline-flex items-baseline">
         {"kha"}
         <DottedI />
-        {"r"}
-        <DottedI />
-        {"yat"}
+        {"ryat"}
       </span>
     </span>
   );

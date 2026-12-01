@@ -19,7 +19,7 @@ import { tokens } from "@/styles/tokens";
 import { SegmentedDemo } from "./SegmentedDemo";
 
 export const metadata: Metadata = {
-  title: "UI review — Khairiyat",
+  title: "UI review — Khairyat",
   robots: { index: false, follow: false },
 };
 
