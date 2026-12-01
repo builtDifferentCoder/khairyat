@@ -18,7 +18,7 @@ export default function Home() {
       >
         Skip to content
       </a>
-      <Nav />
+      <Nav onHome />
       <main id="main">
         <Hero />
         <HowItWorks />
