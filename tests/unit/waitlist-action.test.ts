@@ -28,6 +28,7 @@ describe("joinWaitlist server action", () => {
   beforeEach(() => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-service-role-key");
+    vi.stubEnv("SUPABASE_SERVICE_KEY", "");
     vi.stubEnv("WAITLIST_FAKE_STORE", "");
     insert.mockReset().mockResolvedValue({ error: null });
     vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -78,6 +79,13 @@ describe("joinWaitlist server action", () => {
     expect(await joinWaitlist(idle, form())).toMatchObject({ status: "error", message: TRY_AGAIN_MESSAGE });
     insert.mockRejectedValue(new Error("network down"));
     expect(await joinWaitlist(idle, form())).toMatchObject({ status: "error", message: TRY_AGAIN_MESSAGE });
+  });
+
+  it("accepts SUPABASE_SERVICE_KEY as an alias for the service role key", async () => {
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+    vi.stubEnv("SUPABASE_SERVICE_KEY", "alias-key");
+    expect(await joinWaitlist(idle, form())).toEqual({ status: "success" });
+    expect(insert).toHaveBeenCalled();
   });
 
   it("does not crash when the Supabase env vars are missing, and logs a warning", async () => {
