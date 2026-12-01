@@ -11,17 +11,20 @@ type SegmentedControlProps<T extends string> = {
   options: ReadonlyArray<SegmentOption<T>>;
   value: T;
   onChange: (value: T) => void;
+  /** Id of helper text that describes the choice. */
+  describedBy?: string;
   className?: string;
 };
 
 const NAV_KEYS = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"];
 
-/** A single-choice toggle (radio group semantics with arrow-key navigation). */
+/** A single-choice toggle with mono labels (radio group semantics with arrow-key navigation). */
 export function SegmentedControl<T extends string>({
   label,
   options,
   value,
   onChange,
+  describedBy,
   className,
 }: SegmentedControlProps<T>) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -30,11 +33,15 @@ export function SegmentedControl<T extends string>({
     if (!NAV_KEYS.includes(event.key)) return;
     event.preventDefault();
     const last = options.length - 1;
+    // In RTL, ArrowLeft moves forward.
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    const forwardKey = rtl ? "ArrowLeft" : "ArrowRight";
+    const backKey = rtl ? "ArrowRight" : "ArrowLeft";
     let next = index;
     if (event.key === "Home") next = 0;
     else if (event.key === "End") next = last;
-    else if (event.key === "ArrowRight" || event.key === "ArrowDown") next = index === last ? 0 : index + 1;
-    else next = index === 0 ? last : index - 1;
+    else if (event.key === forwardKey || event.key === "ArrowDown") next = index === last ? 0 : index + 1;
+    else if (event.key === backKey || event.key === "ArrowUp") next = index === 0 ? last : index - 1;
     onChange(options[next].value);
     refs.current[next]?.focus();
   }
@@ -43,7 +50,8 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("inline-flex w-fit max-w-full flex-wrap gap-1 rounded-pill border-thin border-line-300 bg-paper-0 p-1", className)}
+      aria-describedby={describedBy}
+      className={cn("inline-flex w-fit gap-1 rounded-sm border border-border-strong bg-surface p-1", className)}
     >
       {options.map((option, index) => {
         const selected = option.value === value;
@@ -60,8 +68,8 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(option.value)}
             onKeyDown={(e) => onKeyDown(e, index)}
             className={cn(
-              "rounded-pill px-4 py-2 text-md font-medium transition-colors duration-base ease-standard",
-              selected ? "bg-green-50 text-green-700" : "text-ink-700 hover:text-ink-900",
+              "min-w-16 rounded-sm px-4 py-2 font-mono text-sm font-medium transition-colors duration-base ease-standard",
+              selected ? "bg-primary-soft text-primary" : "text-text-muted hover:text-text",
             )}
           >
             {option.label}

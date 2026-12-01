@@ -1,14 +1,15 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 
 export type ButtonVariant = "primary" | "secondary";
 
 const base =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-md px-6 text-md font-semibold no-underline transition-colors duration-fast ease-standard disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
+  "inline-flex h-control items-center justify-center gap-2 rounded-sm px-5 text-md font-semibold no-underline transition-colors duration-fast ease-standard disabled:cursor-not-allowed disabled:opacity-60";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-green-700 text-paper-0 hover:bg-green-800 active:bg-green-800",
-  secondary: "border-thick border-green-700 bg-transparent text-green-700 hover:bg-green-50",
+  primary: "bg-primary text-on-primary hover:bg-primary-hover",
+  secondary: "border border-border-strong bg-transparent text-text hover:bg-bg-subtle",
 };
 
 export function buttonClasses(variant: ButtonVariant = "primary", className?: string): string {
@@ -21,13 +22,15 @@ export function Button({ variant = "primary", className, type = "button", ...pro
   return <button type={type} className={buttonClasses(variant, className)} {...props} />;
 }
 
-type ButtonLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
+type ButtonLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
   href: string;
   variant?: ButtonVariant;
   children: ReactNode;
 };
 
-/** A link styled as a button (for in-page anchors and navigation). */
-export function ButtonLink({ variant = "primary", className, ...props }: ButtonLinkProps) {
-  return <a className={buttonClasses(variant, className)} {...props} />;
+/** A link styled as a button. Paths ("/privacy") keep the current language; anchors ("#waitlist") stay on the page. */
+export function ButtonLink({ variant = "primary", className, href, ...props }: ButtonLinkProps) {
+  const classes = buttonClasses(variant, className);
+  if (href.startsWith("/")) return <Link href={href} className={classes} {...props} />;
+  return <a href={href} className={classes} {...props} />;
 }

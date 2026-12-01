@@ -7,12 +7,12 @@ export function SegmentedDemo() {
   const [value, setValue] = useState<"pkr" | "usd">("pkr");
   return (
     <SegmentedControl
-      label="Pricing currency"
+      label="Currency"
       value={value}
       onChange={setValue}
       options={[
-        { value: "pkr", label: "Pakistan (PKR)" },
-        { value: "usd", label: "Outside Pakistan (USD)" },
+        { value: "pkr", label: "PKR" },
+        { value: "usd", label: "USD" },
       ]}
     />
   );
