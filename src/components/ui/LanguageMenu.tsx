@@ -19,7 +19,8 @@ export function LanguageMenu({ label, placement }: { label: string; placement?: 
 
   return (
     <MenuButton
-      label={label}
+      // Include the visible code (EN/UR) in the name so speech users can say what they see.
+      label={`${label} ${localeConfig(locale).short}`}
       placement={placement}
       value={locale}
       options={ENABLED_LOCALES.map((l) => ({ value: l.code, label: l.name, lang: l.code, dir: l.dir }))}

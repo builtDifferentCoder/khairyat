@@ -59,12 +59,12 @@
     margin-top: var(--spacing-2);
   }
   & a {
-    color: var(--color-primary);
+    color: var(--k-primary);
     text-decoration: underline;
     text-underline-offset: var(--spacing-1);
   }
   & strong {
-    color: var(--color-text);
+    color: var(--k-text);
     font-weight: var(--font-weight-semibold);
   }
 }
@@ -85,8 +85,8 @@
     }
   }
   body {
-    background-color: var(--color-bg);
-    color: var(--color-text);
+    background-color: var(--k-bg);
+    color: var(--k-text);
     font-family: var(--font-sans);
     font-size: var(--text-md);
     line-height: var(--leading-normal);
@@ -99,13 +99,13 @@
   h1,
   h2,
   h3 {
-    color: var(--color-text);
+    color: var(--k-text);
     font-weight: var(--font-weight-bold);
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-heading);
   }
   :focus-visible {
-    outline: var(--border-strong) solid var(--color-primary);
+    outline: var(--border-strong) solid var(--k-primary);
     outline-offset: var(--border-strong);
   }
   /* Urdu: Nastaliq for Urdu text, our sans for any Latin mixed in. */

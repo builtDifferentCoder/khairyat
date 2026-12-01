@@ -26,7 +26,7 @@ export async function Nav({ onHome = false }: { onHome?: boolean }) {
         {t("skip")}
       </a>
       <Container className="flex h-16 items-center justify-between gap-2">
-        <Link href="/" aria-label={t("home")} className="no-underline">
+        <Link href="/" className="no-underline">
           <Logo className="text-xl md:text-2xl" />
         </Link>
         <nav aria-label={t("main")} className="flex items-center gap-1 md:gap-2">
@@ -44,9 +44,12 @@ export async function Nav({ onHome = false }: { onHome?: boolean }) {
             label={t("appearance")}
             optionLabels={{ system: t("themes.system"), light: t("themes.light"), dark: t("themes.dark") }}
           />
-          <ButtonLink href={href("#waitlist")} className="ms-1 px-3 text-sm whitespace-nowrap md:px-5 md:text-md">
-            {t("cta")}
-          </ButtonLink>
+          {/* Phones: the hero button sits right below, and longer languages would not fit. */}
+          <div className="ms-1 hidden md:block">
+            <ButtonLink href={href("#waitlist")} className="whitespace-nowrap">
+              {t("cta")}
+            </ButtonLink>
+          </div>
         </nav>
       </Container>
     </header>

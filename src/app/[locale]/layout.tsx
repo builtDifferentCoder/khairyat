@@ -7,6 +7,7 @@ import { routing } from "@/i18n/routing";
 import { mono, nastaliq, sans } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site-url";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { ThemeSync } from "@/components/ui/ThemeSync";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -22,8 +23,17 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     metadataBase: siteUrl(),
     title,
     description,
-    openGraph: { type: "website", siteName: "Khairiyat", title, description, locale },
-    twitter: { card: "summary_large_image", title, description },
+    // The share image lives at /opengraph-image (outside the locale segment), so link it explicitly.
+    openGraph: {
+      type: "website",
+      siteName: "Khairiyat",
+      title,
+      description,
+      locale,
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: t("ogAlt") }],
+    },
+    twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
+    icons: { icon: [{ url: "/icon", type: "image/png", sizes: "64x64" }] },
     alternates: {
       languages: Object.fromEntries(LOCALE_CODES.map((l) => [l, l === routing.defaultLocale ? "/" : `/${l}`])),
     },
@@ -53,6 +63,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="min-h-full">
+        <ThemeSync />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>
