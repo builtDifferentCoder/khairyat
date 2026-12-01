@@ -1,4 +1,4 @@
-# Khairiyat — Design Guide v2: "Indigo & Madder"
+# Khairyat — Design Guide v2: "Indigo & Madder"
 
 `design/tokens.json` holds the values; this guide says how to use them. There are no image mockups: **this guide + the tokens are the design.** If something isn't covered here, choose the plainer option and flag it in the report.
 
@@ -65,7 +65,7 @@ v1 (cream background, giant serif headline, rounded phone card, warm accent) was
 3. **Escalation timeline:** a vertical list with times in a mono left column (09:00, 11:00, 13:00, 14:00) and plain-English events on the right; the line segment turns `warn` and then `alert`.
 4. **Chat preview:** a simple chat panel (not a phone frame) on a `surface` card with a hairline border, using `chat-in` / `chat-out` bubbles. Its language follows the site's locale (English on the English site). It appears in "How it works", not the hero.
 5. **Pricing:** a two-column comparison **table** (Basic | Family) with rows for each feature and mono prices, a PKR/USD segmented control above it, and the Family column marked by a 2px `primary` top border, not a "Most popular" pill.
-6. **Logo:** the wordmark "khairiyat" in Schibsted Grotesk Bold, lowercase, `primary`, with a small madder dot replacing the dot of the i (built as SVG). No icon or emoji.
+6. **Logo:** the wordmark "khairyat" in Schibsted Grotesk Bold, lowercase, `primary`, with a small madder dot replacing the dot of the i (built as SVG). No icon or emoji.
 7. **Ajrak band:** one original, simple geometric repeat (a star-in-square jaal grid drawn as SVG with hairline strokes in `border`/`primary` at low contrast), used ONCE as a 24px-tall band above the footer. It must be original geometry; don't trace real ajrak blocks.
 
 ## Components

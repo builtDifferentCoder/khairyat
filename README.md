@@ -1,4 +1,4 @@
-# Khairiyat
+# Khairyat
 
 A daily WhatsApp check-in for parents who live alone. Every morning the parent
 gets one message; if they don't reply, their children are alerted.

@@ -1,8 +1,8 @@
-# CLAUDE.md — Khairiyat
+# CLAUDE.md — Khairyat
 
 ## What this is
 
-Khairiyat sends an elderly parent one WhatsApp message every morning ("Are you okay?" + buttons). If they don't reply, it alerts their children. The child pays: Rs 499/month in Pakistan or $5.99/month abroad. The parent installs nothing.
+Khairyat sends an elderly parent one WhatsApp message every morning ("Are you okay?" + buttons). If they don't reply, it alerts their children. The child pays: Rs 499/month in Pakistan or $5.99/month abroad. The parent installs nothing.
 
 The owner is non-technical and does not review code. **You are expected to work autonomously:** plan, build, test, push, and report. Only stop to ask when a rule below says so.
 

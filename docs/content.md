@@ -1,10 +1,10 @@
-# Khairiyat — Website Copy v2 (English = source language)
+# Khairyat — Website Copy v2 (English = source language)
 
 This file is the source for `messages/en.json`. Use it word for word; don't invent claims, numbers or testimonials. Missing copy → `TODO(copy)`. Other languages are translations of `en.json` (see "Translations" at the end).
 
 ## Meta
 
-- Title: Khairiyat — A daily WhatsApp check-in for parents who live alone
+- Title: Khairyat — A daily WhatsApp check-in for parents who live alone
 - Description: Every morning your parent gets one WhatsApp message. One tap says they're fine. If they don't reply, you'll know within hours, not days.
 
 ## Nav
@@ -36,7 +36,7 @@ This file is the source for `messages/en.json`. Use it word for word; don't inve
 
 ### Chat preview (follows the site language; English shown here)
 
-- Header: Khairiyat
+- Header: Khairyat
 - Incoming, 09:00: Assalam o Alaikum Ammi! How are you today? Tap a button below.
 - Buttons: I'm fine 👍 · Need help
 - Outgoing (parent), 09:12: I'm fine 👍
@@ -79,9 +79,9 @@ This file is the source for `messages/en.json`. Use it word for word; don't inve
 
 ## 05 Questions
 
-- **Does my parent need a smartphone?** They need WhatsApp. If they can reply in a family group, they can use Khairiyat.
+- **Does my parent need a smartphone?** They need WhatsApp. If they can reply in a family group, they can use Khairyat.
 - **Which languages?** Messages to parents in English and Urdu at launch, with Hindi and Punjabi next. This website is in English; use the language menu to switch.
-- **Is this an emergency service?** No. Khairiyat tells you when your parent hasn't replied. It doesn't contact emergency services or doctors. In an emergency, call 1122 in Pakistan or your local emergency number.
+- **Is this an emergency service?** No. Khairyat tells you when your parent hasn't replied. It doesn't contact emergency services or doctors. In an emergency, call 1122 in Pakistan or your local emergency number.
 - **What if my parent forgets one morning?** They get a gentle reminder first. You're only alerted if they still haven't replied by the time you chose.
 - **Can my siblings join?** Yes. On the Family plan, up to 5 people get alerts and see the weekly view.
 - **What do you do with our data?** We store names, phone numbers and check-in replies, nothing more. We never sell data or send marketing to your parent.
@@ -92,7 +92,7 @@ This file is the source for `messages/en.json`. Use it word for word; don't inve
 - Heading: Be first when we open.
 - Fields: Your name · Email · Your WhatsApp number · Where you live (Pakistan, UAE, Saudi Arabia, UK, USA, Canada, Other) · Your parent's city
 - Button: Join the waitlist
-- Success: You're on the list. We'll message you on WhatsApp when Khairiyat opens.
+- Success: You're on the list. We'll message you on WhatsApp when Khairyat opens.
 - Error: Something went wrong. Please try again in a minute.
 
 ## Closing line
@@ -102,10 +102,10 @@ This file is the source for `messages/en.json`. Use it word for word; don't inve
 
 ## Footer
 
-- khairiyat · Privacy · Terms · hello@khairiyat.com `TODO(copy): confirm email`
+- khairyat · Privacy · Terms · hello@khairyat.com
 - Language menu · Appearance menu
-- Line: Khairiyat is not an emergency or medical service.
-- © 2026 Khairiyat
+- Line: Khairyat is not an emergency or medical service.
+- © 2026 Khairyat
 
 ---
 

@@ -17,7 +17,7 @@ const eslintConfig = defineConfig([
           noStrings: false,
           ignoreProps: true,
           // Brand name and symbols only.
-          allowedStrings: ["Khairiyat", "khairiyat", "·", "—", "–", "/", "+", "-", ":", "|"],
+          allowedStrings: ["Khairyat", "khairyat", "·", "—", "–", "/", "+", "-", ":", "|"],
         },
       ],
     },
