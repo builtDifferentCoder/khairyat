@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toE164 } from "@/lib/phone";
-import { fieldErrors, MESSAGES, waitlistFields } from "@/lib/waitlist-schema";
+import { fieldErrors, waitlistFields } from "@/lib/waitlist-schema";
 
 const valid = {
   name: "Ayesha Khan",
@@ -17,15 +17,15 @@ describe("waitlist validation", () => {
     expect(result.data?.email).toBe("ayesha@example.com");
   });
 
-  it("reports one message per missing field", () => {
+  it("reports one error code per invalid field (translated in the UI)", () => {
     const result = waitlistFields.safeParse({ name: " ", email: "nope", whatsapp: "abc", country: "Mars", city: "" });
     expect(result.success).toBe(false);
     expect(fieldErrors(result.error!)).toEqual({
-      name: MESSAGES.name,
-      email: MESSAGES.email,
-      whatsapp: MESSAGES.whatsapp,
-      country: MESSAGES.country,
-      city: MESSAGES.city,
+      name: "name",
+      email: "email",
+      whatsapp: "whatsapp",
+      country: "country",
+      city: "city",
     });
   });
 

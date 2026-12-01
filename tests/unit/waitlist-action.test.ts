@@ -6,7 +6,6 @@ const createClient = vi.fn(() => ({ from }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => createClient() }));
 
 const { joinWaitlist } = await import("@/app/actions/waitlist");
-const { DUPLICATE_MESSAGE, TRY_AGAIN_MESSAGE } = await import("@/lib/waitlist-schema");
 
 function form(overrides: Record<string, string> = {}) {
   const fd = new FormData();
@@ -71,14 +70,14 @@ describe("joinWaitlist server action", () => {
   it("shows a friendly message for a duplicate email", async () => {
     insert.mockResolvedValue({ error: { code: "23505", message: "duplicate key" } });
     const state = await joinWaitlist(idle, form());
-    expect(state).toMatchObject({ status: "duplicate", message: DUPLICATE_MESSAGE });
+    expect(state).toMatchObject({ status: "duplicate" });
   });
 
   it("shows 'try again later' when Supabase fails", async () => {
     insert.mockResolvedValue({ error: { code: "500", message: "boom" } });
-    expect(await joinWaitlist(idle, form())).toMatchObject({ status: "error", message: TRY_AGAIN_MESSAGE });
+    expect(await joinWaitlist(idle, form())).toMatchObject({ status: "error" });
     insert.mockRejectedValue(new Error("network down"));
-    expect(await joinWaitlist(idle, form())).toMatchObject({ status: "error", message: TRY_AGAIN_MESSAGE });
+    expect(await joinWaitlist(idle, form())).toMatchObject({ status: "error" });
   });
 
   it("accepts SUPABASE_SERVICE_KEY as an alias for the service role key", async () => {
@@ -92,7 +91,7 @@ describe("joinWaitlist server action", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
     const state = await joinWaitlist(idle, form());
-    expect(state).toMatchObject({ status: "error", message: TRY_AGAIN_MESSAGE });
+    expect(state).toMatchObject({ status: "error" });
     expect(console.warn).toHaveBeenCalled();
     expect(insert).not.toHaveBeenCalled();
   });
