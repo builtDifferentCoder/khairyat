@@ -1,24 +1,19 @@
 @import "tailwindcss";
-/* Our theme: tokens.css starts with `--*: initial`, which resets every Tailwind
-   default (palette, fonts, radii, shadows, spacing), then maps only our tokens.
-   It is generated from design/tokens.json by `npm run tokens`. */
+/* tokens.css is generated from design/tokens.json (`npm run tokens`). It defines
+   the primitives, the semantic light/dark colours, and the Tailwind @theme:
+   `--*: initial` resets every Tailwind default (palette, fonts, radii, shadows,
+   spacing), then only semantic colours and our scales are mapped. */
 @import "../styles/tokens.css";
 
 /* Token-based utilities Tailwind has no theme namespace for. */
-@utility border-thin {
-  border-width: var(--border-thin);
-}
-@utility border-thick {
-  border-width: var(--border-thick);
-}
-@utility outline-focus {
-  outline-width: var(--border-focus);
-}
 @utility duration-fast {
   transition-duration: var(--motion-fast);
 }
 @utility duration-base {
   transition-duration: var(--motion-base);
+}
+@utility tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Accordion panel: animates open/closed height without measuring. */
@@ -28,6 +23,21 @@
   transition: grid-template-rows var(--motion-base) var(--ease-standard);
   &[data-open="true"] {
     grid-template-rows: 1fr;
+  }
+}
+
+/* The one hero moment: the 09:12 reply appears once. Off with reduced motion. */
+@keyframes reply-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@utility animate-reply {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: reply-in var(--motion-base) var(--ease-standard) both;
   }
 }
 
@@ -43,17 +53,18 @@
   }
   & ul {
     list-style: disc;
-    padding-left: var(--spacing-6);
+    padding-inline-start: var(--spacing-6);
   }
   & li + li {
     margin-top: var(--spacing-2);
   }
   & a {
-    color: var(--color-green-700);
+    color: var(--color-primary);
     text-decoration: underline;
+    text-underline-offset: var(--spacing-1);
   }
   & strong {
-    color: var(--color-ink-900);
+    color: var(--color-text);
     font-weight: var(--font-weight-semibold);
   }
 }
@@ -74,9 +85,9 @@
     }
   }
   body {
-    background-color: var(--color-paper-50);
-    color: var(--color-ink-700);
-    font-family: var(--font-body);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
     font-size: var(--text-md);
     line-height: var(--leading-normal);
   }
@@ -88,17 +99,27 @@
   h1,
   h2,
   h3 {
-    color: var(--color-ink-900);
-    font-family: var(--font-display);
-    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+    font-weight: var(--font-weight-bold);
     line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-heading);
   }
   :focus-visible {
-    outline: var(--border-focus) solid var(--color-green-700);
-    outline-offset: var(--border-focus);
+    outline: var(--border-strong) solid var(--color-primary);
+    outline-offset: var(--border-strong);
   }
+  /* Urdu: Nastaliq for Urdu text, our sans for any Latin mixed in. */
   [lang="ur"] {
-    font-family: var(--font-urdu);
-    line-height: var(--leading-urdu);
+    font-family: var(--font-ur), var(--font-sans);
+    line-height: var(--leading-nastaliq);
+  }
+  [lang="ur"] :is(h1, h2, h3) {
+    line-height: var(--leading-nastaliq);
+    letter-spacing: var(--tracking-normal);
+  }
+  /* Times, prices and numbers stay left-to-right inside RTL text. */
+  .font-mono {
+    direction: ltr;
+    unicode-bidi: isolate;
   }
 }
