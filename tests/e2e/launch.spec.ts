@@ -26,12 +26,39 @@ test.describe("launch readiness", () => {
     }
   });
 
-  test("sitemap.xml lists the public pages", async ({ request }) => {
+  test("sitemap.xml lists every page in every language on https://khairyat.com", async ({ request }) => {
     const res = await request.get("/sitemap.xml");
     expect(res.status()).toBe(200);
     const xml = await res.text();
-    for (const path of ["/", "/privacy", "/terms"]) expect(xml).toContain(`${path}</loc>`);
+    for (const path of ["/", "/privacy", "/terms", "/ur", "/ur/privacy", "/ur/terms"]) {
+      expect(xml).toContain(`<loc>https://khairyat.com${path}</loc>`);
+    }
     expect(xml).not.toContain("/dev/ui");
+    expect(xml).not.toContain("www.khairyat.com");
+  });
+
+  test("each page has a canonical link on https://khairyat.com", async ({ page }) => {
+    for (const [path, canonical] of [
+      ["/", "https://khairyat.com"],
+      ["/privacy", "https://khairyat.com/privacy"],
+      ["/ur/terms", "https://khairyat.com/ur/terms"],
+    ]) {
+      await page.goto(path);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", canonical);
+    }
+    await page.goto("/");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^https:\/\/khairyat\.com\/opengraph-image/);
+  });
+
+  test("the brand is Khairyat everywhere, with hello@khairyat.com", async ({ page }) => {
+    for (const path of ["/", "/privacy", "/terms"]) {
+      await page.goto(path);
+      const text = await page.locator("body").innerText();
+      expect(text, path).not.toMatch(/khairiyat/i);
+      expect(text, path).toContain("hello@khairyat.com");
+    }
+    await page.goto("/");
+    await expect(page.getByRole("img", { name: "Khairyat" }).first()).toBeVisible();
   });
 
   test("robots.txt allows the site, blocks /dev/ and points to the sitemap", async ({ request }) => {
