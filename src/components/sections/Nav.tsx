@@ -8,7 +8,9 @@ const LINKS = [
   { href: "#faq", label: "FAQ" },
 ];
 
-export function Nav() {
+/** `onHome` keeps links as in-page anchors; elsewhere they point back to the home page sections. */
+export function Nav({ onHome = false }: { onHome?: boolean }) {
+  const base = onHome ? "" : "/";
   return (
     <header className="border-b border-line-200">
       <Container className="flex h-nav items-center justify-between gap-4">
@@ -19,13 +21,13 @@ export function Nav() {
           <ul className="hidden items-center gap-8 md:flex">
             {LINKS.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className="text-md font-medium text-ink-900 hover:text-green-700">
+                <a href={`${base}${link.href}`} className="text-md font-medium text-ink-900 hover:text-green-700">
                   {link.label}
                 </a>
               </li>
             ))}
           </ul>
-          <ButtonLink href="#waitlist" className="px-4 md:px-6">
+          <ButtonLink href={`${base}#waitlist`} className="px-4 md:px-6">
             Join the waitlist
           </ButtonLink>
         </nav>

@@ -31,6 +31,33 @@
   }
 }
 
+/* Long-form text on the Privacy and Terms pages. */
+@utility legal-prose {
+  & h2 {
+    margin-top: var(--spacing-12);
+    font-size: var(--text-2xl);
+  }
+  & p,
+  & ul {
+    margin-top: var(--spacing-4);
+  }
+  & ul {
+    list-style: disc;
+    padding-left: var(--spacing-6);
+  }
+  & li + li {
+    margin-top: var(--spacing-2);
+  }
+  & a {
+    color: var(--color-green-700);
+    text-decoration: underline;
+  }
+  & strong {
+    color: var(--color-ink-900);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
