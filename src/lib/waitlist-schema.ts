@@ -1,4 +1,5 @@
-import { z } from "zod";
+// zod/mini: the same validation as zod, but tree-shakable, so the browser bundle stays small.
+import * as z from "zod/mini";
 
 /** Options for "Where do you live?", word for word from docs/content.md. */
 export const PAYER_COUNTRIES = ["Pakistan", "UAE", "Saudi Arabia", "UK", "USA", "Canada", "Other"] as const;
@@ -14,14 +15,13 @@ export const MESSAGES = {
 
 /** Fields shared by the browser and the server. Phone normalising is added on the server. */
 export const waitlistFields = z.object({
-  name: z.string().trim().min(1, MESSAGES.name).max(100, MESSAGES.name),
-  email: z.string().trim().toLowerCase().pipe(z.email(MESSAGES.email)).pipe(z.string().max(254, MESSAGES.email)),
-  whatsapp: z
-    .string()
-    .trim()
-    .regex(/^\+?[\d\s().-]{7,20}$/, MESSAGES.whatsapp),
+  name: z.string(MESSAGES.name).check(z.trim(), z.minLength(1, MESSAGES.name), z.maxLength(100, MESSAGES.name)),
+  email: z
+    .string(MESSAGES.email)
+    .check(z.trim(), z.toLowerCase(), z.maxLength(254, MESSAGES.email), z.email(MESSAGES.email)),
+  whatsapp: z.string(MESSAGES.whatsapp).check(z.trim(), z.regex(/^\+?[\d\s().-]{7,20}$/, MESSAGES.whatsapp)),
   country: z.enum(PAYER_COUNTRIES, MESSAGES.country),
-  city: z.string().trim().min(1, MESSAGES.city).max(100, MESSAGES.city),
+  city: z.string(MESSAGES.city).check(z.trim(), z.minLength(1, MESSAGES.city), z.maxLength(100, MESSAGES.city)),
 });
 
 export type WaitlistFields = z.infer<typeof waitlistFields>;
@@ -29,7 +29,7 @@ export type FieldName = keyof WaitlistFields;
 export type FieldErrors = Partial<Record<FieldName, string>>;
 
 /** First error message per field, for showing under each input. */
-export function fieldErrors(error: z.ZodError): FieldErrors {
+export function fieldErrors(error: z.core.$ZodError): FieldErrors {
   const out: FieldErrors = {};
   for (const issue of error.issues) {
     const key = issue.path[0] as FieldName | undefined;

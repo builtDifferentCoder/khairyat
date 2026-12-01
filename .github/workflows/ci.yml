@@ -82,6 +82,19 @@ jobs:
             exit 1
           fi
 
+      - name: Lighthouse (mobile) — accessibility ≥ 95, performance ≥ 90, SEO ≥ 95
+        run: npx lhci autorun
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Upload new Linux snapshots
         if: failure()
         uses: actions/upload-artifact@v4
