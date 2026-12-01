@@ -36,6 +36,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !isCI,
     timeout: 240_000,
-    env: { E2E: "1" },
+    // The waitlist uses an in-memory store in e2e tests; Supabase is never called.
+    env: { WAITLIST_FAKE_STORE: "1" },
   },
 });
