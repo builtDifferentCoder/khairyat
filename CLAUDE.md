@@ -20,7 +20,9 @@ The owner is non-technical and does not review code. **You are expected to work 
 
 - Next.js (App Router) + TypeScript (strict), React Server Components by default.
 - Tailwind CSS v4, theme generated from tokens.
-- Fonts via `next/font/google`: Fraunces, Hanken Grotesk, Noto Nastaliq Urdu.
+- Fonts via `next/font/google`: Schibsted Grotesk + IBM Plex Mono always; script fonts (Noto Nastaliq Urdu, etc.) only in their own locale.
+- i18n: `next-intl` (App Router, `localePrefix: 'as-needed'` so English lives at `/` and others at `/ur`, …).
+- Theming: semantic CSS variables with `data-theme` on `<html>`; no theme library unless it's needed to avoid a flash (if so, `next-themes`).
 - Icons: `lucide-react` only. Validation: `zod`.
 - Database and login: Supabase. Hosting: Vercel.
 - Tests: Vitest + Testing Library (unit), Playwright + @axe-core/playwright (end-to-end, accessibility, visual snapshots).
@@ -28,18 +30,28 @@ The owner is non-technical and does not review code. **You are expected to work 
 
 ## Design rules (non-negotiable)
 
-1. **Tokens only.** `src/styles/tokens.css` is generated from `design/tokens.json` by `scripts/build-tokens.ts` (`npm run tokens`). Never edit it by hand.
-2. In `globals.css`, use Tailwind v4's `@theme`, **reset the default palette, fonts, radii, shadows and spacing**, then map only our tokens. `bg-blue-500` must not exist.
+1. **Tokens only.** `src/styles/tokens.css` is generated from `design/tokens.json` by `scripts/build-tokens.ts` (`npm run tokens`). It writes primitives, then the semantic tokens: light values under `:root`, dark values under `[data-theme="dark"]` and under `@media (prefers-color-scheme: dark) { :root[data-theme="system"] }`. Never edit it by hand.
+2. In `globals.css`, use Tailwind v4's `@theme`, **reset the default palette, fonts, radii, shadows and spacing**, then map only the **semantic** tokens (`bg-bg`, `text-text`, `text-text-muted`, `border-border`, `bg-primary`, `text-accent`, `bg-ok`…). Components never use primitive tokens or the `dark:` variant; the dark theme comes only from token swaps. `bg-blue-500` must not exist.
 3. **No arbitrary values:** no `bg-[#...]`, `text-[17px]` and no inline style colours. `npm run lint:design` must fail if any are found outside `design/` and `src/styles/tokens.css`.
 4. Follow the banned list in `design/DESIGN.md`.
 5. Mobile-first; check 390px, 768px and 1440px.
 6. Accessibility: WCAG AA, visible focus rings, semantic elements, labels, Urdu wrapped in `lang="ur" dir="rtl"`, status never shown by colour alone.
 7. If you need a value that isn't a token, add it to `design/tokens.json` with a `$description` explaining why, and list it under "Token changes" in your report. Never hardcode it.
 
-## Copy rules
+## Copy and language rules
 
-- Use `docs/content.md` word for word. Never invent testimonials, numbers, logos or claims.
+- `docs/content.md` is the English source; it becomes `messages/en.json`. Never invent testimonials, numbers, logos or claims.
+- **No hardcoded user-facing strings in components.** Every string comes from `messages/<locale>.json` via next-intl. Add a lint check that fails on JSX text literals in `src/components` and `src/app` (allow-list: brand name, symbols).
+- English (`en`) is the default and the only language shown unless the user picks another from the language menu. Never auto-redirect based on browser language or country.
+- Locales are registered in one file, `src/i18n/locales.ts` (code, name in its own script, `dir`, font, `enabled`, `needsReview`). **Adding a language = adding `messages/<code>.json` + one entry in that file.** Nothing else should need to change.
+- A test (`npm run i18n:check`, run in CI) fails if any enabled locale is missing a key that exists in `en.json`, or has extra keys.
+- RTL: set `dir` on `<html>` from the locale. Use only logical CSS properties (start/end, `ms`/`me`/`ps`/`pe`); a lint rule flags `ml-`, `mr-`, `pl-`, `pr-`, `left-` and `right-` classes.
 - Missing copy → visible `TODO(copy)` + listed in your report.
+
+## Theme rules
+
+- Three modes: system (default), light, dark. The choice is stored in a cookie and applied to `<html data-theme>` by an inline script in `<head>` before first paint (no flash).
+- Every page gets e2e + visual snapshots in **both** light and dark, and axe runs in both.
 
 ## Git workflow (every feature)
 

@@ -18,6 +18,22 @@ Then build features 00 to 05 from the Feature list in docs/PROMPTS.md, in order,
 At the end, give me one summary: what's live, the links, and the full "Needs you" list.
 ```
 
+## Redesign prompt (v2: run this if the v1 landing page is already built)
+
+```
+The current site design is rejected: it's the generic "AI look" (cream background, big serif headline, rounded phone card). I've replaced design/tokens.json, design/DESIGN.md, docs/content.md and updated CLAUDE.md. Read all four fully, especially "Why v1 failed" and "Hard bans" in DESIGN.md.
+
+Work on a new branch feat/redesign-v2 from main, following the Git workflow in CLAUDE.md. Do this in order, committing after each step:
+1. Tokens: rewrite scripts/build-tokens.ts for the new structure (primitives + semantic light/dark), regenerate tokens.css, and remap @theme to semantic tokens only. Remove Fraunces and Hanken Grotesk; add Schibsted Grotesk + IBM Plex Mono.
+2. Theme: system/light/dark with a cookie and a no-flash inline script, plus the Appearance menu in the nav and footer.
+3. i18n: next-intl with localePrefix 'as-needed', src/i18n/locales.ts, messages/en.json built from docs/content.md, messages/ur.json translated (needsReview: true), the language menu (globe), the i18n:check script in CI, the no-hardcoded-strings lint rule and the logical-properties lint rule. English stays the default; never auto-switch.
+4. Components: rebuild src/components/ui to the new Components table, and update /dev/ui to show every component in light AND dark.
+5. Landing page: rebuild every section to DESIGN.md "Signature components" and the new content.md (Today timeline as the hero visual; chat preview in How it works, following the locale; week grid; escalation timeline; pricing table; hairline FAQ; logo SVG with the madder dot; one original ajrak band above the footer). Delete leftover v1 components.
+6. Tests: update unit tests and e2e; add theme-toggle and language-switch e2e tests (EN default at /, /ur renders RTL with the Nastaliq font, choice persists after reload); visual snapshots at 390px and 1440px × light and dark × en and ur for the landing page; axe in both themes. Regenerate snapshots (this change is intentional) and say so in the report.
+7. Before pushing, go through every row of the "Hard bans" table and list each one as pass or fail in the PR body. Fix any fail.
+Then push, open the PR, wait for CI, merge when green, and post the Feature report with the preview link.
+```
+
 If the session gets cut off, start a new one with:
 
 ```
@@ -31,7 +47,7 @@ Read CLAUDE.md and docs/PROMPTS.md. Check git log and open PRs to see which feat
 ### 00 — Foundation, tests and CI/CD  (`feat/00-foundation`)
 - A Next.js (latest, App Router, TS strict, src/, ESLint) app in the repo root, without the starter content.
 - Tailwind v4, lucide-react, zod.
-- `scripts/build-tokens.ts` → `src/styles/tokens.css`; `@theme` in `globals.css` resets the defaults and maps only the tokens; the three fonts via next/font.
+- `scripts/build-tokens.ts` → `src/styles/tokens.css`; `@theme` in `globals.css` resets the defaults and maps only the semantic tokens; the fonts via next/font as listed in CLAUDE.md; theme (system/light/dark) and next-intl wiring per CLAUDE.md.
 - `scripts/check-design.ts` (`lint:design`), and the `typecheck`, `test`, `test:e2e`, `test:e2e:update` and `check` scripts.
 - Vitest + Testing Library setup with one sample test; Playwright (Chromium; projects at 390px and 1440px) + @axe-core/playwright with a smoke test of the home page.
 - `.github/workflows/ci.yml` exactly as described in CLAUDE.md (CI/CD), with npm and Playwright browser caching and the Playwright report uploaded on failure.
@@ -44,8 +60,8 @@ Read CLAUDE.md and docs/PROMPTS.md. Check git log and open PRs to see which feat
 - Tests: unit tests for SegmentedControl, Accordion and FormField; e2e + axe + visual snapshots of /dev/ui.
 
 ### 02 — Landing page  (`feat/02-landing`)
-- Sections in `src/components/sections`, in the order in DESIGN.md "Landing page layout": Nav, Hero (WhatsApp phone mockup in HTML/CSS with RTL Urdu), HowItWorks (a numbered row with a connector line, not cards), WeeklyStatus, NoReplyTimeline, Pricing, FAQ, WaitlistForm (UI only), FinalCta, Footer.
-- Copy word for word from `docs/content.md`.
+- Sections in `src/components/sections`, following DESIGN.md "Signature components" and the section order in `docs/content.md`: Nav (language + theme menus), Hero (Today timeline), HowItWorks (numbered steps + chat preview in the current locale), WeekGrid, NoReplyTimeline, Pricing (table), FAQ, WaitlistForm (UI only), Closing, AjrakBand, Footer.
+- All strings from `messages/en.json` (built from `docs/content.md`); `ur` translated with `needsReview: true`. Light/dark themes via tokens.
 - Pricing defaults to PKR when the `x-vercel-ip-country` header is `PK`, otherwise USD; the toggle switches without a reload.
 - Nav links scroll smoothly to the sections; respect `prefers-reduced-motion`.
 - Tests: unit (pricing toggle and country default), e2e (nav anchors, the toggle shows the correct prices, FAQ open/close, keyboard-only navigation), axe, and visual snapshots at 390px and 1440px.
