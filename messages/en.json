@@ -1,0 +1,310 @@
+{
+  "meta": {
+    "title": "Khairiyat — A daily WhatsApp check-in for parents who live alone",
+    "description": "Every morning your parent gets one WhatsApp message. One tap says they're fine. If they don't reply, you'll know within hours, not days.",
+    "ogAlt": "Khairiyat — A daily WhatsApp check-in for parents who live alone"
+  },
+  "nav": {
+    "main": "Main",
+    "home": "Khairiyat home",
+    "skip": "Skip to content",
+    "how": "How it works",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "cta": "Join the waitlist",
+    "language": "Language",
+    "appearance": "Appearance",
+    "themes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    }
+  },
+  "hero": {
+    "title": "Know your parents are okay, every morning.",
+    "lead": "Your parent gets one WhatsApp message a day. One tap says they're fine. If they don't reply, you'll know within hours, not days.",
+    "cta": "Join the waitlist",
+    "secondary": "See how it works",
+    "small": "7 days free. Nothing for your parent to install.",
+    "timeline": {
+      "axis": "Today",
+      "sent": "Check-in sent to Ammi",
+      "replied": "Ammi replied \"I'm fine\"",
+      "caption": "This is all you see on a good day. One quiet line."
+    }
+  },
+  "how": {
+    "label": "How it works",
+    "steps": {
+      "add": {
+        "title": "Add your parent.",
+        "body": "Their WhatsApp number, a time and a language. Two minutes."
+      },
+      "tap": {
+        "title": "They tap one button.",
+        "body": "Each morning they get a short message. One tap: \"I'm fine.\""
+      },
+      "tick": {
+        "title": "You get a green tick, or a heads-up.",
+        "body": "If there's no reply, we remind them first, then alert you and your siblings."
+      }
+    },
+    "chat": {
+      "header": "Khairiyat",
+      "incoming": "Assalam o Alaikum Ammi! How are you today? Tap a button below.",
+      "ok": "I'm fine 👍",
+      "help": "Need help",
+      "outgoing": "I'm fine 👍",
+      "thanks": "Thank you Ammi! We've let your children know ❤️",
+      "caption": "Your parent chooses their language: English, Urdu, and more coming."
+    }
+  },
+  "week": {
+    "label": "Your week at a glance",
+    "title": "One look tells you how the week went.",
+    "days": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "replied": "Replied",
+    "summary": "7/7 replied",
+    "caption": "Your brothers and sisters see the same view."
+  },
+  "noReply": {
+    "label": "When there's no reply",
+    "title": "Silence doesn't go unnoticed.",
+    "steps": {
+      "sent": "Check-in sent",
+      "reminder": "No reply. A gentle reminder goes to your parent.",
+      "alert": "Still nothing. You and your siblings get a WhatsApp alert and an email.",
+      "backup": "No one has confirmed. Your backup contact, a neighbour or relative nearby, is alerted."
+    },
+    "note": "If your parent taps \"Need help\", everyone is alerted at once.",
+    "small": "You choose every one of these times."
+  },
+  "pricing": {
+    "label": "Pricing",
+    "title": "Less than a cup of chai a week.",
+    "currency": "Currency",
+    "helper": "Prices depend on where you pay from, not where your parent lives.",
+    "plan": "Plan",
+    "basic": "Basic",
+    "family": "Family",
+    "rows": {
+      "monthly": "Monthly",
+      "yearly": "Yearly (2 months free)",
+      "parents": "Parents covered",
+      "contacts": "Alert contacts",
+      "daily": "Daily WhatsApp check-in",
+      "alerts": "WhatsApp and email alerts",
+      "weekly": "Weekly summary for siblings",
+      "voice": "Voice-note check-ins"
+    },
+    "comingSoon": "(coming soon)",
+    "included": "Included",
+    "notIncluded": "Not included",
+    "cta": "Join the waitlist",
+    "ctaPlan": "Join the waitlist for {plan}",
+    "footnote": "7-day free trial. Cancel anytime. In Pakistan, pay by card, JazzCash or Easypaisa."
+  },
+  "faq": {
+    "label": "Questions",
+    "items": {
+      "smartphone": {
+        "q": "Does my parent need a smartphone?",
+        "a": "They need WhatsApp. If they can reply in a family group, they can use Khairiyat."
+      },
+      "languages": {
+        "q": "Which languages?",
+        "a": "Messages to parents in English and Urdu at launch, with Hindi and Punjabi next. This website is in English; use the language menu to switch."
+      },
+      "emergency": {
+        "q": "Is this an emergency service?",
+        "a": "No. Khairiyat tells you when your parent hasn't replied. It doesn't contact emergency services or doctors. In an emergency, call 1122 in Pakistan or your local emergency number."
+      },
+      "forgets": {
+        "q": "What if my parent forgets one morning?",
+        "a": "They get a gentle reminder first. You're only alerted if they still haven't replied by the time you chose."
+      },
+      "siblings": {
+        "q": "Can my siblings join?",
+        "a": "Yes. On the Family plan, up to 5 people get alerts and see the weekly view."
+      },
+      "data": {
+        "q": "What do you do with our data?",
+        "a": "We store names, phone numbers and check-in replies, nothing more. We never sell data or send marketing to your parent."
+      },
+      "cancel": {
+        "q": "Can I cancel?",
+        "a": "Anytime, from your account. Messages stop the same day."
+      }
+    }
+  },
+  "waitlist": {
+    "title": "Be first when we open.",
+    "fields": {
+      "name": "Your name",
+      "email": "Email",
+      "whatsapp": "Your WhatsApp number",
+      "country": "Where you live",
+      "city": "Your parent's city"
+    },
+    "choose": "Choose one",
+    "countries": {
+      "Pakistan": "Pakistan",
+      "UAE": "UAE",
+      "Saudi Arabia": "Saudi Arabia",
+      "UK": "UK",
+      "USA": "USA",
+      "Canada": "Canada",
+      "Other": "Other"
+    },
+    "honeypot": "Company",
+    "cta": "Join the waitlist",
+    "success": "You're on the list. We'll message you on WhatsApp when Khairiyat opens.",
+    "error": "Something went wrong. Please try again in a minute.",
+    "duplicate": "You're already on the list with this email. We'll be in touch.",
+    "errors": {
+      "name": "Please enter your name.",
+      "email": "Please enter a valid email address.",
+      "whatsapp": "Please enter a WhatsApp number, including the country code if you live outside Pakistan.",
+      "country": "Please choose where you live.",
+      "city": "Please enter your parent's city."
+    }
+  },
+  "closing": {
+    "title": "Tomorrow at 09:00, know they're okay.",
+    "cta": "Join the waitlist"
+  },
+  "footer": {
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "notEmergency": "Khairiyat is not an emergency or medical service.",
+    "copyright": "© 2026 Khairiyat"
+  },
+  "notFound": {
+    "title": "We couldn't find that page.",
+    "body": "The link may be old, or the address may have a typo.",
+    "cta": "Go to the home page"
+  },
+  "legal": {
+    "updated": "Last updated: {date}",
+    "date": "1 December 2026",
+    "privacy": {
+      "metaTitle": "Privacy Policy — Khairiyat",
+      "metaDescription": "What Khairiyat collects, why, who processes it, and how to have it deleted.",
+      "title": "Privacy Policy",
+      "intro": "Khairiyat sends your parent a short WhatsApp message each morning and tells you if they don't reply. To do that we need a small amount of information. This page explains what we collect, why, who helps us process it, and how you can have it deleted.",
+      "collect": {
+        "title": "What we collect",
+        "you": "<b>About you (the account holder who pays):</b> your name, email address and phone number.",
+        "parent": "<b>About your parent:</b> their name and WhatsApp number, plus the language, time zone and check-in time you choose.",
+        "contacts": "<b>About your contacts</b> (for example siblings or a neighbour): their name, WhatsApp number and email address, if you add them.",
+        "replies": "<b>Check-in replies:</b> whether and when your parent replied (\"I'm fine\" or \"Need help\"), and the alerts we sent.",
+        "payment": "<b>Payment status:</b> your plan and whether your subscription is paid. We never see or store your card details; our payment providers handle them.",
+        "waitlist": "If you join the waitlist, we collect your name, email, WhatsApp number, the country you live in and the city your parent lives in."
+      },
+      "why": {
+        "title": "Why we use it",
+        "send": "To send the daily check-in, reminders and alerts.",
+        "show": "To show you and your contacts the check-in history.",
+        "account": "To manage your account and subscription.",
+        "contact": "To contact you about your account, and to tell waitlist members when Khairiyat opens in their area.",
+        "secure": "To keep the service secure and working, and to fix problems."
+      },
+      "processors": {
+        "title": "Who processes it for us",
+        "intro": "We use these companies to run Khairiyat. They only process data on our instructions:",
+        "meta": "<b>Meta (WhatsApp)</b> to deliver check-in messages and alerts.",
+        "supabase": "<b>Supabase</b> to store account, parent, contact and check-in data.",
+        "vercel": "<b>Vercel</b> to host the website.",
+        "resend": "<b>Resend</b> to send emails.",
+        "lemon": "<b>Lemon Squeezy</b> to take payments in US dollars.",
+        "safepay": "<b>Safepay</b> to take payments in Pakistani rupees.",
+        "abroad": "Some of these companies store data outside Pakistan, including in the United States and Europe."
+      },
+      "never": {
+        "title": "What we never do",
+        "sell": "We never sell your data, or your parent's data, to anyone.",
+        "marketing": "We never send marketing messages to your parent. They only get check-ins and reminders you have set up."
+      },
+      "retention": {
+        "title": "How long we keep it",
+        "account": "We keep your data while your account is open. When you close your account, we delete your parent's and contacts' details and the check-in history. We keep basic payment records for as long as the law requires.",
+        "todo": "TODO(owner): confirm how many days deletion takes and how long payment records are kept.",
+        "waitlist": "Waitlist details are kept until Khairiyat opens in your area, or until you ask us to delete them."
+      },
+      "deletion": {
+        "title": "Deleting your data",
+        "body": "You can ask us to delete your data, or your parent's or a contact's data, at any time. Email <email></email> from the email address on your account, and we will confirm when it's done. A parent or contact can also ask us directly."
+      },
+      "age": {
+        "title": "Age",
+        "body": "Khairiyat accounts are for adults. You must be 18 or older to create an account or join the waitlist."
+      },
+      "contact": {
+        "title": "Contact",
+        "body": "Questions about privacy? Email <email></email>."
+      }
+    },
+    "terms": {
+      "metaTitle": "Terms — Khairiyat",
+      "metaDescription": "The terms for using Khairiyat, including its limits, subscriptions, trial and cancellation.",
+      "title": "Terms",
+      "notice": {
+        "title": "Not an emergency or medical service",
+        "body": "Khairiyat only tells you when your parent hasn't replied. It does not call emergency services, a doctor or anyone else for help. In an emergency, call <b>1122</b> in Pakistan or your local emergency number."
+      },
+      "intro": "These terms are an agreement between you and Khairiyat. By creating an account or joining the waitlist, you agree to them.",
+      "service": {
+        "title": "The service",
+        "body": "Each day, at the time you choose, Khairiyat sends your parent a WhatsApp message asking if they're okay. If they don't reply, we send a reminder, then alert you and the contacts you have added, by WhatsApp and email, at the times you set."
+      },
+      "limits": {
+        "title": "Its limits",
+        "delivery": "<b>We can't guarantee delivery.</b> Messages depend on WhatsApp, email providers, mobile networks and your parent's phone. A message may arrive late or not at all.",
+        "signal": "A missed reply doesn't mean something is wrong, and a reply doesn't mean everything is fine. Khairiyat is a helpful daily signal, not a safety guarantee.",
+        "medical": "Khairiyat does not give medical advice and does not monitor health.",
+        "consent": "You are responsible for having your parent's agreement to receive messages, and your contacts' agreement to receive alerts."
+      },
+      "emergencies": {
+        "title": "Emergencies",
+        "body": "If you think your parent is in danger, don't wait for Khairiyat. Call <b>1122</b> in Pakistan, or your local emergency number, straight away."
+      },
+      "subscriptions": {
+        "title": "Subscriptions and the free trial",
+        "trial": "New subscriptions start with a 7-day free trial.",
+        "renew": "After the trial, your plan renews every month or every year, depending on what you chose, until you cancel.",
+        "prices": "Prices are shown on our website in Pakistani rupees or US dollars, depending on where you pay from."
+      },
+      "cancel": {
+        "title": "Cancelling",
+        "body": "You can cancel anytime from your account. Your parent stops getting messages the same day. You won't be charged again after you cancel."
+      },
+      "refunds": {
+        "title": "Refunds",
+        "todo": "TODO(owner): refund policy."
+      },
+      "use": {
+        "title": "Acceptable use",
+        "consent": "Only add people who have agreed to receive messages from Khairiyat.",
+        "abuse": "Don't use Khairiyat to send spam, harass anyone, or for anything illegal.",
+        "misuse": "Don't try to break, overload or misuse the service.",
+        "suspend": "We may suspend accounts that break these rules."
+      },
+      "changes": {
+        "title": "Changes",
+        "body": "If we change these terms, we'll update this page and tell account holders by email before the changes take effect."
+      },
+      "contact": {
+        "title": "Contact",
+        "body": "Questions? Email <email></email>."
+      }
+    }
+  }
+}

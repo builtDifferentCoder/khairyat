@@ -14,13 +14,15 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:update": "playwright test --update-snapshots",
-    "check": "npm run lint && npm run lint:design && npm run typecheck && npm run test && npm run build"
+    "check": "npm run lint && npm run lint:design && npm run i18n:check && npm run typecheck && npm run test && npm run build",
+    "i18n:check": "tsx scripts/check-i18n.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
     "libphonenumber-js": "^1.13.17",
     "lucide-react": "^1.85.0",
     "next": "16.4.6",
+    "next-intl": "^4.16.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "zod": "^4.6.7"
