@@ -1,0 +1,67 @@
+@import "tailwindcss";
+/* Our theme: tokens.css starts with `--*: initial`, which resets every Tailwind
+   default (palette, fonts, radii, shadows, spacing), then maps only our tokens.
+   It is generated from design/tokens.json by `npm run tokens`. */
+@import "../styles/tokens.css";
+
+/* Token-based utilities Tailwind has no theme namespace for. */
+@utility border-thin {
+  border-width: var(--border-thin);
+}
+@utility border-thick {
+  border-width: var(--border-thick);
+}
+@utility outline-focus {
+  outline-width: var(--border-focus);
+}
+@utility duration-fast {
+  transition-duration: var(--motion-fast);
+}
+@utility duration-base {
+  transition-duration: var(--motion-base);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
+  }
+  body {
+    background-color: var(--color-paper-50);
+    color: var(--color-ink-700);
+    font-family: var(--font-body);
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+  }
+  @media (width >= theme(--breakpoint-md)) {
+    body {
+      font-size: var(--text-lg);
+    }
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--color-ink-900);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--leading-tight);
+  }
+  :focus-visible {
+    outline: var(--border-focus) solid var(--color-green-700);
+    outline-offset: var(--border-focus);
+  }
+  [lang="ur"] {
+    font-family: var(--font-urdu);
+    line-height: var(--leading-urdu);
+  }
+}
