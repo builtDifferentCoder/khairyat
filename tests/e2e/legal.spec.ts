@@ -1,18 +1,19 @@
 import { expect, test } from "@playwright/test";
-import { expectNoSeriousA11yViolations, settle } from "./helpers";
+import en from "../../messages/en.json";
+import { expectNoSeriousA11yViolations, settle, THEMES, useTheme } from "./helpers";
 
 const PAGES = [
-  { path: "/privacy", title: "Privacy Policy", link: "Privacy Policy" },
-  { path: "/terms", title: "Terms", link: "Terms" },
+  { path: "/privacy", title: en.legal.privacy.title, link: en.footer.privacy },
+  { path: "/terms", title: en.legal.terms.title, link: en.footer.terms },
 ] as const;
 
 for (const { path, title, link } of PAGES) {
-  test.describe(`${path}`, () => {
+  test.describe(path, () => {
     test("loads with its heading and footer", async ({ page }) => {
       const res = await page.goto(path);
       expect(res?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-      await expect(page.getByText("Khairiyat is not an emergency or medical service.")).toBeVisible();
+      await expect(page.getByText(en.footer.notEmergency)).toBeVisible();
     });
 
     test("is linked from the home page footer", async ({ page }) => {
@@ -22,22 +23,26 @@ for (const { path, title, link } of PAGES) {
       await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     });
 
-    test("has no serious accessibility violations", async ({ page }) => {
-      await page.goto(path);
-      await expectNoSeriousA11yViolations(page);
-    });
+    for (const theme of THEMES) {
+      test(`has no serious accessibility violations (${theme})`, async ({ page, context, baseURL }) => {
+        await useTheme(context, baseURL, theme);
+        await page.goto(path);
+        await expectNoSeriousA11yViolations(page);
+      });
 
-    test("matches the visual snapshot", async ({ page }) => {
-      await page.goto(path);
-      await settle(page);
-      await expect(page).toHaveScreenshot(`${path.slice(1)}.png`, { fullPage: true });
-    });
+      test(`matches the visual snapshot (${theme})`, async ({ page, context, baseURL }) => {
+        await useTheme(context, baseURL, theme);
+        await page.goto(path);
+        await settle(page);
+        await expect(page).toHaveScreenshot(`${path.slice(1)}-${theme}.png`, { fullPage: true });
+      });
+    }
   });
 }
 
 test("terms has the not-an-emergency box with 1122", async ({ page }) => {
   await page.goto("/terms");
-  const note = page.getByRole("note", { name: "Not an emergency or medical service" });
+  const note = page.getByRole("note", { name: en.legal.terms.notice.title });
   await expect(note).toBeVisible();
   await expect(note).toContainText("1122");
 });
@@ -52,7 +57,7 @@ test("privacy lists every processor", async ({ page }) => {
 test("nav links on a legal page lead back to home sections", async ({ page, isMobile }) => {
   test.skip(isMobile, "Section links are hidden on mobile.");
   await page.goto("/terms");
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Pricing" }).click();
+  await page.getByRole("navigation", { name: en.nav.main }).getByRole("link", { name: en.nav.pricing }).click();
   await expect(page).toHaveURL(/\/#pricing$/);
   await expect(page.locator("#pricing")).toBeInViewport();
 });

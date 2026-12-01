@@ -11,8 +11,9 @@ import { fileURLToPath } from "node:url";
 
 export type Rule = { id: string; message: string; pattern: RegExp; files?: RegExp };
 
+// Tailwind defaults plus our primitives: components may only use semantic colours.
 const DEFAULT_PALETTE =
-  "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white";
+  "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white|green|indigo|madder|neutral|signal|paper|ink|marigold";
 const COLOR_UTILS =
   "bg|text|border|ring|fill|stroke|from|to|via|outline|decoration|shadow|accent|caret|divide|placeholder|ring-offset";
 
@@ -41,11 +42,42 @@ export const RULES: Rule[] = [
   },
   {
     id: "default-palette",
-    message: "Tailwind default palette class. Only token colours exist.",
+    message: "Palette or primitive colour class. Use semantic tokens (bg-bg, text-text, bg-primary...).",
     pattern: new RegExp(
-      `(?<![\\w-])(?:${COLOR_UTILS})-(?:(?:${DEFAULT_PALETTE})(?:-\\d{2,3})?|green-(?!(?:50|700|800)\\b)\\d{2,3})\\b`,
+      `(?<![\\w-])(?:${COLOR_UTILS})-(?:${DEFAULT_PALETTE})(?:-[\\w-]+)?(?![\\w-])`,
       "g",
     ),
+    files: /\.(tsx?|jsx?)$/,
+  },
+  {
+    id: "physical-direction",
+    message: "Physical left/right class. Use logical properties (ms-/me-/ps-/pe-/start-/end-/text-start) so RTL works.",
+    pattern:
+      /(?<![\w-])(?:[a-z0-9]+:)*-?(?:ml|mr|pl|pr|left|right|border-l|border-r|rounded-l|rounded-r|rounded-tl|rounded-tr|rounded-bl|rounded-br)-[\w./]+|(?<![\w-])(?:[a-z0-9]+:)*(?:text-left|text-right|border-l|border-r|float-left|float-right)(?![\w-])/g,
+    files: /\.(tsx?|jsx?)$/,
+  },
+  {
+    id: "dark-variant",
+    message: "dark: variant. The dark theme comes only from token swaps (CLAUDE.md design rule 2).",
+    pattern: /(?<![\w-])dark:[\w-]+/g,
+    files: /\.(tsx?|jsx?)$/,
+  },
+  {
+    id: "caps-or-tracking",
+    message: "ALL-CAPS labels and positive letter-spacing are banned. Use sentence case and tracking-heading.",
+    pattern: /(?<![\w-])(?:[a-z0-9]+:)*(?:uppercase|tracking-(?:wide|wider|widest))(?![\w-])/g,
+    files: /\.(tsx?|jsx?)$/,
+  },
+  {
+    id: "italic",
+    message: "Italic headlines are banned.",
+    pattern: /(?<![\w-])(?:[a-z0-9]+:)*italic(?![\w-])/g,
+    files: /\.(tsx?|jsx?)$/,
+  },
+  {
+    id: "animation",
+    message: "No decorative animation. Only the hero reply moment (animate-reply) is allowed.",
+    pattern: /(?<![\w-])(?:[a-z0-9]+:)*animate-(?!reply\b)[\w-]+/g,
     files: /\.(tsx?|jsx?)$/,
   },
   {
@@ -67,14 +99,14 @@ export const RULES: Rule[] = [
   },
   {
     id: "banned-font",
-    message: "Inter, Poppins and Montserrat are banned as brand fonts.",
-    pattern: /\b(?:Inter|Poppins|Montserrat)\b/g,
+    message: "Only Schibsted Grotesk, IBM Plex Mono and locale script fonts are allowed (no serif display, Inter, Poppins, Montserrat).",
+    pattern: /\b(?:Inter|Poppins|Montserrat|Fraunces|Playfair)\b|(?<![\w-])font-serif(?![\w-])/g,
   },
   {
     id: "banned-phrase",
     message: "Banned marketing phrase (DESIGN.md).",
-    pattern: /\b(?:revolutioni[sz]e\w*|seamless\w*|unlock\w*|empower\w*|AI-powered|peace of mind, reimagined)\b/gi,
-    files: /\.(tsx|jsx|mdx?)$/,
+    pattern: /\b(?:revolutioni[sz]e\w*|seamless\w*|unlock\w*|empower\w*|reimagined|AI-powered|peace of mind)\b/gi,
+    files: /\.(tsx|jsx|mdx?|json)$/,
   },
 ];
 
@@ -86,6 +118,8 @@ export function checkSource(file: string, source: string, rules: Rule[] = RULES)
   for (const rule of rules) {
     if (rule.files && !rule.files.test(file)) continue;
     lines.forEach((text, i) => {
+      // Comments describe code; only code is checked.
+      if (/^\s*(?:\/\/|\/\*|\*|\{\/\*)/.test(text)) return;
       for (const m of text.matchAll(rule.pattern)) {
         findings.push({ file, line: i + 1, rule: rule.id, message: rule.message, match: m[0] });
       }
@@ -109,7 +143,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = resolve(here, "..");
-  const findings = walk(join(root, "src")).flatMap((f) =>
+  // Copy lives in messages/*.json, so banned phrases are checked there too.
+  const messages = readdirSync(join(root, "messages")).map((f) => join(root, "messages", f));
+  const findings = [...walk(join(root, "src")), ...messages].flatMap((f) =>
     checkSource(relative(root, f).replace(/\\/g, "/"), readFileSync(f, "utf8")),
   );
   if (findings.length) {

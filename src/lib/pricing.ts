@@ -1,38 +1,36 @@
-/** Prices and plan contents, word for word from docs/content.md (Pricing). */
+/** Prices and plan features from docs/content.md (04 Pricing). Prices stay in Latin digits in every language. */
 
 export type Currency = "pkr" | "usd";
 export type PlanId = "basic" | "family";
 
-export type Plan = {
-  id: PlanId;
-  name: string;
-  badge?: string;
-  monthly: Record<Currency, string>;
-  yearly: Record<Currency, string>;
-  includes: ReadonlyArray<string>;
+export const PLAN_IDS: ReadonlyArray<PlanId> = ["basic", "family"];
+
+export const PRICES: Record<"monthly" | "yearly", Record<PlanId, Record<Currency, string>>> = {
+  monthly: {
+    basic: { pkr: "Rs 499", usd: "$5.99" },
+    family: { pkr: "Rs 899", usd: "$9.99" },
+  },
+  yearly: {
+    basic: { pkr: "Rs 4,999", usd: "$59" },
+    family: { pkr: "Rs 8,999", usd: "$99" },
+  },
 };
 
-export const PLANS: ReadonlyArray<Plan> = [
-  {
-    id: "basic",
-    name: "Basic",
-    monthly: { pkr: "Rs 499 / month", usd: "$5.99 / month" },
-    yearly: { pkr: "Rs 4,999 / year (2 months free)", usd: "$59 / year (2 months free)" },
-    includes: ["1 parent", "Daily check-in", "2 alert contacts", "WhatsApp + email alerts"],
-  },
-  {
-    id: "family",
-    name: "Family",
-    badge: "Best for siblings",
-    monthly: { pkr: "Rs 899 / month", usd: "$9.99 / month" },
-    yearly: { pkr: "Rs 8,999 / year (2 months free)", usd: "$99 / year (2 months free)" },
-    includes: ["2 parents", "5 contacts shared by siblings", "Weekly summary", "Voice-note check-ins"],
-  },
+/** A feature cell: a count, included, not included, or included but coming soon. */
+export type FeatureValue = number | "yes" | "no" | "soon";
+
+export const FEATURES: ReadonlyArray<{ key: string; values: Record<PlanId, FeatureValue> }> = [
+  { key: "parents", values: { basic: 1, family: 2 } },
+  { key: "contacts", values: { basic: 2, family: 5 } },
+  { key: "daily", values: { basic: "yes", family: "yes" } },
+  { key: "alerts", values: { basic: "yes", family: "yes" } },
+  { key: "weekly", values: { basic: "no", family: "yes" } },
+  { key: "voice", values: { basic: "no", family: "soon" } },
 ];
 
 export const CURRENCY_OPTIONS = [
-  { value: "pkr", label: "Pakistan (PKR)" },
-  { value: "usd", label: "Outside Pakistan (USD)" },
+  { value: "pkr", label: "PKR" },
+  { value: "usd", label: "USD" },
 ] as const satisfies ReadonlyArray<{ value: Currency; label: string }>;
 
 /** Header Vercel sets to the visitor's ISO country code. */

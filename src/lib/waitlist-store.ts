@@ -39,10 +39,11 @@ function supabaseStore(url: string, serviceKey: string): WaitlistStore {
 export function getWaitlistStore(): WaitlistStore | null {
   if (process.env.WAITLIST_FAKE_STORE === "1" && process.env.VERCEL_ENV !== "production") return memoryStore;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Vercel's Supabase integration adds SUPABASE_SERVICE_ROLE_KEY; SUPABASE_SERVICE_KEY is accepted as an alias.
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY;
   if (!url || !key) {
     console.warn(
-      "[waitlist] NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set; waitlist sign-ups are disabled.",
+      "[waitlist] NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SERVICE_KEY) is not set; waitlist sign-ups are disabled.",
     );
     return null;
   }

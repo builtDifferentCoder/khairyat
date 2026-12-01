@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
@@ -13,6 +13,7 @@ type AccordionProps = {
   className?: string;
 };
 
+/** Hairline dividers, +/– on the end side, no boxes. */
 export function Accordion({ items, defaultOpen = [], className }: AccordionProps) {
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(defaultOpen));
   const baseId = useId();
@@ -27,31 +28,25 @@ export function Accordion({ items, defaultOpen = [], className }: AccordionProps
   }
 
   return (
-    <div className={cn("divide-y divide-line-200 border-y border-line-200", className)}>
+    <div className={cn("divide-y divide-border border-y border-border", className)}>
       {items.map((item) => {
         const isOpen = open.has(item.id);
         const buttonId = `${baseId}-${item.id}-button`;
         const panelId = `${baseId}-${item.id}-panel`;
+        const Icon = isOpen ? Minus : Plus;
         return (
           <div key={item.id}>
-            <h3 className="font-body text-lg font-semibold">
+            <h3 className="text-lg font-semibold tracking-normal">
               <button
                 id={buttonId}
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => toggle(item.id)}
-                className="flex w-full items-center justify-between gap-4 py-6 text-left text-ink-900"
+                className="flex w-full items-center justify-between gap-4 py-5 text-start text-text hover:text-primary"
               >
                 {item.question}
-                <ChevronDown
-                  aria-hidden="true"
-                  strokeWidth={1.5}
-                  className={cn(
-                    "size-6 shrink-0 text-green-700 transition-transform duration-base ease-standard",
-                    isOpen && "rotate-180",
-                  )}
-                />
+                <Icon aria-hidden="true" strokeWidth={1.5} className="size-5 shrink-0 text-primary" />
               </button>
             </h3>
             <div
@@ -63,7 +58,7 @@ export function Accordion({ items, defaultOpen = [], className }: AccordionProps
               className="accordion-panel"
             >
               <div className="overflow-hidden">
-                <div className="max-w-text pb-6 text-ink-700">{item.answer}</div>
+                <div className="max-w-text pb-5 text-text-muted">{item.answer}</div>
               </div>
             </div>
           </div>

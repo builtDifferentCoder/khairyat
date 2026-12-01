@@ -1,5 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect, type BrowserContext, type Page } from "@playwright/test";
+
+export const THEMES = ["light", "dark"] as const;
+export type TestTheme = (typeof THEMES)[number];
 
 /** Fails on any serious or critical axe violation (WCAG 2.x A/AA). */
 export async function expectNoSeriousA11yViolations(page: Page) {
@@ -12,7 +15,13 @@ export async function expectNoSeriousA11yViolations(page: Page) {
   ).toEqual([]);
 }
 
-/** Waits for web fonts so visual snapshots are stable. */
+/** Saves a theme choice the same way the Appearance menu does, before the page loads. */
+export async function useTheme(context: BrowserContext, baseURL: string | undefined, theme: TestTheme) {
+  await context.addCookies([{ name: "theme", value: theme, url: baseURL ?? "http://localhost:3100" }]);
+}
+
+/** Waits for web fonts and streamed content so visual snapshots are stable. */
 export async function settle(page: Page) {
+  await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
 }

@@ -2,61 +2,119 @@
 
 export const tokens = {
   "color": {
-    "paper": {
-      "0": "#FFFFFF",
-      "50": "#FBF7F1",
-      "100": "#F4ECE1"
+    "bg": {
+      "light": "#FFFFFF",
+      "dark": "#0B1020"
     },
-    "ink": {
-      "500": "#7A6F66",
-      "700": "#4A413B",
-      "900": "#1F1A17"
+    "bg-subtle": {
+      "light": "#F5F6FA",
+      "dark": "#121935"
     },
-    "line": {
-      "200": "#E6DCCD",
-      "300": "#D6C8B4"
+    "surface": {
+      "light": "#FFFFFF",
+      "dark": "#121935"
     },
-    "green": {
-      "50": "#E8F1EC",
-      "700": "#1F5A45",
-      "800": "#174636"
+    "surface-raised": {
+      "light": "#FFFFFF",
+      "dark": "#1A2246"
     },
-    "marigold": {
-      "100": "#FBEBD0",
-      "500": "#E89B2C"
+    "text": {
+      "light": "#0E1222",
+      "dark": "#E9ECF5"
     },
-    "status": {
-      "ok": "#2E7D4F",
-      "warn": "#B7791F",
-      "alert": "#B23A2E"
+    "text-muted": {
+      "light": "#4B5168",
+      "dark": "#A9B0C7"
+    },
+    "text-subtle": {
+      "light": "#6B7189",
+      "dark": "#A9B0C7"
+    },
+    "border": {
+      "light": "#E3E5EE",
+      "dark": "#2A3358"
+    },
+    "border-strong": {
+      "light": "#C9CDDB",
+      "dark": "#3A4470"
+    },
+    "primary": {
+      "light": "#1E2A78",
+      "dark": "#9DB0FF"
+    },
+    "primary-hover": {
+      "light": "#16205E",
+      "dark": "#B7C4FF"
+    },
+    "on-primary": {
+      "light": "#FFFFFF",
+      "dark": "#0B1020"
+    },
+    "primary-soft": {
+      "light": "#EEF0FB",
+      "dark": "#1A2246"
+    },
+    "accent": {
+      "light": "#A8322D",
+      "dark": "#F07A6A"
+    },
+    "accent-soft": {
+      "light": "#F8E7E5",
+      "dark": "#1A2246"
+    },
+    "ok": {
+      "light": "#1F7A4D",
+      "dark": "#4CC38A"
+    },
+    "warn": {
+      "light": "#9A6200",
+      "dark": "#F0B44C"
+    },
+    "alert": {
+      "light": "#A8322D",
+      "dark": "#F07A6A"
+    },
+    "chat-in": {
+      "light": "#F5F6FA",
+      "dark": "#1A2246"
+    },
+    "chat-out": {
+      "light": "#EEF0FB",
+      "dark": "#16205E"
     }
   },
   "font": {
     "family": {
-      "display": "Fraunces, Georgia, serif",
-      "body": "'Hanken Grotesk', system-ui, sans-serif",
-      "urdu": "'Noto Nastaliq Urdu', serif"
+      "sans": "'Schibsted Grotesk', system-ui, sans-serif",
+      "mono": "'IBM Plex Mono', ui-monospace, monospace",
+      "ur": "'Noto Nastaliq Urdu', serif",
+      "hi": "'Noto Sans Devanagari', sans-serif",
+      "ar": "'Noto Naskh Arabic', serif"
     },
     "weight": {
       "regular": 400,
       "medium": 500,
-      "semibold": 600
+      "semibold": 600,
+      "bold": 700
     },
     "size": {
-      "xs": "12px",
+      "xs": "13px",
       "sm": "14px",
       "md": "16px",
       "lg": "18px",
-      "xl": "20px",
-      "2xl": "24px",
-      "3xl": "32px",
-      "4xl": "40px",
-      "5xl": "56px"
+      "xl": "21px",
+      "2xl": "26px",
+      "3xl": "34px",
+      "4xl": "48px"
     },
     "lineHeight": {
-      "tight": 1.15,
-      "normal": 1.5,
-      "urdu": 1.9
+      "tight": 1.1,
+      "normal": 1.55,
+      "nastaliq": 2
+    },
+    "tracking": {
+      "heading": "-0.02em",
+      "normal": "0"
     }
   },
   "space": {
@@ -65,42 +123,20 @@ export const tokens = {
     "2": "8px",
     "3": "12px",
     "4": "16px",
+    "5": "20px",
     "6": "24px",
     "8": "32px",
+    "10": "40px",
     "12": "48px",
     "16": "64px",
-    "24": "96px"
+    "20": "80px",
+    "28": "112px"
   },
   "radius": {
-    "sm": "6px",
-    "md": "12px",
-    "lg": "20px",
-    "pill": "999px"
-  },
-  "shadow": {
-    "card": "0 1px 2px rgba(31,26,23,0.06), 0 4px 16px rgba(31,26,23,0.06)"
-  },
-  "layout": {
-    "maxWidth": "1120px",
-    "textWidth": "640px",
-    "breakpoint": {
-      "md": "768px",
-      "lg": "1024px"
-    }
-  },
-  "motion": {
-    "fast": "150ms",
-    "base": "250ms",
-    "ease": "cubic-bezier(0.2, 0, 0, 1)"
-  },
-  "size": {
-    "nav": "72px",
-    "dot": "10px",
-    "phone": "320px"
-  },
-  "border": {
-    "thin": "1px",
-    "thick": "1.5px",
-    "focus": "2px"
+    "none": "0px",
+    "sm": "4px",
+    "md": "8px",
+    "chat": "14px",
+    "full": "999px"
   }
 } as const;

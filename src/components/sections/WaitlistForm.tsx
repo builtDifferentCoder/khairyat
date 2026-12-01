@@ -1,38 +1,33 @@
 "use client";
 
 import { CircleAlert, CircleCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useActionState, useState, type FormEvent } from "react";
 import { joinWaitlist, type WaitlistState } from "@/app/actions/waitlist";
 import { Button } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
-import {
-  fieldErrors,
-  HONEYPOT,
-  PAYER_COUNTRIES,
-  SUCCESS_MESSAGE,
-  waitlistFields,
-  type FieldErrors,
-} from "@/lib/waitlist-schema";
+import { fieldErrors, HONEYPOT, PAYER_COUNTRIES, waitlistFields, type FieldErrors } from "@/lib/waitlist-schema";
+import { Section } from "./Section";
 
 type WaitlistAction = (state: WaitlistState, formData: FormData) => Promise<WaitlistState>;
 
 /** The waitlist form. `action` is injectable for unit tests; it defaults to the server action. */
 export function WaitlistForm({ action = joinWaitlist }: { action?: WaitlistAction }) {
+  const t = useTranslations("waitlist");
   const [state, formAction, pending] = useActionState(action, { status: "idle" });
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
 
   const serverErrors = state.status === "invalid" ? state.errors : {};
   const errors = { ...serverErrors, ...clientErrors };
   const values = "values" in state ? state.values : {};
-  const notice = state.status === "error" || state.status === "duplicate" ? state.message : null;
+  const notice = state.status === "error" || state.status === "duplicate" ? t(state.status) : null;
+  const errorText = (field: keyof FieldErrors) => (errors[field] ? t(`errors.${errors[field]}`) : undefined);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     const form = event.currentTarget;
-    const data = Object.fromEntries(new FormData(form));
-    const parsed = waitlistFields.safeParse(data);
+    const parsed = waitlistFields.safeParse(Object.fromEntries(new FormData(form)));
     if (parsed.success) {
       setClientErrors({});
       return; // Let the server action run.
@@ -44,83 +39,79 @@ export function WaitlistForm({ action = joinWaitlist }: { action?: WaitlistActio
   }
 
   return (
-    <section id="waitlist" aria-labelledby="waitlist-heading" className="py-16 md:py-24">
-      <Container>
-        <h2 id="waitlist-heading" className="text-3xl md:text-4xl">
-          Join the waitlist
-        </h2>
-        <div className="mt-8 max-w-text">
-          {state.status === "success" ? (
-            <p role="status" className="flex items-start gap-3 rounded-md bg-green-50 p-6 text-ink-900">
-              <CircleCheck aria-hidden="true" strokeWidth={1.5} className="mt-1 size-6 shrink-0 text-status-ok" />
-              {SUCCESS_MESSAGE}
-            </p>
-          ) : (
-            <form
-              // Re-mount with the submitted values after a failed attempt, so nothing is lost.
-              key={JSON.stringify(values)}
-              noValidate
-              action={formAction}
-              onSubmit={onSubmit}
-              className="flex flex-col gap-6"
-            >
-              {notice && (
-                <p role="alert" className="flex items-start gap-3 rounded-md bg-marigold-100 p-4 text-ink-900">
-                  <CircleAlert aria-hidden="true" strokeWidth={1.5} className="mt-1 size-4 shrink-0" />
-                  {notice}
-                </p>
+    <Section id="waitlist" title={t("title")} band>
+      <div className="max-w-text">
+        {state.status === "success" ? (
+          <p role="status" className="flex items-start gap-3 rounded-md border border-border bg-surface p-6 text-text">
+            <CircleCheck aria-hidden="true" strokeWidth={1.5} className="mt-1 size-5 shrink-0 text-ok" />
+            {t("success")}
+          </p>
+        ) : (
+          <form
+            // Re-mount with the submitted values after a failed attempt, so nothing is lost.
+            key={JSON.stringify(values)}
+            noValidate
+            action={formAction}
+            onSubmit={onSubmit}
+            className="flex flex-col gap-6"
+          >
+            {notice && (
+              <p role="alert" className="flex items-start gap-3 border-s-2 border-alert ps-4 text-text">
+                <CircleAlert aria-hidden="true" strokeWidth={1.5} className="mt-1 size-4 shrink-0 text-alert" />
+                {notice}
+              </p>
+            )}
+            <FormField label={t("fields.name")} error={errorText("name")}>
+              {(p) => <Input {...p} name="name" autoComplete="name" required defaultValue={values.name} />}
+            </FormField>
+            <FormField label={t("fields.email")} error={errorText("email")}>
+              {(p) => (
+                <Input {...p} name="email" type="email" autoComplete="email" required defaultValue={values.email} />
               )}
-              <FormField label="Your name" error={errors.name}>
-                {(p) => <Input {...p} name="name" autoComplete="name" required defaultValue={values.name} />}
-              </FormField>
-              <FormField label="Your email" error={errors.email}>
-                {(p) => (
-                  <Input {...p} name="email" type="email" autoComplete="email" required defaultValue={values.email} />
-                )}
-              </FormField>
-              <FormField label="Your WhatsApp number" error={errors.whatsapp}>
-                {(p) => (
-                  <Input
-                    {...p}
-                    name="whatsapp"
-                    type="tel"
-                    autoComplete="tel"
-                    inputMode="tel"
-                    required
-                    defaultValue={values.whatsapp}
-                  />
-                )}
-              </FormField>
-              <FormField label="Where do you live?" error={errors.country}>
-                {(p) => (
-                  <Select {...p} name="country" defaultValue={values.country ?? ""} required>
-                    <option value="" disabled>
-                      {/* TODO(copy): placeholder option text not in docs/content.md */}
-                      Choose one
+            </FormField>
+            <FormField label={t("fields.whatsapp")} error={errorText("whatsapp")}>
+              {(p) => (
+                <Input
+                  {...p}
+                  name="whatsapp"
+                  type="tel"
+                  dir="ltr"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  required
+                  defaultValue={values.whatsapp}
+                  className="text-start"
+                />
+              )}
+            </FormField>
+            <FormField label={t("fields.country")} error={errorText("country")}>
+              {(p) => (
+                <Select {...p} name="country" defaultValue={values.country ?? ""} required>
+                  <option value="" disabled>
+                    {t("choose")}
+                  </option>
+                  {PAYER_COUNTRIES.map((c) => (
+                    <option key={c} value={c}>
+                      {t(`countries.${c}`)}
                     </option>
-                    {PAYER_COUNTRIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </FormField>
-              <FormField label="Where does your parent live?" hint="City" error={errors.city}>
-                {(p) => <Input {...p} name="city" autoComplete="off" required defaultValue={values.city} />}
-              </FormField>
-              {/* Honeypot: hidden from people and screen readers; bots fill it in. */}
-              <div aria-hidden="true" className="absolute -left-full size-1 overflow-hidden">
-                <label htmlFor={HONEYPOT}>Company</label>
-                <input id={HONEYPOT} name={HONEYPOT} type="text" tabIndex={-1} autoComplete="off" />
-              </div>
-              <Button type="submit" className="self-start" disabled={pending}>
-                Join the waitlist
-              </Button>
-            </form>
-          )}
-        </div>
-      </Container>
-    </section>
+                  ))}
+                </Select>
+              )}
+            </FormField>
+            <FormField label={t("fields.city")} error={errorText("city")}>
+              {(p) => <Input {...p} name="city" autoComplete="off" required defaultValue={values.city} />}
+            </FormField>
+            {/* Honeypot: hidden from people and screen readers; bots fill it in. */}
+            <div aria-hidden="true" className="absolute -start-full size-1 overflow-hidden">
+              <label htmlFor={HONEYPOT}>{t("honeypot")}</label>
+              <input id={HONEYPOT} name={HONEYPOT} type="text" tabIndex={-1} autoComplete="off" />
+            </div>
+            <Button type="submit" className="self-start" disabled={pending}>
+              {t("cta")}
+            </Button>
+          </form>
+        )}
+      </div>
+    </Section>
   );
 }

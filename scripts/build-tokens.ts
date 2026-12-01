@@ -1,7 +1,12 @@
 /**
- * Generates src/styles/tokens.css (Tailwind v4 theme) and src/styles/tokens.ts
- * (typed values for places Tailwind can't reach, e.g. the Open Graph image)
- * from design/tokens.json.
+ * Generates src/styles/tokens.css and src/styles/tokens.ts from design/tokens.json (v2).
+ *
+ * tokens.css contains, in order:
+ *   1. Primitives as CSS variables (--p-*). Components never use these directly.
+ *   2. Semantic colours (--k-*): light under :root, dark under [data-theme="dark"]
+ *      and under prefers-color-scheme: dark when data-theme="system".
+ *   3. The Tailwind theme: reset every default, then map only semantic colours and
+ *      the scale tokens (spacing, type, radius, breakpoints...).
  *
  * Run with `npm run tokens`. Never edit the generated files by hand.
  */
@@ -9,39 +14,58 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-type TokenLeaf = { $value: string | number; $type?: string; $description?: string };
-type TokenTree = { [key: string]: TokenTree | TokenLeaf | string };
+type Leaf = { $value?: string | number; light?: string; dark?: string; $type?: string; $description?: string };
+type Tree = { [key: string]: Tree | Leaf | string };
 
 export type FlatToken = { path: string[]; value: string | number };
+export type SemanticToken = { name: string; light: string; dark: string };
 
-function isLeaf(node: unknown): node is TokenLeaf {
-  return typeof node === "object" && node !== null && "$value" in node;
-}
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+const isValueLeaf = (v: unknown): v is Leaf => isObject(v) && "$value" in v;
+const isThemedLeaf = (v: unknown): v is Leaf => isObject(v) && "light" in v && "dark" in v;
 
-export function flattenTokens(tree: TokenTree, path: string[] = []): FlatToken[] {
+/** Flattens plain `$value` tokens under a subtree. */
+export function flatten(tree: Tree, path: string[] = []): FlatToken[] {
   const out: FlatToken[] = [];
   for (const [key, node] of Object.entries(tree)) {
     if (key.startsWith("$")) continue;
-    if (isLeaf(node)) out.push({ path: [...path, key], value: node.$value });
-    else if (typeof node === "object" && node !== null) out.push(...flattenTokens(node, [...path, key]));
+    if (isValueLeaf(node)) out.push({ path: [...path, key], value: node.$value! });
+    else if (isObject(node) && !isThemedLeaf(node)) out.push(...flatten(node as Tree, [...path, key]));
   }
   return out;
 }
 
-/** "Fraunces, Georgia, serif" -> "var(--font-fraunces), Georgia, serif" so next/font's hashed family is used. */
+/** "{primitive.indigo.700}" -> "var(--p-indigo-700)"; plain values pass through. */
+export function resolveRef(value: string): string {
+  const m = value.match(/^\{primitive\.(.+)\}$/);
+  return m ? `var(--p-${m[1].replace(/\./g, "-")})` : value;
+}
+
+/** Semantic colour tokens plus themed shadows, each with light and dark values. */
+export function semanticTokens(tree: Tree): SemanticToken[] {
+  const out: SemanticToken[] = [];
+  for (const group of ["color", "shadow"] as const) {
+    for (const [key, node] of Object.entries((tree[group] as Tree) ?? {})) {
+      if (!isThemedLeaf(node)) continue;
+      const name = group === "color" ? key : `shadow-${key}`;
+      out.push({ name, light: resolveRef(node.light!), dark: resolveRef(node.dark!) });
+    }
+  }
+  return out;
+}
+
+/** "'Schibsted Grotesk', system-ui" -> "var(--font-schibsted-grotesk), system-ui" (next/font's hashed family). */
 export function fontStack(value: string): string {
-  const [first, ...rest] = value.split(",").map((part) => part.trim());
+  const [first, ...rest] = value.split(",").map((p) => p.trim());
   const slug = first.replace(/['"]/g, "").toLowerCase().replace(/\s+/g, "-");
   return [`var(--font-${slug})`, ...rest].join(", ");
 }
 
-/** Maps a token path to its Tailwind v4 theme variable name, or null if it has no Tailwind namespace. */
-export function themeVar(path: string[]): string {
+/** Maps a scale token path to its Tailwind v4 theme variable. */
+export function themeVar(path: string[]): string | null {
   const [group, ...rest] = path;
   const key = rest.join("-");
   switch (group) {
-    case "color":
-      return `--color-${key}`;
     case "font": {
       const [kind, ...name] = rest;
       const n = name.join("-");
@@ -49,77 +73,120 @@ export function themeVar(path: string[]): string {
       if (kind === "weight") return `--font-weight-${n}`;
       if (kind === "size") return `--text-${n}`;
       if (kind === "lineHeight") return `--leading-${n}`;
-      throw new Error(`Unknown font token: ${path.join(".")}`);
+      if (kind === "tracking") return `--tracking-${n}`;
+      return null;
     }
     case "space":
     case "size":
       return `--spacing-${key}`;
     case "radius":
       return `--radius-${key}`;
-    case "shadow":
-      return `--shadow-${key}`;
     case "border":
-      return `--border-${key}`;
-    case "layout": {
+      return `--border-${rest.slice(1).join("-")}`;
+    case "layout":
       if (rest[0] === "breakpoint") return `--breakpoint-${rest.slice(1).join("-")}`;
       if (rest[0] === "maxWidth") return "--container-content";
       if (rest[0] === "textWidth") return "--container-text";
-      throw new Error(`Unknown layout token: ${path.join(".")}`);
-    }
+      return null; // grid column count is documentation, not a CSS value
     case "motion":
       return rest[0] === "ease" ? "--ease-standard" : `--motion-${key}`;
     default:
-      throw new Error(`Unknown token group: ${group}`);
+      return null;
   }
 }
 
-export function cssValue(token: FlatToken): string {
-  if (token.path[0] === "font" && token.path[1] === "family") return fontStack(String(token.value));
-  return String(token.value);
+function scaleValue(t: FlatToken): string {
+  return t.path[0] === "font" && t.path[1] === "family" ? fontStack(String(t.value)) : String(t.value);
 }
 
-const HEADER =
-  "/* GENERATED by scripts/build-tokens.ts from design/tokens.json. Do not edit by hand: run `npm run tokens`. */\n";
+const HEADER = "/* GENERATED by scripts/build-tokens.ts from design/tokens.json. Do not edit by hand: run `npm run tokens`. */\n";
 
-export function buildCss(tree: TokenTree): string {
-  const lines = flattenTokens(tree).map((t) => `  ${themeVar(t.path)}: ${cssValue(t)};`);
-  return (
-    HEADER +
-    "/* Reset every Tailwind default (palette, fonts, radii, shadows, spacing, breakpoints), then map only our tokens. */\n" +
-    "@theme static {\n  --*: initial;\n" +
-    lines.join("\n") +
-    "\n}\n"
+export function buildCss(tree: Tree): string {
+  const primitives = flatten(tree.primitive as Tree).map((t) => `  --p-${t.path.join("-")}: ${t.value};`);
+  const semantic = semanticTokens(tree);
+  const light = semantic.map((s) => `  --k-${s.name}: ${s.light};`);
+  const dark = semantic.map((s) => `  --k-${s.name}: ${s.dark};`);
+  const colourMap = semantic
+    .filter((s) => !s.name.startsWith("shadow-"))
+    .map((s) => `  --color-${s.name}: var(--k-${s.name});`);
+  const shadowMap = semantic
+    .filter((s) => s.name.startsWith("shadow-"))
+    .map((s) => `  --${s.name}: var(--k-${s.name});`);
+  const scales = (["font", "space", "size", "radius", "border", "layout", "motion"] as const).flatMap((g) =>
+    flatten(tree[g] as Tree, [g])
+      .map((t) => [themeVar(t.path), scaleValue(t)] as const)
+      .filter((pair): pair is readonly [string, string] => pair[0] !== null)
+      .map(([name, value]) => `  ${name}: ${value};`),
   );
+
+  return [
+    HEADER,
+    "/* 1. Primitives. Never used by components. */",
+    ":root {",
+    ...primitives,
+    "}",
+    "",
+    "/* 2. Semantic colours. Light is the default; dark swaps the same names. */",
+    ':root,\n[data-theme="light"] {',
+    "  color-scheme: light;",
+    ...light,
+    "}",
+    '[data-theme="dark"] {',
+    "  color-scheme: dark;",
+    ...dark,
+    "}",
+    "@media (prefers-color-scheme: dark) {",
+    '  :root[data-theme="system"] {',
+    "    color-scheme: dark;",
+    ...dark.map((l) => `  ${l}`),
+    "  }",
+    "}",
+    "",
+    "/* 3. Tailwind theme: reset every default, then map only semantic colours and our scales. */",
+    "@theme inline {",
+    "  --*: initial;",
+    ...colourMap,
+    ...shadowMap,
+    "}",
+    "@theme static {",
+    ...scales,
+    "}",
+    "",
+  ].join("\n");
 }
 
 function toObject(tokens: FlatToken[]): Record<string, unknown> {
   const root: Record<string, unknown> = {};
   for (const { path, value } of tokens) {
     let node = root;
-    path.slice(0, -1).forEach((p) => {
-      node[p] = (node[p] as Record<string, unknown>) ?? {};
-      node = node[p] as Record<string, unknown>;
-    });
+    for (const p of path.slice(0, -1)) node = (node[p] ??= {}) as Record<string, unknown>;
     node[path[path.length - 1]] = value;
   }
   return root;
 }
 
-export function buildTs(tree: TokenTree): string {
-  const obj = toObject(flattenTokens(tree));
-  return (
-    HEADER +
-    "\nexport const tokens = " +
-    JSON.stringify(obj, null, 2) +
-    " as const;\n"
-  );
+/** Typed values for places CSS can't reach (the Open Graph image and favicon). */
+export function buildTs(tree: Tree): string {
+  const resolvePrimitive = (ref: string): string => {
+    const m = ref.match(/^\{primitive\.(.+)\}$/);
+    if (!m) return ref;
+    let node: unknown = tree.primitive;
+    for (const p of m[1].split(".")) node = (node as Record<string, unknown>)[p];
+    return String((node as Leaf).$value);
+  };
+  const colors: Record<string, { light: string; dark: string }> = {};
+  for (const [key, node] of Object.entries(tree.color as Tree)) {
+    if (isThemedLeaf(node)) colors[key] = { light: resolvePrimitive(node.light!), dark: resolvePrimitive(node.dark!) };
+  }
+  const scales = toObject(["font", "space", "radius"].flatMap((g) => flatten(tree[g] as Tree, [g])));
+  return `${HEADER}\nexport const tokens = ${JSON.stringify({ color: colors, ...scales }, null, 2)} as const;\n`;
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
 
-export function readTokens(): TokenTree {
-  return JSON.parse(readFileSync(resolve(root, "design/tokens.json"), "utf8")) as TokenTree;
+export function readTokens(): Tree {
+  return JSON.parse(readFileSync(resolve(root, "design/tokens.json"), "utf8")) as Tree;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

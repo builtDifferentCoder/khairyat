@@ -26,13 +26,13 @@ export function FormField({ label, hint, error, children }: FormFieldProps) {
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
       {hint && (
-        <p id={hintId} className="text-sm text-ink-700">
+        <p id={hintId} className="text-sm text-text-muted">
           {hint}
         </p>
       )}
       {children({ id, "aria-describedby": describedBy, ...(error ? { "aria-invalid": true as const } : {}) })}
       {error && (
-        <p id={errorId} className="flex items-center gap-2 text-sm font-medium text-status-alert">
+        <p id={errorId} className="flex items-center gap-2 text-sm font-medium text-alert">
           <CircleAlert aria-hidden="true" strokeWidth={1.5} className="size-4 shrink-0" />
           {error}
         </p>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultCurrency, PLANS } from "@/lib/pricing";
+import { defaultCurrency, FEATURES, PRICES } from "@/lib/pricing";
 
 describe("defaultCurrency", () => {
   it("defaults to PKR for visitors in Pakistan", () => {
@@ -14,13 +14,22 @@ describe("defaultCurrency", () => {
   });
 });
 
-describe("PLANS", () => {
-  it("has the prices from docs/content.md", () => {
-    const [basic, family] = PLANS;
-    expect(basic.monthly).toEqual({ pkr: "Rs 499 / month", usd: "$5.99 / month" });
-    expect(family.monthly).toEqual({ pkr: "Rs 899 / month", usd: "$9.99 / month" });
-    expect(basic.yearly.usd).toBe("$59 / year (2 months free)");
-    expect(family.yearly.pkr).toBe("Rs 8,999 / year (2 months free)");
-    expect(family.badge).toBe("Best for siblings");
+describe("pricing data (docs/content.md 04 Pricing)", () => {
+  it("has the monthly and yearly prices in both currencies", () => {
+    expect(PRICES.monthly.basic).toEqual({ pkr: "Rs 499", usd: "$5.99" });
+    expect(PRICES.monthly.family).toEqual({ pkr: "Rs 899", usd: "$9.99" });
+    expect(PRICES.yearly.basic).toEqual({ pkr: "Rs 4,999", usd: "$59" });
+    expect(PRICES.yearly.family).toEqual({ pkr: "Rs 8,999", usd: "$99" });
+  });
+
+  it("has the feature rows in order", () => {
+    expect(FEATURES.map((f) => [f.key, f.values.basic, f.values.family])).toEqual([
+      ["parents", 1, 2],
+      ["contacts", 2, 5],
+      ["daily", "yes", "yes"],
+      ["alerts", "yes", "yes"],
+      ["weekly", "no", "yes"],
+      ["voice", "no", "soon"],
+    ]);
   });
 });

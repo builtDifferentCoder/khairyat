@@ -9,21 +9,41 @@ describe("lint:design", () => {
   });
 
   it("flags hardcoded colours", () => {
-    expect(rules("a.tsx", `const c = "#1F5A45";`)).toContain("hex-colour");
+    expect(rules("a.tsx", `const c = "#1E2A78";`)).toContain("hex-colour");
     expect(rules("a.css", `a { color: rgb(0 0 0); }`)).toContain("colour-function");
   });
 
-  it("flags the default Tailwind palette but allows our green tokens", () => {
-    expect(rules("a.tsx", `<div className="bg-blue-500" />`)).toContain("default-palette");
-    expect(rules("a.tsx", `<div className="text-green-500" />`)).toContain("default-palette");
-    expect(rules("a.tsx", `<div className="bg-green-700 hover:bg-green-800 bg-green-50" />`)).toEqual([]);
+  it("flags palette and primitive colour classes, allows semantic ones", () => {
+    for (const cls of ["bg-blue-500", "text-green-700", "bg-indigo-700", "text-madder-700", "bg-neutral-50", "text-white"]) {
+      expect(rules("a.tsx", `<div className="${cls}" />`)).toContain("default-palette");
+    }
+    expect(
+      rules("a.tsx", `<div className="bg-bg text-text text-text-muted border-border bg-primary text-accent bg-ok" />`),
+    ).toEqual([]);
   });
 
-  it("flags inline style colours, gradients and banned fonts and phrases", () => {
+  it("flags physical left/right classes and allows logical ones", () => {
+    for (const cls of ["ml-2", "mr-4", "pl-6", "pr-2", "left-0", "right-4", "md:pl-4", "-left-1", "text-left", "border-l"]) {
+      expect(rules("a.tsx", `<div className="${cls}" />`)).toContain("physical-direction");
+    }
+    expect(rules("a.tsx", `<div className="ms-2 me-4 ps-6 pe-2 start-0 end-4 text-start border-s" />`)).toEqual([]);
+  });
+
+  it("flags dark: variants, caps, positive tracking, italics and decorative animation", () => {
+    expect(rules("a.tsx", `<p className="dark:bg-bg" />`)).toContain("dark-variant");
+    expect(rules("a.tsx", `<p className="uppercase" />`)).toContain("caps-or-tracking");
+    expect(rules("a.tsx", `<p className="tracking-widest" />`)).toContain("caps-or-tracking");
+    expect(rules("a.tsx", `<h1 className="italic" />`)).toContain("italic");
+    expect(rules("a.tsx", `<p className="animate-bounce" />`)).toContain("animation");
+    expect(rules("a.tsx", `<p className="motion-safe:animate-reply tracking-heading" />`)).toEqual([]);
+  });
+
+  it("flags inline style colours, gradients, banned fonts and phrases (also in messages)", () => {
     expect(rules("a.tsx", `<p style={{ color: "red" }} />`)).toContain("inline-style-colour");
     expect(rules("a.tsx", `<p className="bg-linear-to-r" />`)).toContain("gradient-or-glass");
-    expect(rules("a.tsx", `const f = Inter({})`)).toContain("banned-font");
-    expect(rules("a.tsx", `<p>Seamless care</p>`)).toContain("banned-phrase");
+    expect(rules("a.tsx", `const f = Fraunces({})`)).toContain("banned-font");
+    expect(rules("a.tsx", `<p className="font-serif" />`)).toContain("banned-font");
+    expect(rules("messages/en.json", `{"a": "Peace of mind for families"}`)).toContain("banned-phrase");
   });
 
   it("flags raw pixels in CSS", () => {
@@ -31,6 +51,6 @@ describe("lint:design", () => {
   });
 
   it("allows anchors and token classes", () => {
-    expect(rules("a.tsx", `<a href="#faq" className="p-6 rounded-md text-ink-900" />`)).toEqual([]);
+    expect(rules("a.tsx", `<a href="#faq" className="p-6 rounded-md text-text h-control" />`)).toEqual([]);
   });
 });
