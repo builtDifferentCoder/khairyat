@@ -1,4 +1,4 @@
-# Khairiyat — Product Spec (summary for Claude Code)
+# Khairyat — Product Spec (summary for Claude Code)
 
 The full living spec is at https://claude.ai/artifact/U88QcGffp9DBDh5VeY4hJR. This file is the build-relevant summary. If they conflict, ask.
 

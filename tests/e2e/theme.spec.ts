@@ -58,7 +58,8 @@ test.describe("night mode", () => {
     await useTheme(context, baseURL, "dark");
     for (const path of ["/", "/privacy", "/terms", "/ur", "/nope"]) {
       await page.goto(path);
-      expect(await bg(page), path).toBe(DARK_BG);
+      // The 404 is rendered on the client, so wait for the theme to apply.
+      await expect.poll(() => bg(page), { message: path }).toBe(DARK_BG);
     }
   });
 });

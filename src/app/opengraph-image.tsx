@@ -44,9 +44,7 @@ function Wordmark({ fontSize }: { fontSize: number }) {
     <div style={{ display: "flex", fontSize, fontWeight: 700, color: light("primary"), letterSpacing: "-0.02em", lineHeight: 1 }}>
       {"kha"}
       <DottedI fontSize={fontSize} />
-      {"r"}
-      <DottedI fontSize={fontSize} />
-      {"yat"}
+      {"ryat"}
     </div>
   );
 }
@@ -55,7 +53,7 @@ function Wordmark({ fontSize }: { fontSize: number }) {
 export default async function OpengraphImage() {
   const headline = en.hero.title;
   const [sans, mono] = await Promise.all([
-    loadGoogleFont("Schibsted Grotesk", 700, `${headline}khaırıyat`),
+    loadGoogleFont("Schibsted Grotesk", 700, `${headline}khaıryat`),
     loadGoogleFont("IBM Plex Mono", 500, "0123456789:"),
   ]);
 

@@ -1,8 +1,8 @@
 {
   "meta": {
-    "title": "Khairiyat — A daily WhatsApp check-in for parents who live alone",
+    "title": "Khairyat — A daily WhatsApp check-in for parents who live alone",
     "description": "Every morning your parent gets one WhatsApp message. One tap says they're fine. If they don't reply, you'll know within hours, not days.",
-    "ogAlt": "Khairiyat — A daily WhatsApp check-in for parents who live alone"
+    "ogAlt": "Khairyat — A daily WhatsApp check-in for parents who live alone"
   },
   "nav": {
     "main": "Main",
@@ -49,7 +49,7 @@
       }
     },
     "chat": {
-      "header": "Khairiyat",
+      "header": "Khairyat",
       "incoming": "Assalam o Alaikum Ammi! How are you today? Tap a button below.",
       "ok": "I'm fine 👍",
       "help": "Need help",
@@ -116,7 +116,7 @@
     "items": {
       "smartphone": {
         "q": "Does my parent need a smartphone?",
-        "a": "They need WhatsApp. If they can reply in a family group, they can use Khairiyat."
+        "a": "They need WhatsApp. If they can reply in a family group, they can use Khairyat."
       },
       "languages": {
         "q": "Which languages?",
@@ -124,7 +124,7 @@
       },
       "emergency": {
         "q": "Is this an emergency service?",
-        "a": "No. Khairiyat tells you when your parent hasn't replied. It doesn't contact emergency services or doctors. In an emergency, call 1122 in Pakistan or your local emergency number."
+        "a": "No. Khairyat tells you when your parent hasn't replied. It doesn't contact emergency services or doctors. In an emergency, call 1122 in Pakistan or your local emergency number."
       },
       "forgets": {
         "q": "What if my parent forgets one morning?",
@@ -165,7 +165,7 @@
     },
     "honeypot": "Company",
     "cta": "Join the waitlist",
-    "success": "You're on the list. We'll message you on WhatsApp when Khairiyat opens.",
+    "success": "You're on the list. We'll message you on WhatsApp when Khairyat opens.",
     "error": "Something went wrong. Please try again in a minute.",
     "duplicate": "You're already on the list with this email. We'll be in touch.",
     "errors": {
@@ -183,8 +183,8 @@
   "footer": {
     "privacy": "Privacy",
     "terms": "Terms",
-    "notEmergency": "Khairiyat is not an emergency or medical service.",
-    "copyright": "© 2026 Khairiyat"
+    "notEmergency": "Khairyat is not an emergency or medical service.",
+    "copyright": "© 2026 Khairyat"
   },
   "notFound": {
     "title": "We couldn't find that page.",
@@ -195,10 +195,10 @@
     "updated": "Last updated: {date}",
     "date": "1 December 2026",
     "privacy": {
-      "metaTitle": "Privacy Policy — Khairiyat",
-      "metaDescription": "What Khairiyat collects, why, who processes it, and how to have it deleted.",
+      "metaTitle": "Privacy Policy — Khairyat",
+      "metaDescription": "What Khairyat collects, why, who processes it, and how to have it deleted.",
       "title": "Privacy Policy",
-      "intro": "Khairiyat sends your parent a short WhatsApp message each morning and tells you if they don't reply. To do that we need a small amount of information. This page explains what we collect, why, who helps us process it, and how you can have it deleted.",
+      "intro": "Khairyat sends your parent a short WhatsApp message each morning and tells you if they don't reply. To do that we need a small amount of information. This page explains what we collect, why, who helps us process it, and how you can have it deleted.",
       "collect": {
         "title": "What we collect",
         "you": "<b>About you (the account holder who pays):</b> your name, email address and phone number.",
@@ -213,12 +213,12 @@
         "send": "To send the daily check-in, reminders and alerts.",
         "show": "To show you and your contacts the check-in history.",
         "account": "To manage your account and subscription.",
-        "contact": "To contact you about your account, and to tell waitlist members when Khairiyat opens in their area.",
+        "contact": "To contact you about your account, and to tell waitlist members when Khairyat opens in their area.",
         "secure": "To keep the service secure and working, and to fix problems."
       },
       "processors": {
         "title": "Who processes it for us",
-        "intro": "We use these companies to run Khairiyat. They only process data on our instructions:",
+        "intro": "We use these companies to run Khairyat. They only process data on our instructions:",
         "meta": "<b>Meta (WhatsApp)</b> to deliver check-in messages and alerts.",
         "supabase": "<b>Supabase</b> to store account, parent, contact and check-in data.",
         "vercel": "<b>Vercel</b> to host the website.",
@@ -236,7 +236,7 @@
         "title": "How long we keep it",
         "account": "We keep your data while your account is open. When you close your account, we delete your parent's and contacts' details and the check-in history. We keep basic payment records for as long as the law requires.",
         "todo": "TODO(owner): confirm how many days deletion takes and how long payment records are kept.",
-        "waitlist": "Waitlist details are kept until Khairiyat opens in your area, or until you ask us to delete them."
+        "waitlist": "Waitlist details are kept until Khairyat opens in your area, or until you ask us to delete them."
       },
       "deletion": {
         "title": "Deleting your data",
@@ -244,7 +244,7 @@
       },
       "age": {
         "title": "Age",
-        "body": "Khairiyat accounts are for adults. You must be 18 or older to create an account or join the waitlist."
+        "body": "Khairyat accounts are for adults. You must be 18 or older to create an account or join the waitlist."
       },
       "contact": {
         "title": "Contact",
@@ -252,28 +252,28 @@
       }
     },
     "terms": {
-      "metaTitle": "Terms — Khairiyat",
-      "metaDescription": "The terms for using Khairiyat, including its limits, subscriptions, trial and cancellation.",
+      "metaTitle": "Terms — Khairyat",
+      "metaDescription": "The terms for using Khairyat, including its limits, subscriptions, trial and cancellation.",
       "title": "Terms",
       "notice": {
         "title": "Not an emergency or medical service",
-        "body": "Khairiyat only tells you when your parent hasn't replied. It does not call emergency services, a doctor or anyone else for help. In an emergency, call <b>1122</b> in Pakistan or your local emergency number."
+        "body": "Khairyat only tells you when your parent hasn't replied. It does not call emergency services, a doctor or anyone else for help. In an emergency, call <b>1122</b> in Pakistan or your local emergency number."
       },
-      "intro": "These terms are an agreement between you and Khairiyat. By creating an account or joining the waitlist, you agree to them.",
+      "intro": "These terms are an agreement between you and Khairyat. By creating an account or joining the waitlist, you agree to them.",
       "service": {
         "title": "The service",
-        "body": "Each day, at the time you choose, Khairiyat sends your parent a WhatsApp message asking if they're okay. If they don't reply, we send a reminder, then alert you and the contacts you have added, by WhatsApp and email, at the times you set."
+        "body": "Each day, at the time you choose, Khairyat sends your parent a WhatsApp message asking if they're okay. If they don't reply, we send a reminder, then alert you and the contacts you have added, by WhatsApp and email, at the times you set."
       },
       "limits": {
         "title": "Its limits",
         "delivery": "<b>We can't guarantee delivery.</b> Messages depend on WhatsApp, email providers, mobile networks and your parent's phone. A message may arrive late or not at all.",
-        "signal": "A missed reply doesn't mean something is wrong, and a reply doesn't mean everything is fine. Khairiyat is a helpful daily signal, not a safety guarantee.",
-        "medical": "Khairiyat does not give medical advice and does not monitor health.",
+        "signal": "A missed reply doesn't mean something is wrong, and a reply doesn't mean everything is fine. Khairyat is a helpful daily signal, not a safety guarantee.",
+        "medical": "Khairyat does not give medical advice and does not monitor health.",
         "consent": "You are responsible for having your parent's agreement to receive messages, and your contacts' agreement to receive alerts."
       },
       "emergencies": {
         "title": "Emergencies",
-        "body": "If you think your parent is in danger, don't wait for Khairiyat. Call <b>1122</b> in Pakistan, or your local emergency number, straight away."
+        "body": "If you think your parent is in danger, don't wait for Khairyat. Call <b>1122</b> in Pakistan, or your local emergency number, straight away."
       },
       "subscriptions": {
         "title": "Subscriptions and the free trial",
@@ -291,8 +291,8 @@
       },
       "use": {
         "title": "Acceptable use",
-        "consent": "Only add people who have agreed to receive messages from Khairiyat.",
-        "abuse": "Don't use Khairiyat to send spam, harass anyone, or for anything illegal.",
+        "consent": "Only add people who have agreed to receive messages from Khairyat.",
+        "abuse": "Don't use Khairyat to send spam, harass anyone, or for anything illegal.",
         "misuse": "Don't try to break, overload or misuse the service.",
         "suspend": "We may suspend accounts that break these rules."
       },

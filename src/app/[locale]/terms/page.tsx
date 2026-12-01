@@ -5,11 +5,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { LegalPage } from "@/components/sections/LegalPage";
 import { CONTACT_EMAIL } from "@/lib/site";
+import { pageAlternates } from "@/lib/site-url";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/terms">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "legal.terms" });
-  return { title: t("metaTitle"), description: t("metaDescription") };
+  return { title: t("metaTitle"), description: t("metaDescription"), alternates: pageAlternates(locale, "/terms") };
 }
 
 const rich = {

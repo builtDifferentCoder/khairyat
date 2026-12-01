@@ -1,24 +1,36 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { siteUrl } from "@/lib/site-url";
+import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
+import { localizedPath, pageAlternates, siteUrl } from "@/lib/site-url";
 
-describe("siteUrl", () => {
+describe("site URL and brand", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("prefers NEXT_PUBLIC_SITE_URL (the custom domain)", () => {
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://khairyat.com");
-    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "khairyat.vercel.app");
-    expect(siteUrl().origin).toBe("https://khairyat.com");
+  it("is https://khairyat.com by default", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+    expect(siteUrl().href).toBe("https://khairyat.com/");
   });
 
-  it("falls back to Vercel's production domain", () => {
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
-    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "khairyat.vercel.app");
-    expect(siteUrl().origin).toBe("https://khairyat.vercel.app");
+  it("can be overridden with NEXT_PUBLIC_SITE_URL", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://staging.khairyat.com");
+    expect(siteUrl().origin).toBe("https://staging.khairyat.com");
   });
 
-  it("uses localhost when nothing is set", () => {
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
-    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "");
-    expect(siteUrl().origin).toBe("http://localhost:3000");
+  it("uses the Khairyat name and the hello@khairyat.com address", () => {
+    expect(SITE_NAME).toBe("Khairyat");
+    expect(CONTACT_EMAIL).toBe("hello@khairyat.com");
+  });
+
+  it("builds localized paths: English unprefixed, other languages prefixed", () => {
+    expect(localizedPath("en", "/")).toBe("/");
+    expect(localizedPath("en", "/privacy")).toBe("/privacy");
+    expect(localizedPath("ur", "/")).toBe("/ur");
+    expect(localizedPath("ur", "/terms")).toBe("/ur/terms");
+  });
+
+  it("gives each page a canonical URL in its own language plus hreflang alternates", () => {
+    expect(pageAlternates("ur", "/privacy")).toEqual({
+      canonical: "/ur/privacy",
+      languages: { en: "/privacy", ur: "/ur/privacy", "x-default": "/privacy" },
+    });
   });
 });
