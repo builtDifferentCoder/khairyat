@@ -3,11 +3,8 @@
 import { toE164 } from "@/lib/phone";
 import { getWaitlistStore } from "@/lib/waitlist-store";
 import {
-  DUPLICATE_MESSAGE,
   fieldErrors,
   HONEYPOT,
-  MESSAGES,
-  TRY_AGAIN_MESSAGE,
   waitlistFields,
   type FieldErrors,
   type FieldName,
@@ -17,8 +14,8 @@ export type WaitlistState =
   | { status: "idle" }
   | { status: "success" }
   | { status: "invalid"; errors: FieldErrors; values: Partial<Record<FieldName, string>> }
-  | { status: "duplicate"; message: string; values: Partial<Record<FieldName, string>> }
-  | { status: "error"; message: string; values: Partial<Record<FieldName, string>> };
+  | { status: "duplicate"; values: Partial<Record<FieldName, string>> }
+  | { status: "error"; values: Partial<Record<FieldName, string>> };
 
 function values(formData: FormData): Partial<Record<FieldName, string>> {
   const out: Partial<Record<FieldName, string>> = {};
@@ -39,10 +36,10 @@ export async function joinWaitlist(_prev: WaitlistState, formData: FormData): Pr
   if (!parsed.success) return { status: "invalid", errors: fieldErrors(parsed.error), values: submitted };
 
   const whatsapp = toE164(parsed.data.whatsapp, parsed.data.country);
-  if (!whatsapp) return { status: "invalid", errors: { whatsapp: MESSAGES.whatsapp }, values: submitted };
+  if (!whatsapp) return { status: "invalid", errors: { whatsapp: "whatsapp" }, values: submitted };
 
   const store = getWaitlistStore();
-  if (!store) return { status: "error", message: TRY_AGAIN_MESSAGE, values: submitted };
+  if (!store) return { status: "error", values: submitted };
 
   try {
     const result = await store.insert({
@@ -53,9 +50,9 @@ export async function joinWaitlist(_prev: WaitlistState, formData: FormData): Pr
       parent_city: parsed.data.city,
     });
     if (result === "ok") return { status: "success" };
-    if (result === "duplicate") return { status: "duplicate", message: DUPLICATE_MESSAGE, values: submitted };
+    if (result === "duplicate") return { status: "duplicate", values: submitted };
   } catch (error) {
     console.error("[waitlist] Unexpected error:", error);
   }
-  return { status: "error", message: TRY_AGAIN_MESSAGE, values: submitted };
+  return { status: "error", values: submitted };
 }

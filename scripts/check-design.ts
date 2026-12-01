@@ -77,8 +77,8 @@ export const RULES: Rule[] = [
   {
     id: "animation",
     message: "No decorative animation. Only the hero reply moment (animate-reply) is allowed.",
-    pattern: /(?<![w-])(?:[a-z0-9]+:)*animate-(?!reply)[w-]+/g,
-    files: /.(tsx?|jsx?)$/,
+    pattern: /(?<![\w-])(?:[a-z0-9]+:)*animate-(?!reply\b)[\w-]+/g,
+    files: /\.(tsx?|jsx?)$/,
   },
   {
     id: "raw-px",
@@ -118,6 +118,8 @@ export function checkSource(file: string, source: string, rules: Rule[] = RULES)
   for (const rule of rules) {
     if (rule.files && !rule.files.test(file)) continue;
     lines.forEach((text, i) => {
+      // Comments describe code; only code is checked.
+      if (/^\s*(?:\/\/|\/\*|\*|\{\/\*)/.test(text)) return;
       for (const m of text.matchAll(rule.pattern)) {
         findings.push({ file, line: i + 1, rule: rule.id, message: rule.message, match: m[0] });
       }

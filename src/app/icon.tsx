@@ -1,13 +1,14 @@
 import { ImageResponse } from "next/og";
-import { loadFraunces } from "@/lib/og-font";
+import { loadGoogleFont } from "@/lib/og-font";
 import { tokens } from "@/styles/tokens";
 
 export const size = { width: 64, height: 64 };
 export const contentType = "image/png";
 
-/** Wordmark favicon: a Fraunces "K" on brand green. */
+/** Wordmark favicon: a bold lowercase "k" on indigo with the madder dot. Radius stays at 8px (radius.md). */
 export default async function Icon() {
-  const font = await loadFraunces("K");
+  const font = await loadGoogleFont("Schibsted Grotesk", 700, "k");
+  const { color } = tokens;
   return new ImageResponse(
     (
       <div
@@ -17,17 +18,31 @@ export default async function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          borderRadius: 14,
-          backgroundColor: tokens.color.green["700"],
-          color: tokens.color.paper["0"],
-          fontSize: 46,
-          fontWeight: 600,
-          fontFamily: font ? "Fraunces" : undefined,
+          position: "relative",
+          borderRadius: 8,
+          backgroundColor: color.primary.light,
+          color: color["on-primary"].light,
+          fontSize: 50,
+          fontWeight: 700,
+          lineHeight: 1,
+          fontFamily: font ? "Schibsted Grotesk" : undefined,
         }}
       >
-        K
+        {"k"}
+        <div
+          style={{
+            position: "absolute",
+            right: 10,
+            bottom: 12,
+            width: 10,
+            height: 10,
+            borderRadius: 10,
+            // The lighter madder (accent's dark-mode value) is the one that reads on indigo.
+            backgroundColor: color.accent.dark,
+          }}
+        />
       </div>
     ),
-    { ...size, fonts: font ? [{ name: "Fraunces", data: font, weight: 600, style: "normal" }] : undefined },
+    { ...size, fonts: font ? [{ name: "Schibsted Grotesk", data: font, weight: 700, style: "normal" }] : undefined },
   );
 }

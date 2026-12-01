@@ -109,7 +109,8 @@
     outline-offset: var(--border-strong);
   }
   /* Urdu: Nastaliq for Urdu text, our sans for any Latin mixed in. */
-  [lang="ur"] {
+  [lang="ur"],
+  :root[lang="ur"] body {
     font-family: var(--font-ur), var(--font-sans);
     line-height: var(--leading-nastaliq);
   }
