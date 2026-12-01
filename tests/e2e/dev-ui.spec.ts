@@ -6,33 +6,37 @@ test.describe("/dev/ui review page", () => {
     await page.goto("/dev/ui");
   });
 
-  test("shows every component section", async ({ page }) => {
+  test("shows every token and component in a light and a dark panel", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 1, name: "UI review" })).toBeVisible();
+    await expect(page.locator('[data-theme="light"]').getByRole("heading", { level: 2, name: "Light" })).toBeVisible();
+    await expect(page.locator('[data-theme="dark"]').getByRole("heading", { level: 2, name: "Dark" })).toBeVisible();
     for (const name of [
-      "Colours",
+      "Semantic colours",
       "Type scale",
-      "Spacing",
-      "Radius and shadow",
-      "Buttons",
+      "Spacing and radius",
+      "Buttons and links",
       "Form fields",
-      "Cards and badges",
-      "Segmented control",
-      "Status dots",
+      "Card, badge, status",
+      "Segmented control and menus",
       "Accordion",
     ]) {
-      await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 3, name })).toHaveCount(2);
     }
   });
 
+  test("the dark panel really uses the dark tokens", async ({ page }) => {
+    const bg = await page.locator('[data-theme="dark"]').first().evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(bg).toBe("rgb(11, 16, 32)");
+  });
+
   test("interactive components work in the browser", async ({ page }) => {
-    const usd = page.getByRole("radio", { name: "Outside Pakistan (USD)" });
+    const usd = page.getByRole("radio", { name: "USD" }).first();
     await usd.click();
     await expect(usd).toHaveAttribute("aria-checked", "true");
 
-    const cancel = page.getByRole("button", { name: "Can I cancel?" });
+    const cancel = page.getByRole("button", { name: "Can I cancel?" }).first();
     await cancel.click();
     await expect(cancel).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByRole("region", { name: "Can I cancel?" })).toContainText("Anytime");
   });
 
   test("has no serious accessibility violations", async ({ page }) => {

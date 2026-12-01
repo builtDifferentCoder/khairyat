@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { expectNoSeriousA11yViolations, settle } from "./helpers";
+import en from "../../messages/en.json";
+import { expectNoSeriousA11yViolations, settle, THEMES, useTheme } from "./helpers";
 
 test.describe("launch readiness", () => {
   test("home page has the title, description and share image from content.md", async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveTitle("Khairiyat — A daily WhatsApp check-in for parents who live alone");
+    await expect(page).toHaveTitle(en.meta.title);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       "content",
       "Every morning your parent gets one WhatsApp message. One tap says they're fine. If they don't reply, you'll know within hours, not days.",
@@ -56,19 +57,23 @@ test.describe("404 page", () => {
   test("unknown URLs get a branded 404 with a way home", async ({ page }) => {
     const res = await page.goto("/this-page-does-not-exist");
     expect(res?.status()).toBe(404);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("We couldn’t find that page.".replace("’", "'"));
-    await page.getByRole("main").getByRole("link", { name: "Go to the home page" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.notFound.title);
+    await page.getByRole("main").getByRole("link", { name: en.notFound.cta }).click();
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test("has no serious accessibility violations", async ({ page }) => {
-    await page.goto("/this-page-does-not-exist");
-    await expectNoSeriousA11yViolations(page);
-  });
+  for (const theme of THEMES) {
+    test(`has no serious accessibility violations (${theme})`, async ({ page, context, baseURL }) => {
+      await useTheme(context, baseURL, theme);
+      await page.goto("/this-page-does-not-exist");
+      await expectNoSeriousA11yViolations(page);
+    });
 
-  test("matches the visual snapshot", async ({ page }) => {
-    await page.goto("/this-page-does-not-exist");
-    await settle(page);
-    await expect(page).toHaveScreenshot("not-found.png", { fullPage: true });
-  });
+    test(`matches the visual snapshot (${theme})`, async ({ page, context, baseURL }) => {
+      await useTheme(context, baseURL, theme);
+      await page.goto("/this-page-does-not-exist");
+      await settle(page);
+      await expect(page).toHaveScreenshot(`not-found-${theme}.png`, { fullPage: true });
+    });
+  }
 });

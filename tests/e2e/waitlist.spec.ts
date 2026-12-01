@@ -1,15 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectNoSeriousA11yViolations } from "./helpers";
+import en from "../../messages/en.json";
+import ur from "../../messages/ur.json";
+import { expectNoSeriousA11yViolations, THEMES, useTheme } from "./helpers";
 
 // The e2e server runs with WAITLIST_FAKE_STORE=1: sign-ups go to an in-memory store, never to Supabase.
 
 async function fill(page: Page, email: string, whatsapp = "0300 1234567", country = "Pakistan") {
   const form = page.locator("#waitlist");
   await form.getByLabel("Your name").fill("Ayesha Khan");
-  await form.getByLabel("Your email").fill(email);
+  await form.getByLabel("Email").fill(email);
   await form.getByLabel("Your WhatsApp number").fill(whatsapp);
-  await form.getByLabel("Where do you live?").selectOption(country);
-  await form.getByLabel("Where does your parent live?").fill("Lahore");
+  await form.getByLabel("Where you live").selectOption(country);
+  await form.getByLabel("Your parent's city").fill("Lahore");
   return form;
 }
 
@@ -25,9 +27,7 @@ test.describe("waitlist sign-up", () => {
   test("happy path shows the success message", async ({ page }, testInfo) => {
     const form = await fill(page, uniqueEmail(testInfo));
     await form.getByRole("button", { name: "Join the waitlist" }).click();
-    await expect(form.getByRole("status")).toHaveText(
-      "You’re on the list. We’ll message you on WhatsApp when Khairiyat opens in your area.",
-    );
+    await expect(form.getByRole("status")).toHaveText(en.waitlist.success);
   });
 
   test("the same email twice gets a friendly message and keeps the form filled", async ({ page }, testInfo) => {
@@ -40,7 +40,7 @@ test.describe("waitlist sign-up", () => {
     form = await fill(page, email);
     await form.getByRole("button", { name: "Join the waitlist" }).click();
     await expect(form.getByRole("alert")).toContainText("already on the list");
-    await expect(form.getByLabel("Your email")).toHaveValue(email);
+    await expect(form.getByLabel("Email")).toHaveValue(email);
   });
 
   test("an invalid phone number is rejected by the server", async ({ page }, testInfo) => {
@@ -53,14 +53,25 @@ test.describe("waitlist sign-up", () => {
   test("missing fields are flagged before submitting", async ({ page }) => {
     const form = page.locator("#waitlist");
     await form.getByRole("button", { name: "Join the waitlist" }).click();
-    for (const label of ["Your name", "Your email", "Your WhatsApp number", "Where do you live?"]) {
+    for (const label of ["Your name", "Email", "Your WhatsApp number", "Where you live"]) {
       await expect(form.getByLabel(label)).toHaveAttribute("aria-invalid", "true");
     }
-    await expect(form.getByLabel("Where does your parent live?")).toHaveAttribute("aria-invalid", "true");
+    await expect(form.getByLabel("Your parent's city")).toHaveAttribute("aria-invalid", "true");
   });
 
-  test("error states have no serious accessibility violations", async ({ page }) => {
-    await page.locator("#waitlist").getByRole("button", { name: "Join the waitlist" }).click();
-    await expectNoSeriousA11yViolations(page);
-  });
+  for (const theme of THEMES) {
+    test(`error states have no serious accessibility violations (${theme})`, async ({ page, context, baseURL }) => {
+      await useTheme(context, baseURL, theme);
+      await page.goto("/#waitlist");
+      await page.locator("#waitlist").getByRole("button", { name: "Join the waitlist" }).click();
+      await expectNoSeriousA11yViolations(page);
+    });
+  }
+});
+
+test("errors are shown in Urdu on the Urdu site", async ({ page }) => {
+  await page.goto("/ur#waitlist");
+  const form = page.locator("#waitlist");
+  await form.getByRole("button", { name: ur.waitlist.cta }).click();
+  await expect(form.getByText(ur.waitlist.errors.name)).toBeVisible();
 });
