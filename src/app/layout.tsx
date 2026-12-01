@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { mono, sans } from "@/lib/fonts";
+import { THEME_SCRIPT } from "@/lib/theme";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -17,7 +18,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} antialiased`}>
+    <html
+      lang="en"
+      data-theme="system"
+      // The inline script below may change data-theme before React hydrates.
+      suppressHydrationWarning
+      className={`${sans.variable} ${mono.variable} antialiased`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full">{children}</body>
     </html>
   );
