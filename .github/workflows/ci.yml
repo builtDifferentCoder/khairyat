@@ -86,7 +86,14 @@ jobs:
           fi
 
       - name: Lighthouse (mobile) — accessibility ≥ 95, performance ≥ 90, SEO ≥ 95
-        run: npx lhci autorun
+        # Canonical and hreflang links point at NEXT_PUBLIC_SITE_URL. Rebuild with the
+        # local test address so Lighthouse sees the canonical URL of the page it loads
+        # (production uses https://khairyat.com; the e2e tests check that).
+        env:
+          NEXT_PUBLIC_SITE_URL: http://localhost:3200
+        run: |
+          npm run build
+          npx lhci autorun
 
       - name: Upload Lighthouse reports
         if: always()
