@@ -27,6 +27,7 @@ and fill in the values. Without them the site still runs and shows a friendly
 | `npm run check` | Lint, design lint, typecheck, unit tests and production build |
 | `npm run test:e2e` | Browser tests, accessibility scans and screenshots (builds first) |
 | `npm run test:e2e:update` | Accept new screenshots after an intentional design change |
+| `npx lhci autorun` | Lighthouse on mobile (needs `npm run build` first) |
 
 ## Where things live
 
