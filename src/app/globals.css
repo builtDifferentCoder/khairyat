@@ -21,6 +21,16 @@
   transition-duration: var(--motion-base);
 }
 
+/* Accordion panel: animates open/closed height without measuring. */
+@utility accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-base) var(--ease-standard);
+  &[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
