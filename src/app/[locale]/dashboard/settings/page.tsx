@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ContactsEditor } from "@/components/sections/ContactsEditor";
 import { DeleteAccount } from "@/components/sections/DeleteAccount";
 import { ParentForm } from "@/components/sections/ParentForm";
@@ -11,7 +11,7 @@ import { ensureAccount } from "@/lib/dashboard/account";
 import { canAddParent, planLimits } from "@/lib/dashboard/limits";
 import type { Account } from "@/lib/dashboard/types";
 import { PRICES } from "@/lib/pricing";
-import DashboardLoading from "../loading";
+import { DashboardView } from "../DashboardView";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/dashboard/settings">): Promise<Metadata> {
   const { locale } = await params;
@@ -110,8 +110,8 @@ export default async function SettingsPage({ params }: PageProps<"/[locale]/dash
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <DashboardView>
       <SettingsContent locale={locale} />
-    </Suspense>
+    </DashboardView>
   );
 }

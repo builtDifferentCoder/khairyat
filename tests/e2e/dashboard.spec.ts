@@ -162,6 +162,47 @@ test.describe("dashboard", () => {
 });
 
 test.describe("settings", () => {
+  test("shows only a centered spinner in the dashboard content while switching tabs", async ({ page, context, baseURL, isMobile }) => {
+    await signIn(context, baseURL, DEMO);
+
+    const settingsPrefetch = page.waitForResponse((response) =>
+      new URL(response.url()).pathname === "/dashboard/settings" &&
+      !!response.request().headers()["next-router-segment-prefetch"]?.endsWith("/__PAGE__"),
+    );
+    let loadingNavigation = false;
+    let finishNavigation!: () => void;
+    const pending = new Promise<void>((resolve) => { finishNavigation = resolve; });
+    await page.route((url) => url.pathname === "/dashboard/settings", async (route) => {
+      const headers = route.request().headers();
+      if (loadingNavigation && headers.rsc === "1" && !headers["next-router-prefetch"] && !headers["next-router-segment-prefetch"]) {
+        await pending;
+      }
+      await route.continue();
+    });
+
+    await page.goto("/dashboard");
+    if (isMobile) await page.getByRole("button", { name: en.app.nav, exact: true }).click();
+    await (await settingsPrefetch).finished();
+    const footer = page.getByRole("contentinfo");
+    await expect(footer).toBeVisible();
+    loadingNavigation = true;
+    try {
+      await page.getByRole("link", { name: en.app.settings, exact: true }).click();
+      const loader = page.getByRole("status").filter({ hasText: en.app.loading });
+      await expect(loader).toBeVisible();
+      await expect(footer).toBeHidden();
+
+      const content = await page.locator("#main").boundingBox();
+      const spinner = await loader.boundingBox();
+      expect(spinner!.x + spinner!.width / 2).toBeCloseTo(content!.x + content!.width / 2, 0);
+      expect(spinner!.y + spinner!.height / 2).toBeCloseTo(content!.y + content!.height / 2, 0);
+    } finally {
+      finishNavigation();
+    }
+    await expect(page.getByRole("heading", { name: en.settings.title, exact: true })).toBeVisible();
+    await expect(footer).toBeVisible();
+  });
+
   test("edits the parent's times, with the order checked", async ({ page, context, baseURL, isMobile }, testInfo) => {
     await signIn(context, baseURL, freshEmail(testInfo));
     await onboard(page);
