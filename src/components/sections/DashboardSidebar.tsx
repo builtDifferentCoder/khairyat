@@ -78,12 +78,12 @@ export function DashboardSidebar({ preferences, profile }: { preferences: ReactN
         className={cn("flex-1 flex-col gap-6 px-3 pb-4", open ? "flex" : "hidden md:flex", collapsed && "md:items-center md:px-2")}
       >
         {sectionLink("dashboard")}
-        <div className="mt-auto flex flex-col gap-1 border-t border-border pt-3">
-          {sectionLink("pricing")}
-          <div className={cn("relative flex items-center justify-between gap-2", collapsed && "md:flex-col md:gap-1")}>
+        <div className={cn("relative mt-auto flex items-center gap-2 border-t border-border pt-3", collapsed && "md:flex-col md:gap-1")}>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            {sectionLink("pricing")}
             {sectionLink("settings")}
-            {profile}
           </div>
+          {profile}
         </div>
       </nav>
     </aside>

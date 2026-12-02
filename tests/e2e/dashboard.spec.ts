@@ -91,17 +91,40 @@ test.describe("login", () => {
     await page.getByRole("link", { name: en.login.google }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByRole("heading", { name: en.onboarding.plan.title })).toBeVisible();
+    await settle(page);
     if (isMobile) await page.getByRole("button", { name: en.app.nav, exact: true }).click();
     const sidebar = page.getByRole("navigation", { name: en.app.nav });
     await expect(sidebar.getByRole("link", { name: en.app.dashboard })).toHaveAttribute("aria-current", "page");
-    const profile = sidebar.locator("summary");
-    await expect(profile).toHaveAttribute("aria-label", en.app.profile);
+    const profile = sidebar.getByRole("button", { name: en.app.profile });
+    const email = sidebar.getByText(/google-.+@example\.test/);
     await expect(profile).toHaveText("G");
-    await expect(sidebar.getByText(/google-.+@example\.test/)).toBeHidden();
+    await expect(email).toBeHidden();
     await expect(sidebar.getByRole("button", { name: en.settings.account.signOut })).toBeHidden();
-    await profile.click();
-    await expect(sidebar.locator("details")).toHaveAttribute("open", "");
-    await expect(sidebar.getByText(/google-.+@example\.test/)).toBeVisible();
+    if (isMobile) {
+      await profile.tap();
+    } else {
+      const settings = sidebar.getByRole("link", { name: en.app.settings });
+      await profile.hover();
+      await expect(email).toBeVisible();
+      await settings.hover();
+      await expect(email).toBeHidden();
+      await profile.click();
+      await settings.hover();
+    }
+    await expect(profile).toHaveAttribute("aria-expanded", "true");
+    await expect(email).toBeVisible();
+    await sidebar.click({ position: { x: 2, y: 2 } });
+    await expect(profile).toHaveAttribute("aria-expanded", "false");
+    await expect(email).toBeHidden();
+
+    await profile.focus();
+    await page.keyboard.press("Enter");
+    await expect(email).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(sidebar.getByRole("button", { name: en.settings.account.signOut })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(email).toBeHidden();
+    await expect(profile).toBeFocused();
 
     await page.goto("/");
     const avatar = page.getByRole("link", { name: en.nav.account });
@@ -322,7 +345,7 @@ test.describe("settings", () => {
     await expect(page.getByRole("heading", { name: en.app.pricing })).toBeVisible();
     if (isMobile) await menu.click();
     await expect(sidebar.getByRole("link", { name: en.app.pricing })).toHaveAttribute("aria-current", "page");
-    await sidebar.locator("summary").click();
+    await sidebar.getByRole("button", { name: en.app.profile }).click();
     await sidebar.getByRole("button", { name: en.settings.account.signOut }).click();
     await expect(page).toHaveURL(`${baseURL}/`);
     await expect(page.getByRole("link", { name: en.nav.signIn })).toBeVisible();
