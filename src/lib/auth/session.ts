@@ -7,7 +7,7 @@ import { COUNTRY_HEADER } from "@/lib/pricing";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { TEST_USER_COOKIE, testAuthEnabled, testNow, testUserFromCookie } from "./test-mode";
 
-export type SessionUser = { id: string; email: string; name?: string; avatarUrl?: string; phone?: string };
+export type SessionUser = { id: string; email: string; name?: string; avatarUrl?: string };
 
 export type Session = {
   user: SessionUser;
@@ -52,10 +52,7 @@ export async function getSession(): Promise<Session | null> {
   const avatarUrl = [metadata.avatar_url, metadata.picture].find(
     (value): value is string => typeof value === "string" && URL.canParse(value) && new URL(value).protocol === "https:",
   );
-  const phone = [data.user.phone, metadata.phone_number, metadata.phone].find(
-    (value): value is string => typeof value === "string" && Boolean(value.trim()),
-  );
-  const user = { id: data.user.id, email: data.user.email.toLowerCase(), name: name?.trim(), avatarUrl, phone: phone?.trim() };
+  const user = { id: data.user.id, email: data.user.email.toLowerCase(), name: name?.trim(), avatarUrl };
   return {
     user,
     store: createSupabaseStore(supabase, createSupabaseAdminClient(), user),

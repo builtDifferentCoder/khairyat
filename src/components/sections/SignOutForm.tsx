@@ -15,7 +15,7 @@ export function SignOutForm() {
         type="submit"
         disabled={pending}
         aria-busy={pending}
-        className="flex min-h-control w-full items-center gap-3 rounded-sm px-3 py-2 text-sm font-semibold text-text-muted hover:bg-bg-subtle hover:text-text disabled:opacity-60"
+        className="flex min-h-control w-full items-center gap-3 rounded-sm px-3 py-2 text-sm font-semibold text-alert hover:bg-bg-subtle disabled:opacity-60"
       >
         {pending ? <LoadingSpinner /> : <LogOut aria-hidden="true" className="size-5" strokeWidth={1.75} />}
         {t("settings.account.signOut")}

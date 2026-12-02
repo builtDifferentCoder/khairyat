@@ -95,10 +95,13 @@ test.describe("login", () => {
     const sidebar = page.getByRole("navigation", { name: en.app.nav });
     await expect(sidebar.getByRole("link", { name: en.app.dashboard })).toHaveAttribute("aria-current", "page");
     const profile = sidebar.locator("summary");
-    await expect(profile).toContainText(/google-.+@example\.test/);
+    await expect(profile).toHaveAttribute("aria-label", en.app.profile);
+    await expect(profile).toHaveText("G");
+    await expect(sidebar.getByText(/google-.+@example\.test/)).toBeHidden();
+    await expect(sidebar.getByRole("button", { name: en.settings.account.signOut })).toBeHidden();
     await profile.click();
     await expect(sidebar.locator("details")).toHaveAttribute("open", "");
-    await expect(page.getByRole("link", { name: en.nav.account })).toHaveText("G");
+    await expect(sidebar.getByText(/google-.+@example\.test/)).toBeVisible();
 
     await page.goto("/");
     const avatar = page.getByRole("link", { name: en.nav.account });
@@ -266,10 +269,19 @@ test.describe("settings", () => {
     if (isMobile) await menu.click();
     const sidebar = page.getByRole("navigation", { name: en.app.nav });
     await expect(sidebar.getByRole("link", { name: en.app.settings })).toHaveAttribute("aria-current", "page");
+    if (!isMobile) {
+      const toggle = page.getByRole("button", { name: en.app.sidebar });
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await expect(sidebar.getByRole("link", { name: en.app.settings })).toBeVisible();
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    }
     await sidebar.getByRole("link", { name: en.app.pricing }).click();
     await expect(page.getByRole("heading", { name: en.app.pricing })).toBeVisible();
     if (isMobile) await menu.click();
     await expect(sidebar.getByRole("link", { name: en.app.pricing })).toHaveAttribute("aria-current", "page");
+    await sidebar.locator("summary").click();
     await sidebar.getByRole("button", { name: en.settings.account.signOut }).click();
     await expect(page).toHaveURL(`${baseURL}/`);
     await expect(page.getByRole("link", { name: en.nav.signIn })).toBeVisible();

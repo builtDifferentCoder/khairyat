@@ -11,7 +11,7 @@ import { MenuButton } from "./MenuButton";
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
 /** Lists only enabled (fully translated) locales; each name is shown in its own script. */
-export function LanguageMenu({ label, placement }: { label: string; placement?: "down" | "up" }) {
+export function LanguageMenu({ label, placement, compact = false }: { label: string; placement?: "down" | "up"; compact?: boolean }) {
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
@@ -31,7 +31,7 @@ export function LanguageMenu({ label, placement }: { label: string; placement?: 
       trigger={
         <>
           <Globe aria-hidden="true" strokeWidth={1.5} className="size-5" />
-          <span className="font-mono text-sm">{localeConfig(locale).short}</span>
+          {!compact && <span className="font-mono text-sm">{localeConfig(locale).short}</span>}
         </>
       }
     />

@@ -1,4 +1,3 @@
-import { ChevronDown } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { AccountAvatar } from "@/components/ui/AccountAvatar";
 import { SignOutForm } from "@/components/sections/SignOutForm";
@@ -10,23 +9,19 @@ export async function DashboardProfile() {
   const { user } = session;
 
   return (
-    <div className="flex flex-col gap-2">
-      <details className="group min-w-0">
-        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-sm p-2 hover:bg-bg-subtle">
-          <AccountAvatar key={user.avatarUrl} name={user.name ?? user.email} photo={user.avatarUrl} />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold" dir="auto">{user.name ?? t("profile")}</span>
-            <bdi className="block truncate text-sm text-text-muted">{user.email}</bdi>
-          </span>
-          <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-text-muted group-open:rotate-180" />
-        </summary>
-        <div className="flex flex-col gap-1 px-2 py-2 text-sm text-text-muted">
-          {user.name && <span dir="auto" className="wrap-break-word text-text">{user.name}</span>}
+    <details>
+      <summary aria-label={t("profile")} className="grid size-control cursor-pointer list-none place-items-center rounded-full hover:bg-bg-subtle">
+        <AccountAvatar name={user.name ?? user.email} />
+      </summary>
+      <div className="dashboard-profile-panel absolute inset-x-0 bottom-full z-20 mb-2 rounded-md border border-border bg-surface-raised p-2 shadow-popover">
+        <div className="flex flex-col gap-1 px-3 py-2 text-sm text-text-muted">
+          {user.name && <span dir="auto" className="wrap-break-word font-semibold text-text">{user.name}</span>}
           <bdi className="wrap-break-word">{user.email}</bdi>
-          {user.phone && <bdi className="wrap-break-word">{user.phone}</bdi>}
         </div>
-      </details>
-      <SignOutForm />
-    </div>
+        <div className="mt-1 border-t border-border pt-1">
+          <SignOutForm />
+        </div>
+      </div>
+    </details>
   );
 }

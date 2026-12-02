@@ -53,6 +53,10 @@
   }
 }
 
+@utility dashboard-profile-panel {
+  min-inline-size: 14rem;
+}
+
 /* Long-form text on the Privacy and Terms pages. */
 @utility legal-prose {
   & h2 {
