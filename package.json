@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:whatsapp": "playwright test --config playwright.whatsapp.config.ts",
     "test:e2e:update": "playwright test --update-snapshots",
     "check": "npm run lint && npm run lint:design && npm run i18n:check && npm run typecheck && npm run test && npm run build",
     "i18n:check": "tsx scripts/check-i18n.ts"
