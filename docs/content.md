@@ -292,6 +292,16 @@ Drafted for feature 06 in the same plain voice. Not yet approved. Mirrored in me
 
 ---
 
+## Admin and monitoring
+
+- Navigation: Admin, Overview, Today, Accounts, Waitlist.
+- Overview: Admin overview, Accounts, Active parents, Open alerts, Failed sends today, Recorded message cost this month, Today’s check-ins by status.
+- Pilot banner: Manual mode. WhatsApp messages wait for you to send them. Record parent replies from Today.
+- Today: To send. Actions: Copy text, Open WhatsApp, Mark sent. Replies: I’m fine, Need help, No reply.
+- No-reply confirmation: No reply recorded. The normal reminder schedule is still active.
+- Waitlist download: Export CSV.
+- Error boundary action: Try again.
+
 ## Translations
 
 - `messages/en.json` is the source. Every other locale (`ur`, then `hi`, `pa`, `ar`, …) is a full translation of it with the same keys.
