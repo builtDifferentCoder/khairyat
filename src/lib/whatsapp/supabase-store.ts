@@ -11,7 +11,7 @@ function checked<T>({ data, error }: { data: T; error: PostgrestError | null }):
 
 const ordered = (parent: ParentWithContacts) => ({ ...parent, contacts: parent.contacts.sort((a, b) => a.escalation_order - b.escalation_order || a.id.localeCompare(b.id)) });
 
-export function createEngineStore(db: SupabaseClient): EngineStore {
+export function createEngineStore(db: SupabaseClient, manual = false): EngineStore {
   return {
     async listParents() {
       const parents: ParentWithContacts[] = [];
@@ -34,7 +34,7 @@ export function createEngineStore(db: SupabaseClient): EngineStore {
         .eq("parent_id", parentId).gte("scheduled_at", since).order("scheduled_at")) ?? [];
     },
     async plan(checkin, stage, contacts, now) {
-      checked(await db.rpc("wa_plan", { p_id: checkin.id, p_status: checkin.status, p_stage: stage, p_contacts: contacts, p_now: now }));
+      checked(await db.rpc(manual ? "wa_plan_manual" : "wa_plan", { p_id: checkin.id, p_status: checkin.status, p_stage: stage, p_contacts: contacts, p_now: now }));
     },
     async claim(now, checkinId) {
       const rows = checked(await db.rpc("wa_claim", { p_now: now, p_checkin: checkinId ?? null }));

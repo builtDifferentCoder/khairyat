@@ -19,6 +19,7 @@
     "i18n:check": "tsx scripts/check-i18n.ts"
   },
   "dependencies": {
+    "@sentry/nextjs": "^11.23.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "libphonenumber-js": "^1.13.17",
