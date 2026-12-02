@@ -26,7 +26,7 @@ function localized(locale: string | null, path: string): string {
  * Who is signed in, for routing decisions only. Also refreshes the Supabase session
  * cookies onto `response` (pages re-check the user themselves before showing data).
  */
-async function signedIn(request: NextRequest, response: NextResponse): Promise<boolean> {
+async function signedIn(request: NextRequest, response: NextResponse, isLogin: boolean): Promise<boolean> {
   if (testAuthEnabled(process.env, request.headers.get("host"))) {
     return testUserFromCookie(request.cookies.get(TEST_USER_COOKIE)?.value) !== null;
   }
@@ -43,8 +43,13 @@ async function signedIn(request: NextRequest, response: NextResponse): Promise<b
       },
     },
   });
-  const { data } = await supabase.auth.getUser();
-  return data.user !== null;
+  if (isLogin) {
+    // The login redirect needs a fresh user check so a revoked session can sign in again.
+    const { data } = await supabase.auth.getUser();
+    return data.user !== null;
+  }
+  const { data } = await supabase.auth.getClaims();
+  return Boolean(data?.claims.sub);
 }
 
 function redirectKeepingCookies(request: NextRequest, from: NextResponse, path: string): NextResponse {
@@ -83,7 +88,7 @@ export default async function proxy(request: NextRequest) {
 
   // Refresh before the locale rewrite so server components receive the updated request cookies.
   const refreshed = NextResponse.next();
-  const user = await signedIn(request, refreshed);
+  const user = await signedIn(request, refreshed, isLogin);
   const response = intl(request);
   for (const cookie of refreshed.cookies.getAll()) response.cookies.set(cookie);
   response.headers.set("Cache-Control", "private, no-store");

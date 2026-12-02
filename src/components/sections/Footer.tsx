@@ -9,7 +9,7 @@ import { CONTACT_EMAIL } from "@/lib/site";
 import { AjrakBand } from "./AjrakBand";
 
 /** `band` adds the Ajrak band above the footer: once, on public pages only (DESIGN.md). */
-export async function Footer({ band = true }: { band?: boolean }) {
+export async function Footer({ band = true, showPreferences = true }: { band?: boolean; showPreferences?: boolean }) {
   const t = await getTranslations("footer");
   const nav = await getTranslations("nav");
 
@@ -39,18 +39,20 @@ export async function Footer({ band = true }: { band?: boolean }) {
                 </a>
               </li>
             </ul>
-            <div className="flex items-center gap-2">
-              <LanguageMenu label={nav("language")} placement="up" />
-              <ThemeMenu
-                label={nav("appearance")}
-                placement="up"
-                optionLabels={{
-                  system: nav("themes.system"),
-                  light: nav("themes.light"),
-                  dark: nav("themes.dark"),
-                }}
-              />
-            </div>
+            {showPreferences && (
+              <div className="flex items-center gap-2">
+                <LanguageMenu label={nav("language")} placement="up" />
+                <ThemeMenu
+                  label={nav("appearance")}
+                  placement="up"
+                  optionLabels={{
+                    system: nav("themes.system"),
+                    light: nav("themes.light"),
+                    dark: nav("themes.dark"),
+                  }}
+                />
+              </div>
+            )}
           </div>
           <p className="font-medium text-text">{t("notEmergency")}</p>
           <p>{t("copyright")}</p>

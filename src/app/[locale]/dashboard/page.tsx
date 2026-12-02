@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
-import { AppHeader } from "@/components/sections/AppHeader";
-import { Footer } from "@/components/sections/Footer";
 import { Onboarding } from "@/components/sections/Onboarding";
 import { ParentBlock } from "@/components/sections/ParentBlock";
-import { Container } from "@/components/ui/Container";
 import { Notice } from "@/components/ui/Notice";
 import { redirect } from "@/i18n/navigation";
 import { getPageSession, visitorCountry } from "@/lib/auth/session";
 import { ensureAccount } from "@/lib/dashboard/account";
 import type { Account } from "@/lib/dashboard/types";
 import { whatsappLive } from "@/lib/whatsapp";
+import DashboardLoading from "./loading";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/dashboard">): Promise<Metadata> {
   const { locale } = await params;
@@ -22,10 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/dashboar
 const DAY = 24 * 60 * 60 * 1000;
 const mono = (chunks: ReactNode) => <span className="font-mono tabular">{chunks}</span>;
 
-async function DashboardContent({
-  locale,
-  searchParams,
-}: {
+async function DashboardContent({ locale, searchParams }: {
   locale: string;
   searchParams: PageProps<"/[locale]/dashboard">["searchParams"];
 }) {
@@ -42,10 +37,10 @@ async function DashboardContent({
     console.error("[dashboard] Could not load the account:", error);
     return <Notice tone="error">{app("error")}</Notice>;
   }
-  const parents = await store.listParents();
-  const { setup } = await searchParams;
+  if (!account.plan) return <Onboarding step={1} account={account} />;
+  const [parents, { setup }] = await Promise.all([store.listParents(), searchParams]);
   const first = parents[0];
-  const step = !account.plan ? 1 : !first ? 2 : first.contacts.length === 0 || setup === "contacts" ? 3 : null;
+  const step = !first ? 2 : first.contacts.length === 0 || setup === "contacts" ? 3 : null;
   if (step) return <Onboarding step={step} account={account} parent={first} />;
 
   const ids = parents.map((p) => p.id);
@@ -82,19 +77,9 @@ async function DashboardContent({
 export default async function DashboardPage({ params, searchParams }: PageProps<"/[locale]/dashboard">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const app = await getTranslations("app");
-
   return (
-    <>
-      <AppHeader current="dashboard" />
-      <main id="main" className="bg-bg">
-        <Container className="py-12 md:py-20">
-          <Suspense fallback={<p className="text-text-muted">{app("loading")}</p>}>
-            <DashboardContent locale={locale} searchParams={searchParams} />
-          </Suspense>
-        </Container>
-      </main>
-      <Footer band={false} />
-    </>
+    <Suspense fallback={<DashboardLoading />}>
+      <DashboardContent locale={locale} searchParams={searchParams} />
+    </Suspense>
   );
 }

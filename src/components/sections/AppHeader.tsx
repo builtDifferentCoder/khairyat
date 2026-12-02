@@ -13,7 +13,6 @@ const LINKS = [
   { href: "/dashboard/settings", key: "settings" },
 ] as const;
 
-/** The signed-in header: logo, Dashboard / Settings, language and theme. No marketing links. */
 export async function AppHeader({ current }: { current?: "dashboard" | "settings" }) {
   const t = await getTranslations("app");
   const nav = await getTranslations("nav");

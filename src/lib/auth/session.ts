@@ -7,7 +7,7 @@ import { COUNTRY_HEADER } from "@/lib/pricing";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { TEST_USER_COOKIE, testAuthEnabled, testNow, testUserFromCookie } from "./test-mode";
 
-export type SessionUser = { id: string; email: string; name?: string; avatarUrl?: string };
+export type SessionUser = { id: string; email: string; name?: string; avatarUrl?: string; phone?: string };
 
 export type Session = {
   user: SessionUser;
@@ -46,19 +46,23 @@ export async function getSession(): Promise<Session | null> {
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user?.email) return null;
   const metadata = data.user.user_metadata;
-  const name = [metadata.full_name, metadata.name].find(
+  const name = [metadata.full_name, metadata.name, metadata.given_name].find(
     (value): value is string => typeof value === "string" && Boolean(value.trim()),
   );
   const avatarUrl = [metadata.avatar_url, metadata.picture].find(
     (value): value is string => typeof value === "string" && URL.canParse(value) && new URL(value).protocol === "https:",
   );
-  const user = { id: data.user.id, email: data.user.email.toLowerCase(), name: name?.trim(), avatarUrl };
+  const phone = [data.user.phone, metadata.phone_number, metadata.phone].find(
+    (value): value is string => typeof value === "string" && Boolean(value.trim()),
+  );
+  const user = { id: data.user.id, email: data.user.email.toLowerCase(), name: name?.trim(), avatarUrl, phone: phone?.trim() };
   return {
     user,
     store: createSupabaseStore(supabase, createSupabaseAdminClient(), user),
     now: new Date(),
     async signOut() {
-      await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
     },
   };
 }

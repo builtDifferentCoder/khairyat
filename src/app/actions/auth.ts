@@ -42,12 +42,13 @@ export async function sendMagicLink(_prev: LoginState, formData: FormData): Prom
   return { status: "sent", email };
 }
 
-export async function signOut(): Promise<void> {
-  const session = await getSession();
+export async function signOut(): Promise<"error"> {
   try {
+    const session = await getSession();
     await session?.signOut();
   } catch (error) {
     console.error("[auth] Sign-out failed:", error);
+    return "error";
   }
-  redirect({ href: "/login", locale: await getLocale() });
+  return redirect({ href: "/", locale: await getLocale() });
 }

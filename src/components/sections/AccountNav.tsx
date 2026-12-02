@@ -21,14 +21,14 @@ export async function AccountNav({ signInLabel }: { signInLabel?: string }) {
   if (!user) return signInLabel ? <SignInLink label={signInLabel} /> : null;
 
   const t = await getTranslations("nav");
-  const initial = Array.from(user.name ?? user.email)[0].toUpperCase();
+  const name = user.name ?? user.email;
   return (
     <Link
       href={signInLabel ? "/dashboard" : "/dashboard/settings"}
       aria-label={t("account")}
       className="inline-flex size-control shrink-0 items-center justify-center rounded-full hover:bg-bg-subtle"
     >
-      <AccountAvatar key={user.avatarUrl} initial={initial} photo={user.avatarUrl} />
+      <AccountAvatar key={user.avatarUrl} name={name} photo={user.avatarUrl} />
     </Link>
   );
 }

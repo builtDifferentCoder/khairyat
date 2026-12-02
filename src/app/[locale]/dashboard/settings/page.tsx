@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
-import { signOut } from "@/app/actions/auth";
-import { AppHeader } from "@/components/sections/AppHeader";
 import { ContactsEditor } from "@/components/sections/ContactsEditor";
 import { DeleteAccount } from "@/components/sections/DeleteAccount";
-import { Footer } from "@/components/sections/Footer";
 import { ParentForm } from "@/components/sections/ParentForm";
-import { Button } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
 import { Notice } from "@/components/ui/Notice";
 import { redirect } from "@/i18n/navigation";
 import { getPageSession, visitorCountry } from "@/lib/auth/session";
@@ -16,6 +11,7 @@ import { ensureAccount } from "@/lib/dashboard/account";
 import { canAddParent, planLimits } from "@/lib/dashboard/limits";
 import type { Account } from "@/lib/dashboard/types";
 import { PRICES } from "@/lib/pricing";
+import DashboardLoading from "../loading";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/dashboard/settings">): Promise<Metadata> {
   const { locale } = await params;
@@ -101,11 +97,6 @@ async function SettingsContent({ locale }: { locale: string }) {
 
       <SettingsSection id="settings-account" title={t("account.title")}>
         <p className="text-text">{t.rich("account.signedInAs", { email: user.email, mono })}</p>
-        <form action={signOut}>
-          <Button type="submit" variant="secondary">
-            {t("account.signOut")}
-          </Button>
-        </form>
       </SettingsSection>
 
       <SettingsSection id="settings-delete" title={t("delete.title")}>
@@ -118,19 +109,9 @@ async function SettingsContent({ locale }: { locale: string }) {
 export default async function SettingsPage({ params }: PageProps<"/[locale]/dashboard/settings">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const app = await getTranslations("app");
-
   return (
-    <>
-      <AppHeader current="settings" />
-      <main id="main" className="bg-bg">
-        <Container className="py-12 md:py-20">
-          <Suspense fallback={<p className="text-text-muted">{app("loading")}</p>}>
-            <SettingsContent locale={locale} />
-          </Suspense>
-        </Container>
-      </main>
-      <Footer band={false} />
-    </>
+    <Suspense fallback={<DashboardLoading />}>
+      <SettingsContent locale={locale} />
+    </Suspense>
   );
 }
