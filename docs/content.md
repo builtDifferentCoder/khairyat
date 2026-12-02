@@ -107,6 +107,181 @@ This file is the source for `messages/en.json`. Use it word for word; don't inve
 - Line: Khairyat is not an emergency or medical service.
 - © 2026 Khairyat
 
+## Dashboard (DRAFT, owner to review)
+
+Drafted for feature 06 in the same plain voice. Not yet approved. Mirrored in messages/en.json (and ur.json, needs review). Tags like <mono> only mark text set in IBM Plex Mono; {name} is filled in by the app.
+
+### Sign in (/login)
+
+- metaTitle: Sign in — Khairyat
+- title: Sign in to Khairyat
+- lead: Use your Google account, or get a sign-in link by email. There's no password to remember.
+- google: Continue with Google
+- or: or
+- email: Email
+- submit: Email me a sign-in link
+- sent:
+  - title: Check your inbox
+  - body: We sent a sign-in link to <mono>{email}</mono>. Open it on this device. The link works once.
+  - again: Use a different email
+- deleted: Your account and everything in it have been deleted.
+- errors:
+  - email: Enter a valid email address.
+  - send: We couldn't send the link. Please try again in a minute.
+  - link: That sign-in link has expired or was already used. Ask for a new one below.
+  - unavailable: Sign-in isn't available right now. Please try again later.
+- smallPrint: By signing in you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.
+
+### App header and shared
+
+- nav: Account
+- dashboard: Dashboard
+- settings: Settings
+- loading: Loading…
+- error: Something went wrong. Please try again in a minute.
+
+### Onboarding
+
+- title: Let's set up the daily check-in
+- lead: Three short steps. You can change everything later in Settings.
+- steps:
+  - label: Setup steps
+  - plan: Plan
+  - parent: Your parent
+  - contacts: Contacts
+  - done: Done
+- plan:
+  - title: Choose a plan
+  - legend: Plan
+  - perMonth: a month
+  - parents: Parents covered: <mono>{count}</mono>
+  - contacts: Alert contacts: <mono>{count}</mono>
+  - trial: 7 days free. Nothing is charged now.
+  - submit: Continue
+- parent:
+  - title: Who should we check on?
+  - submit: Continue
+- contacts:
+  - title: Who should we alert?
+  - lead: If your parent doesn't reply, we alert these people in this order. The last one is the backup contact: someone nearby, like a neighbour or a relative.
+  - empty: No contacts yet. Add at least one.
+  - finish: Finish
+
+### Plan names
+
+- basic: Basic
+- family: Family
+
+### Parent form
+
+- name: Your parent's name
+- nameHint: What the message calls them, for example Ammi or Abbu.
+- whatsapp: Their WhatsApp number
+- whatsappHint: Numbers without a country code are read as Pakistani. Otherwise start with + and the country code.
+- language: Message language
+- languages:
+  - en: English
+  - ur: Urdu
+- timezone: Their timezone
+- checkinTime: Check-in time
+- checkinHint: In their timezone.
+- reminder: Reminder after
+- alert: Alert the family after
+- backup: Alert the backup contact after
+- minutesHint: Minutes after the check-in time.
+- save: Save changes
+- saved: Saved.
+
+### Contact form
+
+- name: Name
+- whatsapp: WhatsApp number
+- email: Email
+- emailHint: Optional. Alerts go by WhatsApp, and by email if you add one.
+- add: Add contact
+- save: Save
+- cancel: Cancel
+- edit: Edit {name}
+- remove: Remove {name}
+- up: Move {name} up
+- down: Move {name} down
+- backup: Backup contact
+- list: Alert contacts for {name}
+
+### Form errors
+
+- name: Enter a name.
+- whatsapp: Enter a valid WhatsApp number.
+- email: Enter a valid email address.
+- language: Choose a language.
+- timezone: Choose a timezone.
+- time: Enter a time like 09:00.
+- minutes: Enter a whole number of minutes from 15 to 720.
+- reminderBeforeAlert: The reminder has to come before the family alert.
+- alertBeforeBackup: The family alert has to come before the backup alert.
+- plan: Choose a plan.
+- limitParents: Your plan covers {max, plural, one {one parent} other {# parents}}.
+- limitContacts: Your plan covers {max} alert contacts for each parent.
+- noContacts: Add at least one contact first.
+- notFound: We couldn't find that. Please reload the page.
+- save: Something went wrong. Please try again in a minute.
+- confirm: Type your email address exactly as shown.
+
+### Dashboard home
+
+- metaTitle: Dashboard — Khairyat
+- title: Your family
+- trial: Free trial until <mono>{date}</mono>
+- notLive:
+  - title: Check-ins haven't started yet.
+  - body: They begin once our WhatsApp connection is live. Everything you set up here is saved.
+- edit: Edit
+- editLabel: Edit {name}
+- meta: Check-in at <mono>{time}</mono> · {timezone} · {language}
+- today: Today
+- status:
+  - replied_ok: Replied
+  - needs_help: Needs help
+  - missed: No reply, family alerted
+  - reminded: Reminder sent
+  - sent: Sent, waiting for a reply
+  - scheduled: Next check-in
+  - none: No check-in
+- week:
+  - title: Last 7 days
+  - summary: {replied}/{total} replied
+  - empty: No check-ins yet
+- alerts:
+  - title: Recent alerts
+  - empty: No alerts so far.
+  - whatsapp: WhatsApp
+  - email: Email
+  - checked: Checked
+  - pending: Not confirmed
+
+### Settings
+
+- metaTitle: Settings — Khairyat
+- title: Settings
+- plan:
+  - title: Your plan
+  - line: {plan} plan, <mono>{price}</mono> a month
+  - note: Nothing is charged yet.
+- contactsTitle: Alert contacts
+- contactsLimit: Your plan covers {max} alert contacts for each parent.
+- addParent:
+  - title: Add a parent
+  - submit: Add parent
+- account:
+  - title: Account
+  - signedInAs: Signed in as <mono>{email}</mono>
+  - signOut: Sign out
+- delete:
+  - title: Delete my account
+  - body: This deletes your account, your parents' and contacts' details and all check-in history, straight away. It can't be undone.
+  - confirmLabel: Type your email address to confirm
+  - submit: Delete my account
+
 ---
 
 ## Translations
