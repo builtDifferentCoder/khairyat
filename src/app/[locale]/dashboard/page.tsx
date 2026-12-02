@@ -8,7 +8,7 @@ import { redirect } from "@/i18n/navigation";
 import { getPageSession, visitorCountry } from "@/lib/auth/session";
 import { ensureAccount } from "@/lib/dashboard/account";
 import type { Account } from "@/lib/dashboard/types";
-import { whatsappLive } from "@/lib/whatsapp";
+import { warnIfMetaDisabled, whatsappLive } from "@/lib/whatsapp/config";
 import { DashboardView } from "./DashboardView";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/dashboard">): Promise<Metadata> {
@@ -46,6 +46,7 @@ async function DashboardContent({ locale, searchParams }: {
   const ids = parents.map((p) => p.id);
   const since = new Date(now.getTime() - 8 * DAY).toISOString();
   const [checkins, alerts] = await Promise.all([store.checkinsSince(ids, since), store.recentAlerts(ids, 10)]);
+  warnIfMetaDisabled();
 
   return (
     <div className="flex flex-col gap-10">

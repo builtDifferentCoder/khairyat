@@ -126,6 +126,7 @@ export function createSupabaseStore(
         .from("alerts")
         .select("id,channel,sent_at,acknowledged_at,contact:contacts(name),checkin:checkins!inner(parent_id)")
         .in("checkin.parent_id", [...parentIds])
+        .not("sent_at", "is", null)
         .order("sent_at", { ascending: false, nullsFirst: false })
         .limit(limit);
       if (error) fail("recentAlerts", error);

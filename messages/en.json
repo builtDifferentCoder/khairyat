@@ -1,4 +1,13 @@
 {
+  "ack": {
+    "title": "Have you checked in?",
+    "body": "Confirm after you’ve reached out and checked that all is well.",
+    "confirm": "Checked, all good",
+    "confirmedTitle": "Thanks for checking in",
+    "confirmedBody": "We’ve recorded your confirmation. Khairyat will stop sending follow-up reminders for this check-in.",
+    "unavailableTitle": "This link is no longer available",
+    "unavailableBody": "It may have expired or already been used. You can still reach out directly."
+  },
   "meta": {
     "title": "Khairyat — A daily WhatsApp check-in for parents who live alone",
     "description": "Every morning your parent gets one WhatsApp message. One tap says they're fine. If they don't reply, you'll know within hours, not days.",
