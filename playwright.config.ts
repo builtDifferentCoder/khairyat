@@ -21,6 +21,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "retain-on-failure",
+    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE },
   },
   projects: [
     {
@@ -34,12 +35,12 @@ export default defineConfig({
   ],
   webServer: {
     command: isCI || process.env.E2E_SKIP_BUILD ? `npm run start -- -p ${PORT}` : `npm run build && npm run start -- -p ${PORT}`,
-    url: `http://localhost:${PORT}`,
+    url: `http://localhost:${PORT}/robots.txt`,
     reuseExistingServer: !isCI,
     timeout: 240_000,
     // Supabase is never called in e2e tests: the waitlist and the dashboard use in-memory stores,
     // and sign-in uses the test-only bypass (src/lib/auth/test-mode.ts: localhost only, never on Vercel).
     // The clock is fixed so dashboard snapshots don't change from day to day.
-    env: { WAITLIST_FAKE_STORE: "1", E2E_AUTH_BYPASS: "1", E2E_FIXED_NOW: "2026-12-02T10:30:00Z" },
+    env: { WAITLIST_FAKE_STORE: "1", E2E_AUTH_BYPASS: "1", E2E_FIXED_NOW: "2026-12-02T10:30:00Z", E2E_ADMIN_OPS: "1", ADMIN_EMAILS: "pilot@example.test", SENTRY_DSN: "" },
   },
 });

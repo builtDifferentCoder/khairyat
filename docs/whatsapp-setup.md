@@ -17,7 +17,7 @@ Open the Khairyat project in Vercel → Settings → Environment Variables. Add 
 
 | Variable | Where to get the value |
 | --- | --- |
-| `WHATSAPP_MODE` | Type `meta` after the sender, templates, and webhook are ready. Leave it unset in Production until then. Use `mock` for local development. |
+| `WHATSAPP_MODE` | Use `manual` for the pilot and `meta` after the sender, templates, and webhook are ready. Leave it unset to pause sends. Use `mock` for local development. [Manual pilot setup](admin-ops-setup.md) |
 | `WHATSAPP_GRAPH_VERSION` | In the Meta app’s WhatsApp API Setup or Quickstart, copy the version segment from the sample messages endpoint. Use the complete segment, for example `v27.0`, if supported for your app. [Meta Cloud API overview](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview) |
 | `WHATSAPP_TOKEN` | In Meta Business Settings → Users → System Users, create or select a system user, assign the Khairyat app and production WhatsApp Business Account as assets, then choose **Generate token** for the app with `whatsapp_business_messaging`. Copy that system-user token into Vercel. [Meta access token guide](https://developers.facebook.com/documentation/business-messaging/whatsapp/access-tokens) |
 | `WHATSAPP_PHONE_NUMBER_ID` | Select the Khairyat production sender in the Meta app’s WhatsApp API Setup and copy the numeric **Phone number ID**. [Meta’s phone number ID instructions](https://www.postman.com/meta/whatsapp-business-platform/documentation/wlk6lh4/whatsapp-cloud-api?entity=folder-08213e00-c6d0-4db4-82d0-38e1ae5dbbe8) |

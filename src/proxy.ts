@@ -5,6 +5,7 @@ import { TEST_USER_COOKIE, testAuthEnabled, testUserFromCookie } from "./lib/aut
 import { supabasePublicEnv } from "./lib/supabase/config";
 import { DEFAULT_LOCALE, LOCALE_CODES } from "./i18n/locales";
 import { LOCALE_COOKIE, routing } from "./i18n/routing";
+import { isAdminEmail } from "./lib/admin/access";
 
 const intl = createMiddleware(routing);
 
@@ -26,9 +27,10 @@ function localized(locale: string | null, path: string): string {
  * Who is signed in, for routing decisions only. Also refreshes the Supabase session
  * cookies onto `response` (pages re-check the user themselves before showing data).
  */
-async function signedIn(request: NextRequest, response: NextResponse, isLogin: boolean): Promise<boolean> {
+async function signedIn(request: NextRequest, response: NextResponse, isLogin: boolean, admin = false): Promise<boolean> {
   if (testAuthEnabled(process.env, request.headers.get("host"))) {
-    return testUserFromCookie(request.cookies.get(TEST_USER_COOKIE)?.value) !== null;
+    const user = testUserFromCookie(request.cookies.get(TEST_USER_COOKIE)?.value);
+    return admin ? process.env.E2E_ADMIN_OPS === "1" && isAdminEmail(user?.email) : user !== null;
   }
   const env = supabasePublicEnv();
   if (!env) return false;
@@ -43,10 +45,10 @@ async function signedIn(request: NextRequest, response: NextResponse, isLogin: b
       },
     },
   });
-  if (isLogin) {
+  if (isLogin || admin) {
     // The login redirect needs a fresh user check so a revoked session can sign in again.
     const { data } = await supabase.auth.getUser();
-    return data.user !== null;
+    return admin ? Boolean(data.user?.email_confirmed_at && isAdminEmail(data.user.email)) : data.user !== null;
   }
   const { data } = await supabase.auth.getClaims();
   return Boolean(data?.claims.sub);
@@ -71,24 +73,26 @@ function redirectKeepingCookies(request: NextRequest, from: NextResponse, path: 
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const locale = localeOf(pathname);
+  const path = withoutLocale(pathname, locale);
+  const admin = path === "/admin" || path.startsWith("/admin/");
   const chosen = request.cookies.get(LOCALE_COOKIE)?.value;
-  if (chosen && chosen !== DEFAULT_LOCALE && (LOCALE_CODES as readonly string[]).includes(chosen) && !locale) {
+  if (chosen && chosen !== DEFAULT_LOCALE && (LOCALE_CODES as readonly string[]).includes(chosen) && !locale && !admin) {
     const url = request.nextUrl.clone();
     url.pathname = `/${chosen}${pathname === "/" ? "" : pathname}`;
     return NextResponse.redirect(url);
   }
 
-  const path = withoutLocale(pathname, locale);
   const isPrivate = path === "/dashboard" || path.startsWith("/dashboard/");
   const isLogin = path === "/login";
   const isHomeWithSession = path === "/" && request.cookies.getAll().some(
     ({ name }) => name.startsWith("sb-") || name === TEST_USER_COOKIE,
   );
-  if (!isPrivate && !isLogin && !isHomeWithSession) return intl(request);
+  if (!isPrivate && !isLogin && !isHomeWithSession && !admin) return intl(request);
 
   // Refresh before the locale rewrite so server components receive the updated request cookies.
   const refreshed = NextResponse.next();
-  const user = await signedIn(request, refreshed, isLogin);
+  const user = await signedIn(request, refreshed, isLogin, admin);
+  if (admin && !user) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "private, no-store" } });
   const response = intl(request);
   for (const cookie of refreshed.cookies.getAll()) response.cookies.set(cookie);
   response.headers.set("Cache-Control", "private, no-store");

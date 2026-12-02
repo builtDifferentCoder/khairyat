@@ -17,7 +17,11 @@ export function metaConfig(env: Env = process.env) {
 }
 
 export function whatsappLive() {
-  return metaConfig() !== null;
+  return metaConfig() !== null || manualEnabled();
+}
+
+export function manualEnabled(env: Env = process.env) {
+  return env.WHATSAPP_MODE === "manual" && Boolean(env.ACK_SIGNING_SECRET?.trim());
 }
 
 let warned = false;
