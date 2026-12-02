@@ -27,11 +27,11 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
   const t = await getTranslations("login");
 
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <AppHeader />
-      <main id="main" className="bg-bg">
+      <main id="main" className="flex flex-1 items-center bg-bg">
         <Container className="py-12 md:py-20">
-          <div className="flex max-w-text flex-col gap-8">
+          <div className="mx-auto flex max-w-text flex-col gap-8">
             <div className="flex flex-col gap-4">
               <h1 className="text-3xl">{t("title")}</h1>
               <p className="text-text-muted">{t("lead")}</p>
@@ -44,6 +44,6 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
         </Container>
       </main>
       <Footer band={false} />
-    </>
+    </div>
   );
 }

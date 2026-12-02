@@ -1,4 +1,5 @@
 import { cookies, headers } from "next/headers";
+import { cache } from "react";
 import { createMemoryStore } from "@/lib/dashboard/memory-store";
 import { createSupabaseStore } from "@/lib/dashboard/supabase-store";
 import type { DashboardStore } from "@/lib/dashboard/types";
@@ -6,7 +7,7 @@ import { COUNTRY_HEADER } from "@/lib/pricing";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { TEST_USER_COOKIE, testAuthEnabled, testNow, testUserFromCookie } from "./test-mode";
 
-export type SessionUser = { id: string; email: string };
+export type SessionUser = { id: string; email: string; name?: string; avatarUrl?: string };
 
 export type Session = {
   user: SessionUser;
@@ -39,11 +40,19 @@ export async function getSession(): Promise<Session | null> {
     };
   }
 
+  if (!cookieStore.getAll().some(({ name }) => name.startsWith("sb-"))) return null;
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user?.email) return null;
-  const user = { id: data.user.id, email: data.user.email.toLowerCase() };
+  const metadata = data.user.user_metadata;
+  const name = [metadata.full_name, metadata.name].find(
+    (value): value is string => typeof value === "string" && Boolean(value.trim()),
+  );
+  const avatarUrl = [metadata.avatar_url, metadata.picture].find(
+    (value): value is string => typeof value === "string" && URL.canParse(value) && new URL(value).protocol === "https:",
+  );
+  const user = { id: data.user.id, email: data.user.email.toLowerCase(), name: name?.trim(), avatarUrl };
   return {
     user,
     store: createSupabaseStore(supabase, createSupabaseAdminClient(), user),
@@ -53,6 +62,9 @@ export async function getSession(): Promise<Session | null> {
     },
   };
 }
+
+/** Share the session lookup between the header and page content during one render. */
+export const getPageSession = cache(getSession);
 
 /** Vercel's visitor country header (see lib/pricing). */
 export async function visitorCountry(): Promise<string | null> {

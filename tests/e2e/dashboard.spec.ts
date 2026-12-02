@@ -48,13 +48,16 @@ test.describe("signed out", () => {
 });
 
 test.describe("login", () => {
-  test("Continue with Google comes before the email form", async ({ page }) => {
+  test("Continue with Google has its logo and matches the centered email field", async ({ page }) => {
     await page.goto("/login");
     const google = page.getByRole("link", { name: en.login.google });
     await expect(google).toBeVisible();
+    await expect(google.locator('img[src="/google.svg"]')).toBeVisible();
     const googleBox = await google.boundingBox();
     const emailBox = await page.getByLabel(en.login.email).boundingBox();
     expect(googleBox!.y).toBeLessThan(emailBox!.y);
+    expect(googleBox!.width).toBe(emailBox!.width);
+    expect(googleBox!.x + googleBox!.width / 2).toBeCloseTo(page.viewportSize()!.width / 2, 0);
   });
 
   test("an invalid email is flagged", async ({ page }) => {
@@ -81,11 +84,20 @@ test.describe("login", () => {
     await expect(page.getByRole("main").getByRole("alert")).toHaveText(en.login.errors.link);
   });
 
-  test("Continue with Google signs in and starts onboarding", async ({ page }) => {
-    await page.goto("/login");
+  test("sign-in from the homepage starts onboarding and shows the account avatar", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: en.nav.signIn }).click();
+    await expect(page).toHaveURL(/\/login$/);
     await page.getByRole("link", { name: en.login.google }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByRole("heading", { name: en.onboarding.plan.title })).toBeVisible();
+    await expect(page.getByRole("link", { name: en.nav.account })).toHaveText("G");
+
+    await page.goto("/");
+    const avatar = page.getByRole("link", { name: en.nav.account });
+    await expect(avatar).toHaveText("G");
+    await expect(avatar).toHaveAttribute("href", "/dashboard");
+    await expect(page.getByRole("link", { name: en.nav.signIn })).toHaveCount(0);
   });
 
   test("a signed-in visitor going to /login lands on the dashboard", async ({ page, context, baseURL }, testInfo) => {

@@ -8,7 +8,7 @@ import { ParentBlock } from "@/components/sections/ParentBlock";
 import { Container } from "@/components/ui/Container";
 import { Notice } from "@/components/ui/Notice";
 import { redirect } from "@/i18n/navigation";
-import { getSession, visitorCountry } from "@/lib/auth/session";
+import { getPageSession, visitorCountry } from "@/lib/auth/session";
 import { ensureAccount } from "@/lib/dashboard/account";
 import type { Account } from "@/lib/dashboard/types";
 import { whatsappLive } from "@/lib/whatsapp";
@@ -31,7 +31,7 @@ async function DashboardContent({
 }) {
   const t = await getTranslations("dashboard");
   const app = await getTranslations("app");
-  const session = await getSession();
+  const session = await getPageSession();
   if (!session) return redirect({ href: "/login", locale });
   const { store, user, now } = session;
 

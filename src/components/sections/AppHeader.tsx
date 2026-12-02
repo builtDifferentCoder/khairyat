@@ -1,4 +1,6 @@
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { AccountNav } from "@/components/sections/AccountNav";
 import { Container } from "@/components/ui/Container";
 import { LanguageMenu } from "@/components/ui/LanguageMenu";
 import { Logo } from "@/components/ui/Logo";
@@ -23,13 +25,13 @@ export async function AppHeader({ current }: { current?: "dashboard" | "settings
       >
         {nav("skip")}
       </a>
-      <Container className="flex h-16 items-center justify-between gap-2">
-        <Link href={current ? "/dashboard" : "/"} className="no-underline">
+      <Container className={cn("flex items-center justify-between gap-2", current ? "min-h-16 py-2" : "h-16")}>
+        <Link href={current ? "/dashboard" : "/"} className={cn("no-underline", current && "max-md:mt-3 max-md:self-start")}>
           <Logo className="text-xl md:text-2xl" />
         </Link>
-        <nav aria-label={t("nav")} className="flex items-center gap-1 md:gap-2">
+        <nav aria-label={t("nav")} className="flex flex-wrap items-center justify-end gap-1 md:flex-nowrap md:gap-2">
           {current && (
-            <ul className="me-2 flex items-center gap-4 md:me-4 md:gap-6">
+            <ul className="flex items-center gap-4 max-md:order-last max-md:w-full max-md:justify-end md:me-4 md:gap-6">
               {LINKS.map(({ href, key }) => (
                 <li key={key}>
                   <Link
@@ -51,6 +53,11 @@ export async function AppHeader({ current }: { current?: "dashboard" | "settings
             label={nav("appearance")}
             optionLabels={{ system: nav("themes.system"), light: nav("themes.light"), dark: nav("themes.dark") }}
           />
+          {current && (
+            <Suspense fallback={<span className="size-control" />}>
+              <AccountNav />
+            </Suspense>
+          )}
         </nav>
       </Container>
     </header>
