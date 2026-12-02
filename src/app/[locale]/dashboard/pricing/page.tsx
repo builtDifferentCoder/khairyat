@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Suspense } from "react";
 import { PricingTable } from "@/components/sections/PricingTable";
 import { TextLink } from "@/components/ui/TextLink";
 import { redirect } from "@/i18n/navigation";
 import { getPageSession, visitorCountry } from "@/lib/auth/session";
 import { defaultCurrency } from "@/lib/pricing";
-import DashboardLoading from "../loading";
+import { DashboardView } from "../DashboardView";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/dashboard/pricing">): Promise<Metadata> {
   const { locale } = await params;
@@ -35,8 +34,8 @@ export default async function DashboardPricingPage({ params }: PageProps<"/[loca
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <DashboardView>
       <PricingContent locale={locale} />
-    </Suspense>
+    </DashboardView>
   );
 }

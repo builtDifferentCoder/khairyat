@@ -2,8 +2,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { DashboardProfile } from "@/components/sections/DashboardProfile";
 import { DashboardSidebar } from "@/components/sections/DashboardSidebar";
-import { Footer } from "@/components/sections/Footer";
-import { Container } from "@/components/ui/Container";
 import { LanguageMenu } from "@/components/ui/LanguageMenu";
 import { ThemeMenu } from "@/components/ui/ThemeMenu";
 
@@ -13,7 +11,7 @@ export default async function DashboardLayout({ children, params }: LayoutProps<
   const t = await getTranslations("nav");
 
   return (
-    <div className="min-h-dvh bg-bg md:flex">
+    <div className="flex min-h-dvh flex-col bg-bg md:flex-row">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20 focus:rounded-sm focus:bg-surface focus:p-3"
@@ -38,11 +36,8 @@ export default async function DashboardLayout({ children, params }: LayoutProps<
           )}
         />
       </Suspense>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <main id="main" tabIndex={-1} className="flex-1">
-          <Container className="py-8 md:py-12">{children}</Container>
-        </main>
-        <Footer band={false} showPreferences={false} />
+      <div id="main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col">
+        {children}
       </div>
     </div>
   );

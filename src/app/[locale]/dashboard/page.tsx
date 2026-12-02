@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Onboarding } from "@/components/sections/Onboarding";
 import { ParentBlock } from "@/components/sections/ParentBlock";
 import { Notice } from "@/components/ui/Notice";
@@ -9,7 +9,7 @@ import { getPageSession, visitorCountry } from "@/lib/auth/session";
 import { ensureAccount } from "@/lib/dashboard/account";
 import type { Account } from "@/lib/dashboard/types";
 import { whatsappLive } from "@/lib/whatsapp";
-import DashboardLoading from "./loading";
+import { DashboardView } from "./DashboardView";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/dashboard">): Promise<Metadata> {
   const { locale } = await params;
@@ -78,8 +78,8 @@ export default async function DashboardPage({ params, searchParams }: PageProps<
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <DashboardView>
       <DashboardContent locale={locale} searchParams={searchParams} />
-    </Suspense>
+    </DashboardView>
   );
 }
