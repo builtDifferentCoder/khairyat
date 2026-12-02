@@ -31,7 +31,7 @@ function FeatureCell({ value }: { value: FeatureValue }) {
 }
 
 /** 04 — PKR/USD segmented control above a two-column comparison table. Switching never reloads. */
-export function PricingTable({ initialCurrency }: { initialCurrency: Currency }) {
+export function PricingTable({ initialCurrency, showWaitlist = true }: { initialCurrency: Currency; showWaitlist?: boolean }) {
   const t = useTranslations("pricing");
   const [currency, setCurrency] = useState<Currency>(initialCurrency);
   const helperId = useId();
@@ -102,23 +102,25 @@ export function PricingTable({ initialCurrency }: { initialCurrency: Currency })
             </tr>
           ))}
         </tbody>
-        <tfoot>
-          <tr>
-            <td className="py-6" />
-            {PLAN_IDS.map((plan) => (
-              <td key={plan} className="px-3 py-6 md:px-6">
-                <ButtonLink
-                  href="#waitlist"
-                  variant={plan === "family" ? "primary" : "secondary"}
-                  aria-label={t("ctaPlan", { plan: t(plan) })}
-                  className="h-auto min-h-control w-full px-3 py-2 text-center text-sm leading-tight md:w-auto md:px-5 md:text-md"
-                >
-                  {t("cta")}
-                </ButtonLink>
-              </td>
-            ))}
-          </tr>
-        </tfoot>
+        {showWaitlist && (
+          <tfoot>
+            <tr>
+              <td className="py-6" />
+              {PLAN_IDS.map((plan) => (
+                <td key={plan} className="px-3 py-6 md:px-6">
+                  <ButtonLink
+                    href="#waitlist"
+                    variant={plan === "family" ? "primary" : "secondary"}
+                    aria-label={t("ctaPlan", { plan: t(plan) })}
+                    className="h-auto min-h-control w-full px-3 py-2 text-center text-sm leading-tight md:w-auto md:px-5 md:text-md"
+                  >
+                    {t("cta")}
+                  </ButtonLink>
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        )}
       </table>
 
       <p className="max-w-text text-text-muted">{t("footnote")}</p>

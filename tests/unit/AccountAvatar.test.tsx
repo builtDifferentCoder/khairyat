@@ -4,12 +4,12 @@ import { AccountAvatar } from "@/components/ui/AccountAvatar";
 
 describe("AccountAvatar", () => {
   it("shows the initial when there is no photo", () => {
-    render(<AccountAvatar initial="A" />);
+    render(<AccountAvatar name="Ayesha" />);
     expect(screen.getByText("A")).toBeVisible();
   });
 
   it("only displays a photo that loads", () => {
-    const { container } = render(<AccountAvatar initial="A" photo="https://example.com/avatar.png" />);
+    const { container } = render(<AccountAvatar name="Ayesha" photo="https://example.com/avatar.png" />);
     const image = container.querySelector("img")!;
 
     expect(image).toHaveClass("opacity-0");

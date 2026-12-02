@@ -41,6 +41,18 @@
   }
 }
 
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@utility loading-spinner {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: loading-spin 1s linear infinite;
+  }
+}
+
 /* Long-form text on the Privacy and Terms pages. */
 @utility legal-prose {
   & h2 {
