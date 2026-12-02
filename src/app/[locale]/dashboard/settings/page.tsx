@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Notice } from "@/components/ui/Notice";
 import { redirect } from "@/i18n/navigation";
-import { getSession, visitorCountry } from "@/lib/auth/session";
+import { getPageSession, visitorCountry } from "@/lib/auth/session";
 import { ensureAccount } from "@/lib/dashboard/account";
 import { canAddParent, planLimits } from "@/lib/dashboard/limits";
 import type { Account } from "@/lib/dashboard/types";
@@ -43,7 +43,7 @@ async function SettingsContent({ locale }: { locale: string }) {
   const errors = await getTranslations("formErrors");
   const dashboard = await getTranslations("dashboard");
   const parentForm = await getTranslations("parentForm");
-  const session = await getSession();
+  const session = await getPageSession();
   if (!session) return redirect({ href: "/login", locale });
   const { store, user, now } = session;
 

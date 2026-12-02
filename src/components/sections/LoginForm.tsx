@@ -1,6 +1,7 @@
 "use client";
 
 import { MailCheck } from "lucide-react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useActionState, useState, type FormEvent, type ReactNode } from "react";
 import { sendMagicLink } from "@/app/actions/auth";
@@ -63,7 +64,8 @@ export function LoginForm({ action = sendMagicLink }: LoginFormProps) {
       {/* A plain link (not <Link>): it works before JavaScript loads, and must never be prefetched,
           because visiting /auth/google starts the Google sign-in. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a href="/auth/google" className={buttonClasses("secondary", "w-full md:w-fit")}>
+      <a href="/auth/google" className={buttonClasses("secondary", "w-full")}>
+        <Image src="/google.svg" alt="" width={20} height={20} unoptimized />
         {t("google")}
       </a>
       <div className="flex items-center gap-3" aria-hidden="true">
@@ -78,7 +80,7 @@ export function LoginForm({ action = sendMagicLink }: LoginFormProps) {
             <Input {...p} name="email" type="email" autoComplete="email" required defaultValue={email} dir="ltr" className="text-start" />
           )}
         </FormField>
-        <Button type="submit" className="self-start" disabled={pending}>
+        <Button type="submit" className="w-full" disabled={pending}>
           {t("submit")}
         </Button>
       </form>

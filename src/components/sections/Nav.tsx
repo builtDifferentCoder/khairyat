@@ -1,4 +1,6 @@
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { AccountNav, SignInLink } from "@/components/sections/AccountNav";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { LanguageMenu } from "@/components/ui/LanguageMenu";
@@ -25,12 +27,12 @@ export async function Nav({ onHome = false }: { onHome?: boolean }) {
       >
         {t("skip")}
       </a>
-      <Container className="flex h-16 items-center justify-between gap-2">
+      <Container className="flex min-h-16 items-center justify-between gap-2">
         <Link href="/" className="no-underline">
           <Logo className="text-xl md:text-2xl" />
         </Link>
-        <nav aria-label={t("main")} className="flex items-center gap-1 md:gap-2">
-          <ul className="me-4 hidden items-center gap-6 md:flex">
+        <nav aria-label={t("main")} className="flex min-w-0 items-center gap-1 md:gap-2">
+          <ul className={onHome ? "me-4 hidden items-center gap-6 lg:flex" : "me-4 hidden items-center gap-6 md:flex"}>
             {LINKS.map(({ hash, key }) => (
               <li key={key}>
                 <a href={href(hash)} className="text-md font-medium text-text hover:text-primary">
@@ -50,6 +52,11 @@ export async function Nav({ onHome = false }: { onHome?: boolean }) {
               {t("cta")}
             </ButtonLink>
           </div>
+          {onHome && (
+            <Suspense fallback={<SignInLink label={t("signIn")} />}>
+              <AccountNav signInLabel={t("signIn")} />
+            </Suspense>
+          )}
         </nav>
       </Container>
     </header>

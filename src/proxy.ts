@@ -73,15 +73,20 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const response = intl(request);
   const path = withoutLocale(pathname, locale);
   const isPrivate = path === "/dashboard" || path.startsWith("/dashboard/");
   const isLogin = path === "/login";
-  if (!isPrivate && !isLogin) return response;
+  const isHomeWithSession = path === "/" && request.cookies.getAll().some(
+    ({ name }) => name.startsWith("sb-") || name === TEST_USER_COOKIE,
+  );
+  if (!isPrivate && !isLogin && !isHomeWithSession) return intl(request);
 
-  // Signed-in pages are never cached by shared caches.
+  // Refresh before the locale rewrite so server components receive the updated request cookies.
+  const refreshed = NextResponse.next();
+  const user = await signedIn(request, refreshed);
+  const response = intl(request);
+  for (const cookie of refreshed.cookies.getAll()) response.cookies.set(cookie);
   response.headers.set("Cache-Control", "private, no-store");
-  const user = await signedIn(request, response);
   if (isPrivate && !user) return redirectKeepingCookies(request, response, localized(locale, "/login"));
   if (isLogin && user) return redirectKeepingCookies(request, response, localized(locale, "/dashboard"));
   return response;
