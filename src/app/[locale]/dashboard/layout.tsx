@@ -20,20 +20,19 @@ export default async function DashboardLayout({ children, params }: LayoutProps<
       >
         {t("skip")}
       </a>
-      <Suspense fallback={<div className="min-h-16 border-border bg-surface md:basis-1/4 md:shrink-0 md:border-e lg:basis-1/5" aria-hidden="true" />}>
+      <Suspense fallback={<div className="min-h-16 border-border bg-surface md:basis-1/3 md:shrink-0 md:border-e lg:basis-1/4" aria-hidden="true" />}>
         <DashboardSidebar
           preferences={(
             <>
-              <LanguageMenu label={t("language")} placement="up" />
+              <LanguageMenu label={t("language")} compact />
               <ThemeMenu
                 label={t("appearance")}
-                placement="up"
                 optionLabels={{ system: t("themes.system"), light: t("themes.light"), dark: t("themes.dark") }}
               />
             </>
           )}
           profile={(
-            <Suspense fallback={<div className="min-h-12" aria-hidden="true" />}>
+            <Suspense fallback={<div className="size-control" aria-hidden="true" />}>
               <DashboardProfile />
             </Suspense>
           )}
