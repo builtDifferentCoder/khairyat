@@ -34,7 +34,7 @@ function seedDemo(user: { id: string; email: string }, now: Date): Data {
   const account: Account = { id: randomUUID(), ...buildNewAccount(user, "PK", now), plan: "family" };
   const parentId = randomUUID();
   const contacts = [
-    { name: "Sara", whatsapp_number: "+447700900123", email: "sara@example.com" },
+    { name: "Sara", whatsapp_number: "+447911123456", email: "sara@example.com" },
     { name: "Bilal", whatsapp_number: "+923001234568", email: null },
     { name: "Khalid (neighbour)", whatsapp_number: "+923001234569", email: null },
   ].map((c, i) => ({ id: randomUUID(), parent_id: parentId, escalation_order: i + 1, ...c }));

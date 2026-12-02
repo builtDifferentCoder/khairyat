@@ -17,10 +17,6 @@ import { loginSchema } from "@/lib/dashboard/schemas";
 type LoginAction = (state: LoginState, formData: FormData) => Promise<LoginState>;
 
 type LoginFormProps = {
-  /** From the URL: a failed sign-in link, or sign-in not configured. */
-  urlError?: LoginUrlError | null;
-  /** From the URL: the account was just deleted. */
-  deleted?: boolean;
   /** Injectable for unit tests; defaults to the server action. */
   action?: LoginAction;
 };
@@ -28,7 +24,7 @@ type LoginFormProps = {
 const mono = (chunks: ReactNode) => <span className="font-mono">{chunks}</span>;
 
 /** "Continue with Google" first, then the email magic link (DESIGN.md Dashboard, /login). */
-export function LoginForm({ urlError = null, deleted = false, action = sendMagicLink }: LoginFormProps) {
+export function LoginForm({ action = sendMagicLink }: LoginFormProps) {
   const t = useTranslations("login");
   const [result, formAction, pending] = useActionState(action, { status: "idle" });
   const [clientInvalid, setClientInvalid] = useState(false);
@@ -64,8 +60,6 @@ export function LoginForm({ urlError = null, deleted = false, action = sendMagic
 
   return (
     <div className="flex flex-col gap-8">
-      {deleted && <Notice tone="success">{t("deleted")}</Notice>}
-      {urlError && !problem && <Notice tone="error">{t(`errors.${urlError}`)}</Notice>}
       {/* A plain link (not <Link>): it works before JavaScript loads, and must never be prefetched,
           because visiting /auth/google starts the Google sign-in. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
@@ -102,6 +96,18 @@ export function LoginForm({ urlError = null, deleted = false, action = sendMagic
           ),
         })}
       </p>
+    </div>
+  );
+}
+
+/** Messages passed in the URL: a failed sign-in link, sign-in not set up, or the account was deleted. */
+export function LoginNotices({ urlError, deleted }: { urlError: LoginUrlError | null; deleted: boolean }) {
+  const t = useTranslations("login");
+  if (!urlError && !deleted) return null;
+  return (
+    <div className="flex flex-col gap-4">
+      {deleted && <Notice tone="success">{t("deleted")}</Notice>}
+      {urlError && <Notice tone="error">{t(`errors.${urlError}`)}</Notice>}
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/sections/AppHeader";
 import { Footer } from "@/components/sections/Footer";
-import { LoginForm } from "@/components/sections/LoginForm";
+import { LoginForm, LoginNotices } from "@/components/sections/LoginForm";
 import { Container } from "@/components/ui/Container";
 import { LOGIN_ERRORS } from "@/lib/auth/redirects";
 import { pageAlternates } from "@/lib/site-url";
@@ -14,11 +14,11 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/login">)
   return { title: t("metaTitle"), alternates: pageAlternates(locale, "/login"), robots: { index: false } };
 }
 
-/** Reads ?error= and ?status= per request; the plain form is in the static shell until then. */
-async function LoginFromUrl({ searchParams }: { searchParams: PageProps<"/[locale]/login">["searchParams"] }) {
+/** Reads ?error= and ?status= per request. The form itself stays in the static shell, so nothing typed is lost. */
+async function NoticesFromUrl({ searchParams }: { searchParams: PageProps<"/[locale]/login">["searchParams"] }) {
   const { error, status } = await searchParams;
   const urlError = LOGIN_ERRORS.find((e) => e === error) ?? null;
-  return <LoginForm urlError={urlError} deleted={status === "deleted"} />;
+  return <LoginNotices urlError={urlError} deleted={status === "deleted"} />;
 }
 
 export default async function LoginPage({ params, searchParams }: PageProps<"/[locale]/login">) {
@@ -36,9 +36,10 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
               <h1 className="text-3xl">{t("title")}</h1>
               <p className="text-text-muted">{t("lead")}</p>
             </div>
-            <Suspense fallback={<LoginForm />}>
-              <LoginFromUrl searchParams={searchParams} />
+            <Suspense fallback={null}>
+              <NoticesFromUrl searchParams={searchParams} />
             </Suspense>
+            <LoginForm />
           </div>
         </Container>
       </main>
