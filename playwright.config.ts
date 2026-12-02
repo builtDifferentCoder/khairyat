@@ -36,7 +36,9 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !isCI,
     timeout: 240_000,
-    // The waitlist uses an in-memory store in e2e tests; Supabase is never called.
-    env: { WAITLIST_FAKE_STORE: "1" },
+    // Supabase is never called in e2e tests: the waitlist and the dashboard use in-memory stores,
+    // and sign-in uses the test-only bypass (src/lib/auth/test-mode.ts: localhost only, never on Vercel).
+    // The clock is fixed so dashboard snapshots don't change from day to day.
+    env: { WAITLIST_FAKE_STORE: "1", E2E_AUTH_BYPASS: "1", E2E_FIXED_NOW: "2026-12-02T10:30:00Z" },
   },
 });

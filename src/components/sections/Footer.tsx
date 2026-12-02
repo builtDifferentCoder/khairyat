@@ -8,13 +8,14 @@ import { Link } from "@/i18n/navigation";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { AjrakBand } from "./AjrakBand";
 
-export async function Footer() {
+/** `band` adds the Ajrak band above the footer: once, on public pages only (DESIGN.md). */
+export async function Footer({ band = true }: { band?: boolean }) {
   const t = await getTranslations("footer");
   const nav = await getTranslations("nav");
 
   return (
     <footer className="bg-bg">
-      <AjrakBand />
+      {band && <AjrakBand />}
       <div className="border-t border-border">
         <Container className="flex flex-col gap-6 py-12 text-sm text-text-muted">
           <div className="flex flex-wrap items-center justify-between gap-6">

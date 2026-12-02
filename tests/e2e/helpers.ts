@@ -25,3 +25,18 @@ export async function settle(page: Page) {
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
 }
+
+/** Test-only sign-in (see src/lib/auth/test-mode.ts). Each test uses its own email, so its data is its own. */
+export const TEST_USER_COOKIE = "khairyat-e2e-user";
+
+export async function signIn(context: BrowserContext, baseURL: string | undefined, email: string) {
+  await context.addCookies([
+    { name: TEST_USER_COOKIE, value: encodeURIComponent(email), url: baseURL ?? "http://localhost:3100" },
+  ]);
+}
+
+/** A fresh email per test (and per browser size), so parallel tests never share data. */
+export function freshEmail(testInfo: { project: { name: string }; title: string }, prefix = "e2e") {
+  const slug = testInfo.title.replace(/\W+/g, "-").slice(0, 40);
+  return `${prefix}-${testInfo.project.name}-${slug}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`.toLowerCase();
+}

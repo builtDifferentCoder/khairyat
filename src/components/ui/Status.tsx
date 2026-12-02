@@ -2,7 +2,8 @@ import { cn } from "@/lib/cn";
 
 export type StatusKind = "ok" | "warn" | "alert" | "pending";
 
-const dot: Record<StatusKind, string> = {
+/** Dot classes per status, shared with the week grid. */
+export const STATUS_DOT: Record<StatusKind, string> = {
   ok: "bg-ok",
   warn: "bg-warn",
   alert: "bg-alert",
@@ -22,7 +23,7 @@ type StatusProps = {
 export function Status({ status, label, time, className }: StatusProps) {
   return (
     <span className={cn("inline-flex items-center gap-2 text-sm text-text", className)} data-status={status}>
-      <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", dot[status])} />
+      <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", STATUS_DOT[status])} />
       <span>{label}</span>
       {time && <span className="font-mono tabular text-text-muted">{time}</span>}
     </span>
