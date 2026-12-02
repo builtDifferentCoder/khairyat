@@ -443,6 +443,15 @@
       "scheduled": "اگلا چیک اِن",
       "none": "کوئی چیک اِن نہیں"
     },
+    "weekStatus": {
+      "replied_ok": "جواب آ گیا",
+      "needs_help": "مدد چاہیے",
+      "missed": "جواب نہیں",
+      "reminded": "یاد دہانی",
+      "sent": "انتظار",
+      "scheduled": "انتظار",
+      "none": "کوئی نہیں"
+    },
     "week": {
       "title": "پچھلے 7 دن",
       "summary": "{replied}/{total} جواب",

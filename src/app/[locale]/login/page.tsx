@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
+import { AppHeader } from "@/components/sections/AppHeader";
+import { Footer } from "@/components/sections/Footer";
+import { LoginForm } from "@/components/sections/LoginForm";
+import { Container } from "@/components/ui/Container";
+import { LOGIN_ERRORS } from "@/lib/auth/redirects";
+import { pageAlternates } from "@/lib/site-url";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/login">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "login" });
+  return { title: t("metaTitle"), alternates: pageAlternates(locale, "/login"), robots: { index: false } };
+}
+
+/** Reads ?error= and ?status= per request; the plain form is in the static shell until then. */
+async function LoginFromUrl({ searchParams }: { searchParams: PageProps<"/[locale]/login">["searchParams"] }) {
+  const { error, status } = await searchParams;
+  const urlError = LOGIN_ERRORS.find((e) => e === error) ?? null;
+  return <LoginForm urlError={urlError} deleted={status === "deleted"} />;
+}
+
+export default async function LoginPage({ params, searchParams }: PageProps<"/[locale]/login">) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("login");
+
+  return (
+    <>
+      <AppHeader />
+      <main id="main" className="bg-bg">
+        <Container className="py-12 md:py-20">
+          <div className="flex max-w-text flex-col gap-8">
+            <div className="flex flex-col gap-4">
+              <h1 className="text-3xl">{t("title")}</h1>
+              <p className="text-text-muted">{t("lead")}</p>
+            </div>
+            <Suspense fallback={<LoginForm />}>
+              <LoginFromUrl searchParams={searchParams} />
+            </Suspense>
+          </div>
+        </Container>
+      </main>
+      <Footer band={false} />
+    </>
+  );
+}

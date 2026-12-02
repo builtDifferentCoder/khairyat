@@ -1,0 +1,107 @@
+"use client";
+
+import { MailCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useActionState, useState, type FormEvent, type ReactNode } from "react";
+import { sendMagicLink } from "@/app/actions/auth";
+import { Button, buttonClasses } from "@/components/ui/Button";
+import { FormField } from "@/components/ui/FormField";
+import { Input } from "@/components/ui/Input";
+import { Notice } from "@/components/ui/Notice";
+import { textLinkClasses } from "@/components/ui/TextLink";
+import { Link } from "@/i18n/navigation";
+import type { LoginUrlError } from "@/lib/auth/redirects";
+import type { LoginState } from "@/lib/dashboard/form-state";
+import { loginSchema } from "@/lib/dashboard/schemas";
+
+type LoginAction = (state: LoginState, formData: FormData) => Promise<LoginState>;
+
+type LoginFormProps = {
+  /** From the URL: a failed sign-in link, or sign-in not configured. */
+  urlError?: LoginUrlError | null;
+  /** From the URL: the account was just deleted. */
+  deleted?: boolean;
+  /** Injectable for unit tests; defaults to the server action. */
+  action?: LoginAction;
+};
+
+const mono = (chunks: ReactNode) => <span className="font-mono">{chunks}</span>;
+
+/** "Continue with Google" first, then the email magic link (DESIGN.md Dashboard, /login). */
+export function LoginForm({ urlError = null, deleted = false, action = sendMagicLink }: LoginFormProps) {
+  const t = useTranslations("login");
+  const [result, formAction, pending] = useActionState(action, { status: "idle" });
+  const [clientInvalid, setClientInvalid] = useState(false);
+  // "Use a different email" dismisses the last result; the next submit brings a new one.
+  const [dismissed, setDismissed] = useState<LoginState | null>(null);
+  const state: LoginState = result === dismissed ? { status: "idle" } : result;
+
+  if (state.status === "sent") {
+    return (
+      <div role="status" className="flex flex-col items-start gap-4 rounded-md border border-border bg-surface p-6">
+        <MailCheck aria-hidden="true" strokeWidth={1.5} className="size-6 text-ok" />
+        <h2 className="text-2xl">{t("sent.title")}</h2>
+        <p className="text-text-muted">{t.rich("sent.body", { email: state.email, mono })}</p>
+        <Button variant="secondary" onClick={() => setDismissed(result)}>
+          {t("sent.again")}
+        </Button>
+      </div>
+    );
+  }
+
+  const invalid = clientInvalid || state.status === "invalid";
+  const problem = state.status === "error" ? state.problem : null;
+  const email = "email" in state ? state.email : "";
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    const parsed = loginSchema.safeParse({ email: new FormData(event.currentTarget).get("email") });
+    setClientInvalid(!parsed.success);
+    if (!parsed.success) {
+      event.preventDefault();
+      event.currentTarget.querySelector<HTMLInputElement>('[name="email"]')?.focus();
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-8">
+      {deleted && <Notice tone="success">{t("deleted")}</Notice>}
+      {urlError && !problem && <Notice tone="error">{t(`errors.${urlError}`)}</Notice>}
+      {/* A plain link (not <Link>): it works before JavaScript loads, and must never be prefetched,
+          because visiting /auth/google starts the Google sign-in. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a href="/auth/google" className={buttonClasses("secondary", "w-full md:w-fit")}>
+        {t("google")}
+      </a>
+      <div className="flex items-center gap-3" aria-hidden="true">
+        <span className="h-px flex-1 bg-border" />
+        <span className="text-sm text-text-muted">{t("or")}</span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+      <form key={email} noValidate action={formAction} onSubmit={onSubmit} className="flex flex-col gap-6">
+        {problem && <Notice tone="error">{t(`errors.${problem}`)}</Notice>}
+        <FormField label={t("email")} error={invalid ? t("errors.email") : undefined}>
+          {(p) => (
+            <Input {...p} name="email" type="email" autoComplete="email" required defaultValue={email} dir="ltr" className="text-start" />
+          )}
+        </FormField>
+        <Button type="submit" className="self-start" disabled={pending}>
+          {t("submit")}
+        </Button>
+      </form>
+      <p className="text-sm text-text-muted">
+        {t.rich("smallPrint", {
+          terms: (chunks) => (
+            <Link href="/terms" className={textLinkClasses}>
+              {chunks}
+            </Link>
+          ),
+          privacy: (chunks) => (
+            <Link href="/privacy" className={textLinkClasses}>
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
+    </div>
+  );
+}

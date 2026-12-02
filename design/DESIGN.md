@@ -113,10 +113,10 @@ The dashboard is the same calm instrument as the landing page, for someone who c
 ### Dashboard home
 
 - **Not-live notice** (until WhatsApp is connected): a block with a 2px `warn` start border, `ps-4`, an `Info` icon and two short lines of text. It sits right under the page title. Not a banner and not a filled coloured box.
-- **One block per parent**, each starting with a full-width `border-t` hairline (the section rule). On desktop a 12-column grid: columns 1–7 hold the header, today and the week; 8–12 hold recent alerts. On mobile everything stacks.
+- **One block per parent**, each starting with a full-width `border-t` hairline (the section rule). On desktop: the header across the top; then a 12-column row with Today in columns 1–7 and recent alerts in 8–12; then the week grid across the full width (it needs the room). On mobile everything stacks in that order.
   - **Header:** H2 (`text-2xl`) with the parent's name; a muted meta line with the check-in time in mono, the timezone and the language; the number in mono. A text link "Edit" goes to settings.
   - **Today:** the label "Today" (`text-sm text-text-muted`), then a `Status`: dot + word + mono time, e.g. `● Replied 09:12`. Mapping: replied_ok → `ok` "Replied"; reminded → `warn` "Reminder sent"; missed → `alert` "No reply, family alerted"; needs_help → `alert` "Needs help"; sent → `pending` (hollow dot) "Sent, waiting for a reply"; nothing yet → `pending` "Next check-in".
-  - **Last 7 days:** the landing page **Week grid**, reused as one component (bordered, `radius.none`, `surface`): 7 cells, oldest to today, mono day name, status dot + word + mono time; a day without a check-in shows a hollow dot and "No check-in". The summary at the end reads `5/7 replied` (mono). With no history: "No check-ins yet".
+  - **Last 7 days:** the landing page **Week grid**, reused as one component (bordered, `radius.none`, `surface`): 7 cells, oldest to today, mono day name, status dot + a short word ("Replied", "No reply", "Waiting") + mono time; a day without a check-in shows a hollow dot and "No check-in". The summary at the end reads `5/7 replied` (mono). With no history: "No check-ins yet".
   - **Recent alerts:** an `h3` (`text-lg`) and up to 5 hairline rows: mono date and time, contact name, channel ("WhatsApp" / "Email") and a Status (`ok` "Checked" when acknowledged, `warn` "Not confirmed" otherwise). Empty: one muted line, "No alerts so far."
 - Nothing on the dashboard animates. Times are always mono and tabular.
 

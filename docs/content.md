@@ -247,6 +247,14 @@ Drafted for feature 06 in the same plain voice. Not yet approved. Mirrored in me
   - sent: Sent, waiting for a reply
   - scheduled: Next check-in
   - none: No check-in
+- weekStatus (short words inside the week grid):
+  - replied_ok: Replied
+  - needs_help: Needs help
+  - missed: No reply
+  - reminded: Reminded
+  - sent: Waiting
+  - scheduled: Waiting
+  - none: No check-in
 - week:
   - title: Last 7 days
   - summary: {replied}/{total} replied

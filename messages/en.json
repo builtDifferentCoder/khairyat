@@ -443,6 +443,15 @@
       "scheduled": "Next check-in",
       "none": "No check-in"
     },
+    "weekStatus": {
+      "replied_ok": "Replied",
+      "needs_help": "Needs help",
+      "missed": "No reply",
+      "reminded": "Reminded",
+      "sent": "Waiting",
+      "scheduled": "Waiting",
+      "none": "No check-in"
+    },
     "week": {
       "title": "Last 7 days",
       "summary": "{replied}/{total} replied",
