@@ -121,7 +121,9 @@ returns jsonb language sql stable set search_path = '' as $$
         and (c.scheduled_at at time zone p.timezone)::date=(p_now at time zone p.timezone)::date
       group by c.status
     ) counts),'{}'::jsonb),
-    'openAlerts',(select count(*) from public.alerts where sent_at is not null and acknowledged_at is null),
+    'openAlerts',(select count(*) from public.alerts a join public.checkins c on c.id=a.checkin_id
+      where a.sent_at is not null and c.status <> 'replied_ok'
+        and not exists (select 1 from public.alerts acknowledged where acknowledged.checkin_id=c.id and acknowledged.acknowledged_at is not null)),
     'failedSends',(select count(*) from public.message_log where created_at >= date_trunc('day',p_now at time zone 'Asia/Karachi') at time zone 'Asia/Karachi'
       and (event_key like 'failure:%' or event_key like 'status:%:failed:%')),
     'monthlyCost',(select coalesce(sum(cost),0) from (

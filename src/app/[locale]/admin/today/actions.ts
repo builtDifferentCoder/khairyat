@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { manualAnswer } from "@/lib/admin/manual-reply-schema";
 import { requireAdmin } from "@/lib/admin/session";
 import { recordManualReply } from "@/lib/whatsapp/manual";
 
 const idSchema = z.uuid();
-const answerSchema = z.enum(["fine", "help", "none"]);
 
 export async function markManualSent(id: string) {
   const { engine, now } = await requireAdmin();
@@ -18,7 +18,7 @@ export async function markManualSent(id: string) {
 
 export async function saveManualReply(id: string, form: FormData) {
   const { engine, now } = await requireAdmin();
-  const answer = answerSchema.safeParse(form.get("answer"));
+  const answer = manualAnswer.safeParse(form.get("answer"));
   if (!idSchema.safeParse(id).success || !answer.success) return false;
   const changed = await recordManualReply(engine, id, answer.data, now);
   revalidatePath("/[locale]/admin/today", "page");
