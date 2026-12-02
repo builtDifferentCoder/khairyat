@@ -16,18 +16,19 @@ export function SignInLink({ label }: { label: string }) {
   );
 }
 
-export async function AccountNav({ signInLabel }: { signInLabel: string }) {
+export async function AccountNav({ signInLabel }: { signInLabel?: string }) {
   const user = (await getPageSession())?.user;
-  if (!user) return <SignInLink label={signInLabel} />;
+  if (!user) return signInLabel ? <SignInLink label={signInLabel} /> : null;
 
   const t = await getTranslations("nav");
+  const name = user.name ?? user.email;
   return (
     <Link
-      href="/dashboard"
+      href={signInLabel ? "/dashboard" : "/dashboard/settings"}
       aria-label={t("account")}
       className="inline-flex size-control shrink-0 items-center justify-center rounded-full hover:bg-bg-subtle"
     >
-      <AccountAvatar key={user.avatarUrl} name={user.name ?? user.email} photo={user.avatarUrl} />
+      <AccountAvatar key={user.avatarUrl} name={name} photo={user.avatarUrl} />
     </Link>
   );
 }

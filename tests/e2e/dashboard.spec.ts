@@ -98,6 +98,7 @@ test.describe("login", () => {
     await expect(profile).toContainText(/google-.+@example\.test/);
     await profile.click();
     await expect(sidebar.locator("details")).toHaveAttribute("open", "");
+    await expect(page.getByRole("link", { name: en.nav.account })).toHaveText("G");
 
     await page.goto("/");
     const avatar = page.getByRole("link", { name: en.nav.account });
