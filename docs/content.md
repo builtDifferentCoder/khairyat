@@ -315,6 +315,7 @@ The Mom and Dad examples, chat preview, waitlist lead and pricing labels above a
 ## Admin and monitoring
 
 - Navigation: Admin, Overview, Today, Accounts, Waitlist.
+- The brand links to the admin overview. The profile menu uses the existing account sign-out copy.
 - Overview: Admin overview, Accounts, Active parents, Open alerts, Failed sends today, Recorded message cost this month, Today’s check-ins by status.
 - Pilot banner: Manual mode. WhatsApp messages wait for you to send them. Record parent replies from Today.
 - Today: To send. Actions: Copy text, Open WhatsApp, Mark sent. Replies: I’m fine, Need help, No reply.

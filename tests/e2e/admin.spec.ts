@@ -33,6 +33,30 @@ test.describe("manual operations", () => {
     await expect(page.getByRole("heading", { name: ur.admin.overviewTitle, level: 1 })).toBeVisible();
   });
 
+  test("the admin logo returns to the overview and old family links stay in admin", async ({ page }) => {
+    await page.goto("/admin/today");
+    await page.getByRole("banner").getByRole("link", { name: `${en.nav.brand} ${t.title}` }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+
+    for (const path of ["/", "/dashboard?setup=contacts", "/dashboard/settings", "/dashboard/pricing"]) {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/admin$/);
+      await expect(page.getByRole("heading", { name: t.overviewTitle, level: 1 })).toBeVisible();
+    }
+
+    await page.goto("/ur/dashboard/settings");
+    await expect(page).toHaveURL(/\/ur\/admin$/);
+    await expect(page.getByRole("heading", { name: ur.admin.overviewTitle, level: 1 })).toBeVisible();
+  });
+
+  test("an admin can sign out from the admin header", async ({ page }) => {
+    await page.goto("/admin");
+    await page.getByRole("button", { name: en.app.profile }).click();
+    await page.getByRole("button", { name: en.settings.account.signOut }).click();
+    await expect(page).toHaveURL(/\/$/);
+    expect((await page.goto("/admin"))?.status()).toBe(404);
+  });
+
   async function advance(page: Page, minutes: number) {
     const response = await page.request.post("/api/admin/test-clock", { data: minutes });
     expect(response.status()).toBe(204);

@@ -28,7 +28,7 @@ function localized(locale: string | null, path: string): string {
  * Who is signed in, for routing decisions only. Also refreshes the Supabase session
  * cookies onto `response` (pages re-check the user themselves before showing data).
  */
-async function routingSession(request: NextRequest, response: NextResponse, checkIdentity: boolean): Promise<{ isAdmin: boolean } | null> {
+async function routingSession(request: NextRequest, response: NextResponse): Promise<{ isAdmin: boolean } | null> {
   if (testAuthEnabled(process.env, request.headers.get("host"))) {
     const user = testUserFromCookie(request.cookies.get(TEST_USER_COOKIE)?.value);
     return user ? { isAdmin: hasAdminAccess(user.email, process.env.E2E_ADMIN_OPS === "1") } : null;
@@ -46,14 +46,9 @@ async function routingSession(request: NextRequest, response: NextResponse, chec
       },
     },
   });
-  if (checkIdentity) {
-    // The login redirect needs a fresh user check so a revoked session can sign in again.
-    const { data } = await supabase.auth.getUser();
-    const user = data.user;
-    return user ? { isAdmin: hasAdminAccess(user.email, Boolean(user.email_confirmed_at)) } : null;
-  }
-  const { data } = await supabase.auth.getClaims();
-  return data?.claims.sub ? { isAdmin: false } : null;
+  const { data, error } = await supabase.auth.getUser();
+  const user = data.user;
+  return !error && user ? { isAdmin: hasAdminAccess(user.email, Boolean(user.email_confirmed_at)) } : null;
 }
 
 function redirectKeepingCookies(request: NextRequest, from: NextResponse, path: string): NextResponse {
@@ -61,6 +56,7 @@ function redirectKeepingCookies(request: NextRequest, from: NextResponse, path: 
   url.pathname = path;
   url.search = "";
   const res = NextResponse.redirect(url);
+  res.headers.set("Cache-Control", "private, no-store");
   for (const cookie of from.cookies.getAll()) res.cookies.set(cookie);
   return res;
 }
@@ -70,7 +66,7 @@ function redirectKeepingCookies(request: NextRequest, from: NextResponse, path: 
  * picked it from the language menu (remembered in the NEXT_LOCALE cookie).
  * We never switch based on the browser language or the visitor's country.
  *
- * /dashboard and everything under it need a signed-in user; signed-out visitors go to /login.
+ * Family routes require a customer session. Signed-in admins land on the admin overview.
  */
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -93,12 +89,15 @@ export default async function proxy(request: NextRequest) {
 
   // Refresh before the locale rewrite so server components receive the updated request cookies.
   const refreshed = NextResponse.next();
-  const user = await routingSession(request, refreshed, isLogin || admin);
+  const user = await routingSession(request, refreshed);
   if (admin && !user?.isAdmin) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "private, no-store" } });
   const response = intl(request);
   for (const cookie of refreshed.cookies.getAll()) response.cookies.set(cookie);
   response.headers.set("Cache-Control", "private, no-store");
   if (isPrivate && !user) return redirectKeepingCookies(request, response, localized(locale, "/login"));
+  if ((isPrivate || isHomeWithSession) && user?.isAdmin) {
+    return redirectKeepingCookies(request, response, localized(locale, signedInPath(true)));
+  }
   if (isLogin && user) return redirectKeepingCookies(request, response, localized(locale, signedInPath(user.isAdmin)));
   return response;
 }
