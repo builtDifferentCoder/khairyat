@@ -54,6 +54,7 @@ test.describe("manual operations", () => {
     await page.getByRole("button", { name: en.app.profile }).click();
     await page.getByRole("button", { name: en.settings.account.signOut }).click();
     await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("link", { name: en.nav.signIn })).toBeVisible();
     expect((await page.goto("/admin"))?.status()).toBe(404);
   });
 

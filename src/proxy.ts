@@ -66,7 +66,7 @@ function redirectKeepingCookies(request: NextRequest, from: NextResponse, path: 
  * picked it from the language menu (remembered in the NEXT_LOCALE cookie).
  * We never switch based on the browser language or the visitor's country.
  *
- * Family routes require a customer session. Signed-in admins land on the admin overview.
+ * The homepage and sign-in are for signed-out visitors. Signed-in users land in their own area.
  */
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -82,10 +82,8 @@ export default async function proxy(request: NextRequest) {
 
   const isPrivate = path === "/dashboard" || path.startsWith("/dashboard/");
   const isLogin = path === "/login";
-  const isHomeWithSession = path === "/" && request.cookies.getAll().some(
-    ({ name }) => name.startsWith("sb-") || name === TEST_USER_COOKIE,
-  );
-  if (!isPrivate && !isLogin && !isHomeWithSession && !admin) return intl(request);
+  const isHome = path === "/";
+  if (!isPrivate && !isLogin && !isHome && !admin) return intl(request);
 
   // Refresh before the locale rewrite so server components receive the updated request cookies.
   const refreshed = NextResponse.next();
@@ -93,12 +91,12 @@ export default async function proxy(request: NextRequest) {
   if (admin && !user?.isAdmin) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "private, no-store" } });
   const response = intl(request);
   for (const cookie of refreshed.cookies.getAll()) response.cookies.set(cookie);
+  // Recheck the session even when the browser goes back to the signed-out homepage.
   response.headers.set("Cache-Control", "private, no-store");
   if (isPrivate && !user) return redirectKeepingCookies(request, response, localized(locale, "/login"));
-  if ((isPrivate || isHomeWithSession) && user?.isAdmin) {
-    return redirectKeepingCookies(request, response, localized(locale, signedInPath(true)));
+  if (user && (isHome || isLogin || (isPrivate && user.isAdmin))) {
+    return redirectKeepingCookies(request, response, localized(locale, signedInPath(user.isAdmin)));
   }
-  if (isLogin && user) return redirectKeepingCookies(request, response, localized(locale, signedInPath(user.isAdmin)));
   return response;
 }
 
