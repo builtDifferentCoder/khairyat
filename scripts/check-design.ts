@@ -8,12 +8,13 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 
 export type Rule = { id: string; message: string; pattern: RegExp; files?: RegExp };
 
 // Tailwind defaults plus our primitives: components may only use semantic colours.
 const DEFAULT_PALETTE =
-  "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white|green|indigo|madder|neutral|signal|paper|ink|marigold";
+  "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|emerald|teal|cyan|sky|blue|violet|purple|fuchsia|pink|rose|black|white|green|madder|neutral|signal|paper|marigold";
 const COLOR_UTILS =
   "bg|text|border|ring|fill|stroke|from|to|via|outline|decoration|shadow|accent|caret|divide|placeholder|ring-offset";
 
@@ -44,7 +45,7 @@ export const RULES: Rule[] = [
     id: "default-palette",
     message: "Palette or primitive colour class. Use semantic tokens (bg-bg, text-text, bg-primary...).",
     pattern: new RegExp(
-      `(?<![\\w-])(?:${COLOR_UTILS})-(?:${DEFAULT_PALETTE})(?:-[\\w-]+)?(?![\\w-])`,
+      `(?<![\\w-])(?:${COLOR_UTILS})-(?:(?:${DEFAULT_PALETTE})(?:-[\\w-]+)?|indigo-\\d+|ink-\\d+)(?![\\w-])`,
       "g",
     ),
     files: /\.(tsx?|jsx?)$/,
@@ -63,10 +64,14 @@ export const RULES: Rule[] = [
     files: /\.(tsx?|jsx?)$/,
   },
   {
-    id: "caps-or-tracking",
-    message: "ALL-CAPS labels and positive letter-spacing are banned. Use sentence case and tracking-heading.",
-    pattern: /(?<![\w-])(?:[a-z0-9]+:)*(?:uppercase|tracking-(?:wide|wider|widest))(?![\w-])/g,
-    files: /\.(tsx?|jsx?)$/,
+    id: "radius",
+    message: "Only square corners are allowed.",
+    pattern: /(?<![\w-])rounded(?:-(?!none\b|0\b)[\w-]+)?(?![\w-])|\bborder(?:-radius|-\w+-radius)\s*:\s*(?!0(?:px)?\s*(?:[;}]|$))[^;}]+|\bborderRadius\s*:\s*(?!0\s*(?:[,}]|$))[^,}]+/g,
+  },
+  {
+    id: "shadow-or-blur",
+    message: "Use flat blocks and strong rules.",
+    pattern: /(?<![\w-])(?:shadow|drop-shadow|blur|backdrop-blur)(?:-[\w-]+)?(?![\w-])|\b(?:box-shadow|text-shadow|boxShadow|textShadow)\s*:|\bblur\(/g,
   },
   {
     id: "italic",
@@ -76,8 +81,8 @@ export const RULES: Rule[] = [
   },
   {
     id: "animation",
-    message: "No decorative animation. Only the hero reply moment (animate-reply) is allowed.",
-    pattern: /(?<![\w-])(?:[a-z0-9]+:)*animate-(?!reply\b)[\w-]+/g,
+    message: "No decorative animation. Use only interaction transitions.",
+    pattern: /(?<![\w-])(?:[a-z0-9]+:)*animate-[\w-]+/g,
     files: /\.(tsx?|jsx?)$/,
   },
   {
@@ -99,8 +104,8 @@ export const RULES: Rule[] = [
   },
   {
     id: "banned-font",
-    message: "Only Schibsted Grotesk, IBM Plex Mono and locale script fonts are allowed (no serif display, Inter, Poppins, Montserrat).",
-    pattern: /\b(?:Inter|Poppins|Montserrat|Fraunces|Playfair)\b|(?<![\w-])font-serif(?![\w-])/g,
+    message: "Use Anton, Public Sans, IBM Plex Mono and the locale script font.",
+    pattern: /\b(?:Schibsted_Grotesk|Schibsted Grotesk|Inter|Poppins|Montserrat|Fraunces|Playfair)\b|(?<![\w-])font-serif(?![\w-])/g,
   },
   {
     id: "banned-phrase",
@@ -108,12 +113,51 @@ export const RULES: Rule[] = [
     pattern: /\b(?:revolutioni[sz]e\w*|seamless\w*|unlock\w*|empower\w*|reimagined|AI-powered|peace of mind)\b/gi,
     files: /\.(tsx|jsx|mdx?|json)$/,
   },
+  {
+    id: "emoji",
+    message: "Use a Lucide icon or a plain text mark.",
+    pattern: /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/gu,
+  },
+  {
+    id: "mixed-language",
+    message: "Keep English copy in English.",
+    pattern: /\p{Script=Arabic}|\b(?:Ammi|Abbu|Assalam|chai)\b/giu,
+    files: /^messages\/en\.json$/,
+  },
 ];
 
 export type Finding = { file: string; line: number; rule: string; message: string; match: string };
 
-export function checkSource(file: string, source: string, rules: Rule[] = RULES): Finding[] {
+const COPY_ATTRIBUTES = new Set(["alt", "aria-label", "error", "heading", "hint", "label", "placeholder", "title"]);
+
+function checkJsxCopy(file: string, source: string): Finding[] {
+  if (!/^src\/(?:app|components)\/.*\.(?:tsx|jsx)$/.test(file)) return [];
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const findings: Finding[] = [];
+
+  function inspect(node: ts.Node) {
+    const value = ts.isJsxText(node) ? node.text
+      : ts.isJsxAttribute(node) && COPY_ATTRIBUTES.has(node.name.getText(tree)) && node.initializer && ts.isStringLiteral(node.initializer)
+        ? node.initializer.text
+        : ts.isJsxExpression(node) && node.expression && ts.isStringLiteral(node.expression) && !ts.isJsxAttribute(node.parent)
+          ? node.expression.text
+          : "";
+    const match = value.trim();
+    if (/\p{L}/u.test(match) && !/^(?:Khairyat|KHAIRYAT|خیریت)$/.test(match)) {
+      findings.push({
+        file, line: tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1,
+        rule: "jsx-copy", message: "Put user-facing copy in the locale messages.", match,
+      });
+    }
+    ts.forEachChild(node, inspect);
+  }
+
+  inspect(tree);
+  return findings;
+}
+
+export function checkSource(file: string, source: string, rules: Rule[] = RULES): Finding[] {
+  const findings = checkJsxCopy(file, source);
   const lines = source.split(/\r?\n/);
   for (const rule of rules) {
     if (rule.files && !rule.files.test(file)) continue;

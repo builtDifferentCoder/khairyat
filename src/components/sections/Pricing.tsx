@@ -14,7 +14,7 @@ async function TableForVisitor() {
 export function Pricing() {
   const t = useTranslations("pricing");
   return (
-    <Section id="pricing" number="04" label={t("label")} title={t("title")} band>
+    <Section id="pricing" title={t("title")} band>
       <Suspense fallback={<PricingTable initialCurrency="usd" />}>
         <TableForVisitor />
       </Suspense>

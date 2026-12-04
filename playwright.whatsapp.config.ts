@@ -14,6 +14,10 @@ export default defineConfig({
     ...devices["Desktop Chrome"], baseURL: url, trace: "retain-on-failure",
     launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE },
   },
+  projects: [
+    { name: "mobile-390", use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
+    { name: "desktop-1440", use: { viewport: { width: 1440, height: 900 } } },
+  ],
   webServer: {
     command: "node node_modules/next/dist/bin/next dev --port 3107",
     url: `${url}/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=simulator-e2e-verify&hub.challenge=ready`,

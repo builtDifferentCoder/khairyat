@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
+import { AjrakBand } from "@/components/ui/AjrakBand";
+import { StatusBlock } from "@/components/ui/StatusBlock";
+import { WeekGridTable } from "@/components/ui/WeekGridTable";
 import { Accordion } from "@/components/ui/Accordion";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -18,33 +21,36 @@ import { ThemeMenu } from "@/components/ui/ThemeMenu";
 import { tokens } from "@/styles/tokens";
 import { SegmentedDemo } from "./SegmentedDemo";
 
-export const metadata: Metadata = {
-  title: "UI review — Khairyat",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({ params }: PageProps<"/[locale]/dev/ui">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "dev" });
+  return { title: t("title"), robots: { index: false, follow: false } };
+}
 
 /** Static class names so Tailwind generates them. One per semantic colour token. */
 const SWATCHES = [
   ["bg", "bg-bg"],
   ["bg-subtle", "bg-bg-subtle"],
   ["surface", "bg-surface"],
-  ["surface-raised", "bg-surface-raised"],
   ["text", "bg-text"],
   ["text-muted", "bg-text-muted"],
-  ["text-subtle", "bg-text-subtle"],
-  ["border", "bg-border"],
+  ["text-on-color", "bg-text-on-color"],
   ["border-strong", "bg-border-strong"],
-  ["primary", "bg-primary"],
-  ["primary-hover", "bg-primary-hover"],
-  ["on-primary", "bg-on-primary"],
-  ["primary-soft", "bg-primary-soft"],
-  ["accent", "bg-accent"],
-  ["accent-soft", "bg-accent-soft"],
+  ["border", "bg-border"],
+  ["ink", "bg-ink"],
+  ["brand", "bg-brand"],
+  ["brand-dot", "bg-brand-dot"],
+  ["indigo", "bg-indigo"],
   ["ok", "bg-ok"],
-  ["warn", "bg-warn"],
+  ["warn-bg", "bg-warn-bg"],
   ["alert", "bg-alert"],
-  ["chat-in", "bg-chat-in"],
-  ["chat-out", "bg-chat-out"],
+  ["text-on-warning", "bg-text-on-warning"],
+  ["text-on-ok", "bg-text-on-ok"],
+  ["ok-text", "bg-ok-text"],
+  ["alert-text", "bg-alert-text"],
+  ["action-text", "bg-action-text"],
+  ["light-panel", "bg-light-panel"],
+  ["pattern-ink", "bg-pattern-ink"],
 ] as const satisfies ReadonlyArray<readonly [keyof typeof tokens.color, string]>;
 
 const TYPE = [
@@ -82,19 +88,20 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Panel({ theme }: { theme: "light" | "dark" }) {
+async function Panel({ theme }: { theme: "light" | "dark" }) {
+  const t = await getTranslations();
   return (
     <div data-theme={theme} className="flex min-w-0 flex-col gap-8 bg-bg p-6 text-text">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-2xl">{theme === "light" ? "Light" : "Dark"}</h2>
+        <h2 className="text-2xl">{t(`nav.themes.${theme}`)}</h2>
         <Logo className="text-2xl" />
       </div>
 
-      <Block title="Semantic colours">
+      <Block title={t("dev.colours")}>
         <ul className="grid grid-cols-2 gap-3">
           {SWATCHES.map(([name, cls]) => (
             <li key={name} className="flex items-center gap-3">
-              <span aria-hidden="true" className={`size-8 shrink-0 rounded-sm border border-border ${cls}`} />
+              <span aria-hidden="true" className={`size-8 shrink-0 border border-border ${cls}`} />
               <span className="flex flex-col">
                 <span className="font-mono text-xs">{name}</span>
                 <span className="font-mono text-xs text-text-muted">{tokens.color[name][theme]}</span>
@@ -104,28 +111,28 @@ function Panel({ theme }: { theme: "light" | "dark" }) {
         </ul>
       </Block>
 
-      <Block title="Type scale">
+      <Block title={t("dev.type")}>
         {TYPE.map(([name, cls]) => (
           <div key={name} className="flex flex-col gap-1">
             <span className="font-mono text-xs text-text-muted">
               {name} · {tokens.font.size[name]}
             </span>
-            <span className={cls}>Know your parents are okay</span>
+            <span className={cls}>{t("hero.title")}</span>
           </div>
         ))}
-        <span className="font-mono text-md">09:12 · Rs 499 · 7/7 · 01</span>
+        <span className="font-mono text-md">{"09:12 · 499 · 7/7 · 01"}</span>
       </Block>
 
-      <Block title="Spacing and radius">
+      <Block title={t("dev.spacing")}>
         {SPACING.map(([name, cls]) => (
           <div key={name} className="flex items-center gap-3">
             <span className="w-8 font-mono text-xs text-text-muted">{name}</span>
-            <span aria-hidden="true" className={`h-3 bg-primary ${cls}`} />
+            <span aria-hidden="true" className={`h-3 bg-ink ${cls}`} />
             <span className="font-mono text-xs text-text-muted">{tokens.space[name]}</span>
           </div>
         ))}
         <div className="flex gap-4">
-          {(["rounded-none", "rounded-sm", "rounded-md", "rounded-chat"] as const).map((r) => (
+          {(["rounded-none"] as const).map((r) => (
             <span key={r} className="flex flex-col items-center gap-1">
               <span aria-hidden="true" className={`size-12 border border-border-strong bg-surface ${r}`} />
               <span className="font-mono text-xs text-text-muted">{r.replace("rounded-", "")}</span>
@@ -134,72 +141,87 @@ function Panel({ theme }: { theme: "light" | "dark" }) {
         </div>
       </Block>
 
-      <Block title="Buttons and links">
+      <Block title={t("dev.buttons")}>
         <div className="flex flex-wrap gap-3">
-          <Button>Join the waitlist</Button>
-          <Button className="bg-primary-hover">Hover</Button>
-          <Button disabled>Disabled</Button>
+          <Button>{t("hero.cta")}</Button>
+          <Button className="bg-indigo">{t("dev.hover")}</Button>
+          <Button disabled>{t("dev.disabled")}</Button>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Button variant="secondary">See how it works</Button>
+          <Button variant="secondary">{t("hero.secondary")}</Button>
           <Button variant="secondary" className="bg-bg-subtle">
-            Hover
+            {t("dev.hover")}
           </Button>
           <ButtonLink href="#top" variant="secondary">
-            Link as button
+            {t("dev.link")}
           </ButtonLink>
         </div>
         <p>
-          Body copy with a <TextLink href="#top">text link</TextLink> inside it.
+          {t.rich("dev.sample", { link: (text) => <TextLink href="#top">{text}</TextLink> })}
         </p>
       </Block>
 
-      <Block title="Form fields">
-        <FormField label="Your name">{(p) => <Input {...p} placeholder="Ayesha Khan" />}</FormField>
-        <FormField label="Email" error="Please enter a valid email address.">
+      <Block title={t("dev.fields")}>
+        <FormField label={t("waitlist.fields.name")}>{(p) => <Input {...p} placeholder={t("dev.name")} />}</FormField>
+        <FormField label={t("waitlist.fields.email")} error={t("waitlist.errors.email")}>
           {(p) => <Input {...p} defaultValue="ayesha@" />}
         </FormField>
-        <FormField label="Disabled">{(p) => <Input {...p} disabled defaultValue="Not editable" />}</FormField>
-        <FormField label="Where you live">
+        <FormField label={t("dev.disabled")}>{(p) => <Input {...p} disabled defaultValue={t("dev.disabled")} />}</FormField>
+        <FormField label={t("waitlist.fields.country")}>
           {(p) => (
             <Select {...p} defaultValue="">
               <option value="" disabled>
-                Choose one
+                {t("waitlist.choose")}
               </option>
-              <option>Pakistan</option>
-              <option>UK</option>
+              <option>{t("waitlist.countries.Pakistan")}</option>
+              <option>{t("waitlist.countries.UK")}</option>
             </Select>
           )}
         </FormField>
       </Block>
 
-      <Block title="Card, badge, status">
+      <Block title={t("dev.cards")}>
         <Card className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <span className="font-semibold">Card</span>
-            <Badge>Badge</Badge>
+            <span className="font-semibold">{t("dev.card")}</span>
+            <Badge>{t("dev.badge")}</Badge>
           </div>
-          <Status status="ok" label="Replied" time="09:12" />
-          <Status status="warn" label="Reminder sent" time="11:00" />
-          <Status status="alert" label="Family alerted" time="13:00" />
-          <Status status="pending" label="Check-in sent" time="09:00" />
+          <Status status="ok" label={t("dashboard.status.replied_ok")} time="09:12" />
+          <Status status="warn" label={t("dashboard.status.reminded")} time="11:00" />
+          <Status status="alert" label={t("dashboard.status.missed")} time="13:00" />
+          <Status status="pending" label={t("dashboard.status.sent")} time="09:00" />
         </Card>
       </Block>
 
-      <Block title="Segmented control and menus">
+      <StatusBlock heading={t("dashboard.today")} status="ok" label={t("dashboard.status.replied_ok")} time="09:12" />
+      <WeekGridTable
+        label={t("week.label")}
+        cells={(["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const).map((day, index) => ({
+          key: day,
+          day: t(`week.days.${day}`),
+          time: index === 3 ? null : "09:12",
+          status: index === 3 ? "alert" : "ok",
+          label: t(index === 3 ? "dashboard.weekStatus.missed" : "dashboard.weekStatus.replied_ok"),
+          today: index === 6,
+        }))}
+      />
+      <AjrakBand />
+      <AjrakBand variant="indigo" height="small" />
+
+      <Block title={t("dev.menus")}>
         <SegmentedDemo />
         <div className="flex gap-2">
-          <LanguageMenu label="Language" />
-          <ThemeMenu label="Appearance" optionLabels={{ system: "System", light: "Light", dark: "Dark" }} />
+          <LanguageMenu label={t("nav.language")} />
+          <ThemeMenu label={t("nav.appearance")} optionLabels={{ system: t("nav.themes.system"), light: t("nav.themes.light"), dark: t("nav.themes.dark") }} />
         </div>
       </Block>
 
-      <Block title="Accordion">
+      <Block title={t("dev.accordion")}>
         <Accordion
           defaultOpen={["a"]}
           items={[
-            { id: "a", question: "Which languages?", answer: "English and Urdu at launch." },
-            { id: "b", question: "Can I cancel?", answer: "Anytime, from your account." },
+            { id: "a", question: t("faq.items.languages.q"), answer: t("faq.items.languages.a") },
+            { id: "b", question: t("faq.items.cancel.q"), answer: t("faq.items.cancel.a") },
           ]}
         />
       </Block>
@@ -211,13 +233,14 @@ export default async function DevUiPage({ params }: PageProps<"/[locale]/dev/ui"
   if (process.env.VERCEL_ENV === "production") notFound();
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations("dev");
 
   return (
     <main id="top">
       <Container className="py-12">
-        <h1 className="text-3xl md:text-4xl">UI review</h1>
+        <h1 className="text-3xl md:text-4xl">{t("title")}</h1>
         <p className="mt-3 max-w-text text-text-muted">
-          Every token and component, in light and dark. Hidden in production.
+          {t("intro")}
         </p>
       </Container>
       <div className="grid border-y border-border lg:grid-cols-2">

@@ -17,43 +17,19 @@ const at = (time: string) => {
   return AXIS.start + ((h * 60 + m - 360) / 720) * AXIS.width;
 };
 
-/** A dotless ı with a madder dot (same construction as the site logo). */
-function DottedI({ fontSize }: { fontSize: number }) {
-  const dot = Math.round(fontSize * 0.2);
+function Wordmark() {
   return (
-    <div style={{ display: "flex", position: "relative" }}>
-      {"ı"}
-      <div
-        style={{
-          position: "absolute",
-          top: Math.round(fontSize * 0.06),
-          left: "50%",
-          width: dot,
-          height: dot,
-          marginLeft: -dot / 2,
-          borderRadius: dot,
-          backgroundColor: light("accent"),
-        }}
-      />
-    </div>
-  );
-}
-
-function Wordmark({ fontSize }: { fontSize: number }) {
-  return (
-    <div style={{ display: "flex", fontSize, fontWeight: 700, color: light("primary"), letterSpacing: "-0.02em", lineHeight: 1 }}>
-      {"kha"}
-      <DottedI fontSize={fontSize} />
-      {"ryat"}
+    <div style={{ display: "flex", fontSize: 44, color: light("text-on-color") }}>
+      {"KHAIRYAT"}<span style={{ color: light("brand-dot") }}>{"."}</span>
     </div>
   );
 }
 
 /** Share image (English): white background, wordmark, headline, and the Today timeline. */
 export default async function OpengraphImage() {
-  const headline = en.hero.title;
+  const headline = en.hero.title.toUpperCase();
   const [sans, mono] = await Promise.all([
-    loadGoogleFont("Schibsted Grotesk", 700, `${headline}khaıryat`),
+    loadGoogleFont("Anton", 400, `${headline}KHAIRYAT.`),
     loadGoogleFont("IBM Plex Mono", 500, "0123456789:"),
   ]);
 
@@ -66,11 +42,11 @@ export default async function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           padding: 80,
-          backgroundColor: light("bg"),
-          fontFamily: sans ? "Schibsted Grotesk" : undefined,
+          backgroundColor: light("brand"),
+          fontFamily: sans ? "Anton" : undefined,
         }}
       >
-        <Wordmark fontSize={44} />
+        <Wordmark />
         <div
           style={{
             display: "flex",
@@ -78,9 +54,9 @@ export default async function OpengraphImage() {
             maxWidth: 900,
             fontSize: 64,
             lineHeight: 1.1,
-            fontWeight: 700,
+            fontWeight: 400,
             letterSpacing: "-0.02em",
-            color: light("text"),
+            color: light("text-on-color"),
           }}
         >
           {headline}
@@ -96,13 +72,12 @@ export default async function OpengraphImage() {
               top: 32,
               width: 16,
               height: 16,
-              borderRadius: 16,
-              border: `3px solid ${light("primary")}`,
-              backgroundColor: light("bg"),
+              border: `3px solid ${light("ink")}`,
+              backgroundColor: light("brand"),
             }}
           />
-          <div style={{ position: "absolute", left: at("09:12") + 6, top: 32, width: 16, height: 16, borderRadius: 16, backgroundColor: light("ok") }} />
-          <div style={{ position: "absolute", left: at("12:00"), top: 8, width: 3, height: 64, backgroundColor: light("primary") }} />
+          <div style={{ position: "absolute", left: at("09:12") + 6, top: 32, width: 16, height: 16, backgroundColor: light("ok") }} />
+          <div style={{ position: "absolute", left: at("12:00"), top: 8, width: 3, height: 64, backgroundColor: light("ink") }} />
           {["06:00", "09:12", "12:00", "18:00"].map((time, i, all) => (
             <div
               key={time}
@@ -112,7 +87,7 @@ export default async function OpengraphImage() {
                 left: i === all.length - 1 ? at(time) - 64 : time === "09:12" ? at(time) : at(time) + (i === 0 ? 0 : 6),
                 fontSize: 22,
                 fontFamily: mono ? "IBM Plex Mono" : undefined,
-                color: time === "09:12" ? light("text") : light("text-subtle"),
+                color: time === "09:12" ? light("text-on-color") : light("text-on-color"),
               }}
             >
               {time}
@@ -124,7 +99,7 @@ export default async function OpengraphImage() {
     {
       ...size,
       fonts: [
-        ...(sans ? [{ name: "Schibsted Grotesk", data: sans, weight: 700 as const, style: "normal" as const }] : []),
+        ...(sans ? [{ name: "Anton", data: sans, weight: 400 as const, style: "normal" as const }] : []),
         ...(mono ? [{ name: "IBM Plex Mono", data: mono, weight: 500 as const, style: "normal" as const }] : []),
       ],
     },

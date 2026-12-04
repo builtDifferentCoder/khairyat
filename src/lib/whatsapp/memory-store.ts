@@ -127,8 +127,17 @@ export class MemoryEngineStore implements EngineStore {
     }
   }
 
-  async canAck(alertId: string) {
-    return this.rows.some((row) => row.alerts.some((alert) => alert.id === alertId && !alert.acknowledged_at));
+  async ackDetails(alertId: string) {
+    const row = this.rows.find((entry) => entry.alerts.some((alert) => alert.id === alertId && !alert.acknowledged_at));
+    const parent = this.parents.find(({ id }) => id === row?.parent_id);
+    if (!row || !parent) return null;
+    return {
+      sentAt: row.sent_at,
+      scheduledAt: row.scheduled_at,
+      alertAt: this.jobs.find(({ id }) => id === alertId)?.created_at ?? null,
+      needsHelp: row.status === "needs_help",
+      parent,
+    };
   }
 
   async ack(alertId: string, now: string) {

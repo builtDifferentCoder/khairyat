@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import en from "../../messages/en.json";
+import ur from "../../messages/ur.json";
 import { expectNoSeriousA11yViolations, settle, THEMES, useTheme } from "./helpers";
 
 const PAGES = [
@@ -13,7 +14,7 @@ for (const { path, title, link } of PAGES) {
       const res = await page.goto(path);
       expect(res?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-      await expect(page.getByText(en.footer.notEmergency)).toBeVisible();
+      await expect(page.getByRole("contentinfo").getByText(en.footer.notEmergency)).toBeVisible();
     });
 
     test("is linked from the home page footer", async ({ page }) => {
@@ -36,6 +37,16 @@ for (const { path, title, link } of PAGES) {
         await settle(page);
         await expect(page).toHaveScreenshot(`${path.slice(1)}-${theme}.png`, { fullPage: true });
       });
+
+      test(`matches the Urdu visual snapshot (${theme})`, async ({ page, context, baseURL }) => {
+        await useTheme(context, baseURL, theme);
+        await page.goto(`/ur${path}`);
+        const key = path === "/privacy" ? "privacy" : "terms";
+        await expect(page.getByRole("heading", { level: 1, name: ur.legal[key].title })).toBeVisible();
+        await settle(page);
+        await expectNoSeriousA11yViolations(page);
+        await expect(page).toHaveScreenshot(`${key}-ur-${theme}.png`, { fullPage: true });
+      });
     }
   });
 }
@@ -54,10 +65,12 @@ test("privacy lists every processor", async ({ page }) => {
   }
 });
 
-test("nav links on a legal page lead back to home sections", async ({ page, isMobile }) => {
-  test.skip(isMobile, "Section links are hidden on mobile.");
+test("the legal contents, tabs, and waitlist link navigate", async ({ page }) => {
   await page.goto("/terms");
-  await page.getByRole("navigation", { name: en.nav.main }).getByRole("link", { name: en.nav.pricing }).click();
-  await expect(page).toHaveURL(/\/#pricing$/);
-  await expect(page.locator("#pricing")).toBeInViewport();
+  await page.getByRole("navigation", { name: en.legal.contents }).getByRole("link", { name: new RegExp(en.legal.terms.service.title) }).click();
+  await expect(page).toHaveURL(/#service$/);
+  await page.getByRole("main").getByRole("link", { name: en.footer.privacy, exact: true }).click();
+  await expect(page).toHaveURL(/privacy$/);
+  await page.getByRole("navigation", { name: en.nav.main }).getByRole("link", { name: en.nav.cta }).click();
+  await expect(page).toHaveURL(/#waitlist$/);
 });

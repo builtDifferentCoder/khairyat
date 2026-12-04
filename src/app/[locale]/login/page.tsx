@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
-import { AppHeader } from "@/components/sections/AppHeader";
+import { AjrakBand } from "@/components/ui/AjrakBand";
+import { Logo } from "@/components/ui/Logo";
+import { Link } from "@/i18n/navigation";
 import { Footer } from "@/components/sections/Footer";
 import { LoginForm, LoginNotices } from "@/components/sections/LoginForm";
-import { Container } from "@/components/ui/Container";
 import { LOGIN_ERRORS } from "@/lib/auth/redirects";
 import { pageAlternates } from "@/lib/site-url";
 
@@ -24,26 +25,35 @@ async function NoticesFromUrl({ searchParams }: { searchParams: PageProps<"/[loc
 export default async function LoginPage({ params, searchParams }: PageProps<"/[locale]/login">) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("login");
+  const poster = await getTranslations("closing");
+  const nav = await getTranslations("nav");
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <AppHeader />
-      <main id="main" className="flex flex-1 items-center bg-bg">
-        <Container className="py-12 md:py-20">
-          <div className="mx-auto flex max-w-text flex-col gap-8">
-            <div className="flex flex-col gap-4">
-              <h1 className="text-3xl">{t("title")}</h1>
-              <p className="text-text-muted">{t("lead")}</p>
-            </div>
-            <Suspense fallback={null}>
-              <NoticesFromUrl searchParams={searchParams} />
-            </Suspense>
-            <LoginForm />
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-surface focus:p-3">
+        {nav("skip")}
+      </a>
+      <div className="grid flex-1 md:grid-cols-2">
+        <aside className="flex flex-col justify-between bg-brand text-text-on-color">
+          <div className="flex flex-col gap-8 p-6 md:gap-20 lg:px-12 lg:py-8">
+            <Link href="/" className="self-start"><Logo /></Link>
+            <p className="font-display text-3xl leading-poster uppercase md:text-hero-mobile lg:text-login-poster">
+              {poster.rich("title", { mono: (text) => <span className="font-mono">{text}</span> })}
+            </p>
           </div>
-        </Container>
-      </main>
-      <Footer band={false} />
+          <AjrakBand height="login" />
+        </aside>
+        <main id="main" className="grid place-items-center px-6 py-16 lg:px-8">
+          <div className="w-full max-w-login-form">
+            <LoginForm notices={
+              <Suspense fallback={null}>
+                <NoticesFromUrl searchParams={searchParams} />
+              </Suspense>
+            } />
+          </div>
+        </main>
+      </div>
+      <Footer band={false} app />
     </div>
   );
 }

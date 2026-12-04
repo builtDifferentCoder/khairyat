@@ -97,7 +97,7 @@ describe("ParentForm", () => {
     expect(screen.getByLabelText(en.parentForm.reminder)).toHaveValue(120);
     expect(screen.getByLabelText(en.parentForm.alert)).toHaveValue(240);
     expect(screen.getByLabelText(en.parentForm.backup)).toHaveValue(300);
-    expect(screen.getByLabelText(en.parentForm.languages.ur)).toBeChecked();
+    expect(screen.getByRole("combobox", { name: en.parentForm.language })).toHaveValue("ur");
   });
 
   it("catches a backup alert that comes before the family alert, in the browser", async () => {

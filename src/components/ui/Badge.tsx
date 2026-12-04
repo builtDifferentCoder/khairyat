@@ -6,7 +6,7 @@ export function Badge({ className, ...props }: HTMLAttributes<HTMLSpanElement>) 
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-sm bg-primary-soft px-2 py-1 text-sm font-medium text-primary",
+        "inline-flex items-center bg-bg-subtle px-2 py-1 text-sm font-medium text-action-text",
         className,
       )}
       {...props}

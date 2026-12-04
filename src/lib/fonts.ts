@@ -1,10 +1,15 @@
-import { IBM_Plex_Mono, Noto_Nastaliq_Urdu, Schibsted_Grotesk } from "next/font/google";
+import { Anton, IBM_Plex_Mono, Noto_Nastaliq_Urdu, Public_Sans } from "next/font/google";
 
-/** Headings and body: one family, hierarchy from size and weight. */
-export const sans = Schibsted_Grotesk({
-  variable: "--font-schibsted-grotesk",
+export const display = Anton({
+  variable: "--font-anton",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400",
+  display: "swap",
+});
+
+export const sans = Public_Sans({
+  variable: "--font-public-sans",
+  subsets: ["latin"],
   display: "swap",
 });
 
@@ -12,7 +17,7 @@ export const sans = Schibsted_Grotesk({
 export const mono = IBM_Plex_Mono({
   variable: "--font-ibm-plex-mono",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "700"],
   display: "swap",
 });
 

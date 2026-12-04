@@ -5,8 +5,8 @@ import { cn } from "@/lib/cn";
 type Tone = "error" | "success" | "info";
 
 const ICONS = { error: CircleAlert, success: CircleCheck, info: Info } as const;
-const ICON_COLOUR: Record<Tone, string> = { error: "text-alert", success: "text-ok", info: "text-warn" };
-const BORDER: Record<Tone, string> = { error: "border-alert", success: "border-ok", info: "border-warn" };
+const ICON_COLOUR: Record<Tone, string> = { error: "text-alert-text", success: "text-ok-text", info: "text-text" };
+const BORDER: Record<Tone, string> = { error: "border-alert", success: "border-ok", info: "border-warn-bg" };
 
 /**
  * One-line feedback (DESIGN.md Dashboard, States): a 2px start border, an icon and plain text.

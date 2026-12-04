@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectNoSeriousA11yViolations, settle } from "./helpers";
+import { expectNoSeriousA11yViolations, settle, THEMES, useTheme } from "./helpers";
 
 test.describe("/dev/ui review page", () => {
   test.beforeEach(async ({ page }) => {
@@ -26,7 +26,7 @@ test.describe("/dev/ui review page", () => {
 
   test("the dark panel really uses the dark tokens", async ({ page }) => {
     const bg = await page.locator('[data-theme="dark"]').first().evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(bg).toBe("rgb(11, 16, 32)");
+    expect(bg).toBe("rgb(14, 14, 14)");
   });
 
   test("interactive components work in the browser", async ({ page }) => {
@@ -43,8 +43,16 @@ test.describe("/dev/ui review page", () => {
     await expectNoSeriousA11yViolations(page);
   });
 
-  test("matches the visual snapshot", async ({ page }) => {
-    await settle(page);
-    await expect(page).toHaveScreenshot("dev-ui.png", { fullPage: true });
-  });
+  for (const locale of ["en", "ur"] as const) {
+    for (const theme of THEMES) {
+      test(`matches the visual snapshot (${locale}, ${theme})`, async ({ page, context, baseURL }) => {
+        await useTheme(context, baseURL, theme);
+        await page.goto(locale === "ur" ? "/ur/dev/ui" : "/dev/ui");
+        await settle(page);
+        await expectNoSeriousA11yViolations(page);
+        const name = locale === "en" && theme === "light" ? "dev-ui.png" : `dev-ui-${locale}-${theme}.png`;
+        await expect(page).toHaveScreenshot(name, { fullPage: true });
+      });
+    }
+  }
 });

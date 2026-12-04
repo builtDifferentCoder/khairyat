@@ -41,7 +41,7 @@ function seedDemo(user: { id: string; email: string }, now: Date): Data {
   const parent: ParentWithContacts = {
     id: parentId,
     account_id: account.id,
-    name: "Ammi",
+    name: user.email.startsWith("demo-ur") ? "امی" : "Mom",
     whatsapp_number: "+923001234567",
     language: "ur",
     timezone: "Asia/Karachi",

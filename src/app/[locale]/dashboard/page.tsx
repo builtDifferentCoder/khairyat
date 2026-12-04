@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Onboarding } from "@/components/sections/Onboarding";
 import { ParentBlock } from "@/components/sections/ParentBlock";
+import { Container } from "@/components/ui/Container";
 import { Notice } from "@/components/ui/Notice";
 import { redirect } from "@/i18n/navigation";
 import { getPageSession, visitorCountry } from "@/lib/auth/session";
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/dashboar
 }
 
 const DAY = 24 * 60 * 60 * 1000;
-const mono = (chunks: ReactNode) => <span className="font-mono tabular">{chunks}</span>;
+const mono = (chunks: ReactNode) => <span className="font-mono font-bold tabular">{chunks}</span>;
 
 async function DashboardContent({ locale, searchParams }: {
   locale: string;
@@ -37,11 +38,11 @@ async function DashboardContent({ locale, searchParams }: {
     console.error("[dashboard] Could not load the account:", error);
     return <Notice tone="error">{app("error")}</Notice>;
   }
-  if (!account.plan) return <Onboarding step={1} account={account} />;
+  if (!account.plan) return <Container className="py-8 md:py-12"><Onboarding step={1} account={account} /></Container>;
   const [parents, { setup }] = await Promise.all([store.listParents(), searchParams]);
   const first = parents[0];
-  const step = !first ? 2 : first.contacts.length === 0 || setup === "contacts" ? 3 : null;
-  if (step) return <Onboarding step={step} account={account} parent={first} />;
+  const step = !first ? (setup === "plan" ? 1 : 2) : first.contacts.length === 0 || setup === "contacts" ? 3 : setup === "done" ? 4 : null;
+  if (step) return <Container className="py-8 md:py-12"><Onboarding step={step} account={account} parent={first} /></Container>;
 
   const ids = parents.map((p) => p.id);
   const since = new Date(now.getTime() - 8 * DAY).toISOString();
@@ -49,19 +50,14 @@ async function DashboardContent({ locale, searchParams }: {
   warnIfMetaDisabled();
 
   return (
-    <div className="flex flex-col gap-10">
-      <div className="flex flex-col gap-4">
-        <h1 className="text-3xl">{t("title")}</h1>
-        {account.subscription_status === "trialing" && (
-          <p className="text-text-muted">{t.rich("trial", { date: account.trial_ends_at.slice(0, 10), mono })}</p>
-        )}
-      </div>
-      {!whatsappLive() && (
-        <Notice tone="info" className="max-w-text">
-          <strong className="font-semibold">{t("notLive.title")}</strong>
-          <span className="text-text-muted">{t("notLive.body")}</span>
-        </Notice>
+    <>
+      {account.subscription_status === "trialing" && (
+        <div className="bg-indigo py-3 text-sm text-text-on-color">
+          <Container>{t.rich("trial", { date: account.trial_ends_at.slice(0, 10), mono })}</Container>
+        </div>
       )}
+      <Container className="flex flex-col gap-8 py-8 md:pb-20 md:pt-12">
+        <h1 className="text-page-mobile md:text-page">{t("title")}</h1>
       {parents.map((parent) => (
         <ParentBlock
           key={parent.id}
@@ -71,7 +67,13 @@ async function DashboardContent({ locale, searchParams }: {
           now={now}
         />
       ))}
-    </div>
+        {!whatsappLive() && (
+          <div className="rule-control border-dashed border-border-strong bg-surface p-5">
+            <strong>{t("notLive.title")}</strong>{" "}{t("notLive.body")}
+          </div>
+        )}
+      </Container>
+    </>
   );
 }
 
@@ -79,7 +81,7 @@ export default async function DashboardPage({ params, searchParams }: PageProps<
   const { locale } = await params;
   setRequestLocale(locale);
   return (
-    <DashboardView>
+    <DashboardView contained={false}>
       <DashboardContent locale={locale} searchParams={searchParams} />
     </DashboardView>
   );

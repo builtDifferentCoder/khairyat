@@ -28,7 +28,7 @@ export function Accordion({ items, defaultOpen = [], className }: AccordionProps
   }
 
   return (
-    <div className={cn("divide-y divide-border border-y border-border", className)}>
+    <div className={cn("divide-y-2 divide-border-strong border-y-2 border-border-strong", className)}>
       {items.map((item) => {
         const isOpen = open.has(item.id);
         const buttonId = `${baseId}-${item.id}-button`;
@@ -36,17 +36,17 @@ export function Accordion({ items, defaultOpen = [], className }: AccordionProps
         const Icon = isOpen ? Minus : Plus;
         return (
           <div key={item.id}>
-            <h3 className="text-lg font-semibold tracking-normal">
+            <h3 className="text-lg">
               <button
                 id={buttonId}
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => toggle(item.id)}
-                className="flex w-full items-center justify-between gap-4 py-5 text-start text-text hover:text-primary"
+                className="flex w-full items-center justify-between gap-4 px-5 py-5 text-start text-text hover:text-action-text"
               >
                 {item.question}
-                <Icon aria-hidden="true" strokeWidth={1.5} className="size-5 shrink-0 text-primary" />
+                <Icon aria-hidden="true" strokeWidth={1.5} className="size-5 shrink-0 text-action-text" />
               </button>
             </h3>
             <div
@@ -58,7 +58,7 @@ export function Accordion({ items, defaultOpen = [], className }: AccordionProps
               className="accordion-panel"
             >
               <div className="overflow-hidden">
-                <div className="max-w-text pb-5 text-text-muted">{item.answer}</div>
+                <div className="max-w-text px-5 pb-5 text-text-muted">{item.answer}</div>
               </div>
             </div>
           </div>

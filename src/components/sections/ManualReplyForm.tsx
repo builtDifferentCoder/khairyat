@@ -15,8 +15,8 @@ export function ManualReplyForm({ save, status, labels }: {
   return (
     <form action={submit} className="flex flex-col gap-2" aria-label={labels.group}>
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" name="answer" value="fine" variant="secondary" disabled={pending || status === "replied_ok"}>{labels.fine}</Button>
-        <Button type="submit" name="answer" value="help" variant="secondary" disabled={pending || status === "needs_help"}>{labels.help}</Button>
+        <Button type="submit" name="answer" value="fine" variant="secondary" className="border-ok text-ok-text" disabled={pending || status === "replied_ok"}>{labels.fine}</Button>
+        <Button type="submit" name="answer" value="help" variant="danger" disabled={pending || status === "needs_help"}>{labels.help}</Button>
         <Button type="submit" name="answer" value="none" variant="secondary" disabled={pending || replied}>{labels.none}</Button>
       </div>
       {result === false && <p className="text-sm text-text-muted" role="status">{labels.failed}</p>}

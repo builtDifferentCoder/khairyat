@@ -1,6 +1,5 @@
 "use client";
 
-import { MailCheck } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useActionState, useState, type FormEvent, type ReactNode } from "react";
@@ -20,12 +19,13 @@ type LoginAction = (state: LoginState, formData: FormData) => Promise<LoginState
 type LoginFormProps = {
   /** Injectable for unit tests; defaults to the server action. */
   action?: LoginAction;
+  notices?: ReactNode;
 };
 
 const mono = (chunks: ReactNode) => <span className="font-mono">{chunks}</span>;
 
 /** "Continue with Google" first, then the email magic link (DESIGN.md Dashboard, /login). */
-export function LoginForm({ action = sendMagicLink }: LoginFormProps) {
+export function LoginForm({ action = sendMagicLink, notices }: LoginFormProps) {
   const t = useTranslations("login");
   const [result, formAction, pending] = useActionState(action, { status: "idle" });
   const [clientInvalid, setClientInvalid] = useState(false);
@@ -35,9 +35,8 @@ export function LoginForm({ action = sendMagicLink }: LoginFormProps) {
 
   if (state.status === "sent") {
     return (
-      <div role="status" className="flex flex-col items-start gap-4 rounded-md border border-border bg-surface p-6">
-        <MailCheck aria-hidden="true" strokeWidth={1.5} className="size-6 text-ok" />
-        <h2 className="text-2xl">{t("sent.title")}</h2>
+      <div role="status" className="flex flex-col items-start gap-4 rule-block border-border-strong bg-surface p-6">
+        <h1 className="text-block">{t("sent.title")}</h1>
         <p className="text-text-muted">{t.rich("sent.body", { email: state.email, mono })}</p>
         <Button variant="secondary" onClick={() => setDismissed(result)}>
           {t("sent.again")}
@@ -60,18 +59,21 @@ export function LoginForm({ action = sendMagicLink }: LoginFormProps) {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
+      <h1 className="text-page-mobile md:text-ack-done">{t("title")}</h1>
+      <p>{t("lead")}</p>
+      {notices}
       {/* A plain link (not <Link>): it works before JavaScript loads, and must never be prefetched,
           because visiting /auth/google starts the Google sign-in. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a href="/auth/google" className={buttonClasses("secondary", "w-full")}>
+      <a href="/auth/google" className={buttonClasses("secondary", "w-full py-4 text-lg")}>
         <Image src="/google.svg" alt="" width={20} height={20} unoptimized />
         {t("google")}
       </a>
       <div className="flex items-center gap-3" aria-hidden="true">
-        <span className="h-px flex-1 bg-border" />
+        <span className="h-0 border-t-2 flex-1 border-border-strong" />
         <span className="text-sm text-text-muted">{t("or")}</span>
-        <span className="h-px flex-1 bg-border" />
+        <span className="h-0 border-t-2 flex-1 border-border-strong" />
       </div>
       <form key={email} noValidate action={formAction} onSubmit={onSubmit} className="flex flex-col gap-6">
         {problem && <Notice tone="error">{t(`errors.${problem}`)}</Notice>}
@@ -80,7 +82,7 @@ export function LoginForm({ action = sendMagicLink }: LoginFormProps) {
             <Input {...p} name="email" type="email" autoComplete="email" required defaultValue={email} dir="ltr" className="text-start" />
           )}
         </FormField>
-        <Button type="submit" className="w-full" disabled={pending}>
+        <Button type="submit" className="w-full py-4 text-lg" disabled={pending}>
           {t("submit")}
         </Button>
       </form>

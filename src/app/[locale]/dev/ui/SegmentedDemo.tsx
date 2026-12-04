@@ -1,19 +1,19 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { CURRENCY_OPTIONS } from "@/lib/pricing";
 import { useState } from "react";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 
 export function SegmentedDemo() {
+  const t = useTranslations("pricing");
   const [value, setValue] = useState<"pkr" | "usd">("pkr");
   return (
     <SegmentedControl
-      label="Currency"
+      label={t("currency")}
       value={value}
       onChange={setValue}
-      options={[
-        { value: "pkr", label: "PKR" },
-        { value: "usd", label: "USD" },
-      ]}
+      options={CURRENCY_OPTIONS}
     />
   );
 }

@@ -29,13 +29,13 @@ describe("lint:design", () => {
     expect(rules("a.tsx", `<div className="ms-2 me-4 ps-6 pe-2 start-0 end-4 text-start border-s" />`)).toEqual([]);
   });
 
-  it("flags dark: variants, caps, positive tracking, italics and decorative animation", () => {
+  it("flags dark: variants, non-square corners, shadows, italics and decorative animation", () => {
     expect(rules("a.tsx", `<p className="dark:bg-bg" />`)).toContain("dark-variant");
-    expect(rules("a.tsx", `<p className="uppercase" />`)).toContain("caps-or-tracking");
-    expect(rules("a.tsx", `<p className="tracking-widest" />`)).toContain("caps-or-tracking");
+    expect(rules("a.tsx", `<p className="rounded-md" />`)).toContain("radius");
+    expect(rules("a.tsx", `<p className="shadow-md" />`)).toContain("shadow-or-blur");
     expect(rules("a.tsx", `<h1 className="italic" />`)).toContain("italic");
     expect(rules("a.tsx", `<p className="animate-bounce" />`)).toContain("animation");
-    expect(rules("a.tsx", `<p className="motion-safe:animate-reply tracking-heading" />`)).toEqual([]);
+    expect(rules("a.tsx", `<p className="uppercase tracking-wordmark" />`)).toEqual([]);
   });
 
   it("flags inline style colours, gradients, banned fonts and phrases (also in messages)", () => {
@@ -50,7 +50,13 @@ describe("lint:design", () => {
     expect(rules("a.css", `a { margin: 13px; }`)).toContain("raw-px");
   });
 
+  it("flags hardcoded JSX copy, but allows a translated label", () => {
+    expect(rules("src/app/page.tsx", '<h1>Sample copy</h1>')).toContain("jsx-copy");
+    expect(rules("src/components/Button.tsx", '<button aria-label="Sample copy" />')).toContain("jsx-copy");
+    expect(rules("src/app/page.tsx", '<h1>{t("title")}</h1>')).toEqual([]);
+  });
+
   it("allows anchors and token classes", () => {
-    expect(rules("a.tsx", `<a href="#faq" className="p-6 rounded-md text-text h-control" />`)).toEqual([]);
+    expect(rules("a.tsx", `<a href="#faq" className="p-6 rounded-none text-text h-control" />`)).toEqual([]);
   });
 });

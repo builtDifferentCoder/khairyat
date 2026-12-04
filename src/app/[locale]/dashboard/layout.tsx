@@ -11,14 +11,14 @@ export default async function DashboardLayout({ children, params }: LayoutProps<
   const t = await getTranslations("nav");
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg md:flex-row">
+    <div className="flex min-h-dvh flex-col bg-bg-subtle">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20 focus:rounded-sm focus:bg-surface focus:p-3"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20 focus:bg-surface focus:p-3"
       >
         {t("skip")}
       </a>
-      <Suspense fallback={<div className="min-h-16 border-border bg-surface md:basis-1/3 md:shrink-0 md:border-e lg:basis-1/4" aria-hidden="true" />}>
+      <Suspense fallback={<div className="min-h-header bg-ink" aria-hidden="true" />}>
         <DashboardSidebar
           preferences={(
             <>

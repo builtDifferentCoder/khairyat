@@ -3,5 +3,5 @@ import { cn } from "@/lib/cn";
 
 /** Surface with a hairline border. No shadow (DESIGN.md Hard bans). */
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-md border border-border bg-surface p-6", className)} {...props} />;
+  return <div className={cn("rule-block border-border-strong bg-surface p-6", className)} {...props} />;
 }

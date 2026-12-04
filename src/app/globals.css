@@ -12,6 +12,21 @@
 @utility duration-base {
   transition-duration: var(--motion-base);
 }
+@utility rule-control {
+  border-width: var(--border-strong);
+}
+@utility rule-block {
+  border-width: var(--border-block);
+}
+@utility rule-grid {
+  border-width: var(--border-divider);
+}
+@layer base {
+  .lucide {
+    stroke-linecap: square;
+    stroke-width: 2.5;
+  }
+}
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -26,45 +41,19 @@
   }
 }
 
-/* The one hero moment: the 09:12 reply appears once. Off with reduced motion. */
-@keyframes reply-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@utility animate-reply {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: reply-in var(--motion-base) var(--ease-standard) both;
-  }
-}
-
-@keyframes loading-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@utility loading-spinner {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: loading-spin 1s linear infinite;
-  }
-}
-
 @utility dashboard-profile-panel {
-  min-inline-size: 14rem;
+  min-inline-size: var(--spacing-28);
 }
 
 /* Long-form text on the Privacy and Terms pages. */
 @utility legal-prose {
   & h2 {
-    margin-top: var(--spacing-12);
-    font-size: var(--text-2xl);
+    margin-top: var(--spacing-10);
+    font-size: var(--text-block);
   }
   & p,
-  & ul {
+  & ul,
+  & table {
     margin-top: var(--spacing-4);
   }
   & ul {
@@ -75,24 +64,17 @@
     margin-top: var(--spacing-2);
   }
   & a {
-    color: var(--k-primary);
+    color: var(--k-action-text);
     text-decoration: underline;
     text-underline-offset: var(--spacing-1);
   }
   & strong {
-    color: var(--k-text);
     font-weight: var(--font-weight-semibold);
   }
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-  }
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
     *,
     *::before,
     *::after {
@@ -115,14 +97,15 @@
   h1,
   h2,
   h3 {
-    color: var(--k-text);
-    font-weight: var(--font-weight-bold);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-regular);
+    text-transform: uppercase;
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-heading);
   }
   :focus-visible {
-    outline: var(--border-strong) solid var(--k-primary);
-    outline-offset: var(--border-strong);
+    outline: var(--border-divider) solid currentColor;
+    outline-offset: var(--border-divider);
   }
   /* Urdu: Nastaliq for Urdu text, our sans for any Latin mixed in. */
   [lang="ur"],
@@ -130,13 +113,19 @@
     font-family: var(--font-ur), var(--font-sans);
     line-height: var(--leading-nastaliq);
   }
-  [lang="ur"] :is(h1, h2, h3) {
+  [lang="ur"] :is(h1, h2, h3, .font-display) {
+    font-family: var(--font-ur), var(--font-sans);
+    text-transform: none;
     line-height: var(--leading-nastaliq);
     letter-spacing: var(--tracking-normal);
   }
   /* Times, prices and numbers stay left-to-right inside RTL text. */
   .font-mono {
+    font-variant-numeric: tabular-nums;
     direction: ltr;
     unicode-bidi: isolate;
+  }
+  [lang="ur"] .font-mono {
+    font-family: var(--font-ibm-plex-mono), var(--font-noto-nastaliq-urdu), ui-monospace, monospace;
   }
 }

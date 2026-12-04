@@ -23,10 +23,10 @@ export default async function PrivacyPage({ params }: PageProps<"/[locale]/priva
   const t = await getTranslations("legal.privacy");
 
   return (
-    <LegalPage title={t("title")}>
+    <LegalPage current="/privacy" title={t("title")}>
       <p>{t("intro")}</p>
 
-      <h2>{t("collect.title")}</h2>
+      <h2 id="collect">{t("collect.title")}</h2>
       <ul>
         {(["you", "parent", "contacts", "replies", "payment"] as const).map((k) => (
           <li key={k}>{t.rich(`collect.${k}`, rich)}</li>
@@ -34,41 +34,45 @@ export default async function PrivacyPage({ params }: PageProps<"/[locale]/priva
       </ul>
       <p>{t("collect.waitlist")}</p>
 
-      <h2>{t("why.title")}</h2>
+      <h2 id="why">{t("why.title")}</h2>
       <ul>
         {(["send", "show", "account", "contact", "secure"] as const).map((k) => (
           <li key={k}>{t(`why.${k}`)}</li>
         ))}
       </ul>
 
-      <h2>{t("processors.title")}</h2>
+      <h2 id="processors">{t("processors.title")}</h2>
       <p>{t("processors.intro")}</p>
-      <ul>
-        {(["meta", "supabase", "vercel", "resend", "lemon", "safepay"] as const).map((k) => (
-          <li key={k}>{t.rich(`processors.${k}`, rich)}</li>
-        ))}
-      </ul>
+      <div className="overflow-x-auto">
+        <table aria-labelledby="processors" className="w-full border-y-2 border-border-strong">
+          <tbody className="divide-y divide-border">
+            {(["meta", "supabase", "vercel", "resend", "lemon", "safepay"] as const).map((k) => (
+              <tr key={k}><td className="py-3">{t.rich(`processors.${k}`, rich)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p>{t("processors.abroad")}</p>
 
-      <h2>{t("never.title")}</h2>
+      <h2 id="never">{t("never.title")}</h2>
       <ul>
         <li>{t("never.sell")}</li>
         <li>{t("never.marketing")}</li>
       </ul>
 
-      <h2>{t("retention.title")}</h2>
+      <h2 id="retention">{t("retention.title")}</h2>
       <p>
         {t("retention.account")} <strong>{t("retention.todo")}</strong>
       </p>
       <p>{t("retention.waitlist")}</p>
 
-      <h2>{t("deletion.title")}</h2>
+      <h2 id="deletion">{t("deletion.title")}</h2>
       <p>{t.rich("deletion.body", rich)}</p>
 
-      <h2>{t("age.title")}</h2>
+      <h2 id="age">{t("age.title")}</h2>
       <p>{t("age.body")}</p>
 
-      <h2>{t("contact.title")}</h2>
+      <h2 id="contact">{t("contact.title")}</h2>
       <p>{t.rich("contact.body", rich)}</p>
     </LegalPage>
   );

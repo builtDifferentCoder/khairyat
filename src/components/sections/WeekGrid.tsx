@@ -12,12 +12,12 @@ const WEEK = [
   { day: "sun", time: "09:20" },
 ] as const;
 
-/** 02 — a bordered 7-day grid (radius none): mono day, status dot + word + mono time, and the 7/7 summary. */
 export function WeekGrid() {
   const t = useTranslations("week");
   return (
-    <Section id="week" number="02" label={t("label")} title={t("title")} band>
+    <Section id="week" title={t("title")} band>
       <WeekGridTable
+        label={t("label")}
         cells={WEEK.map(({ day, time }) => ({ key: day, day: t(`days.${day}`), status: "ok", label: t("replied"), time }))}
         summary={t("summary")}
       />

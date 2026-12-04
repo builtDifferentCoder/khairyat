@@ -20,7 +20,7 @@ async function PricingContent({ locale }: { locale: string }) {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col items-start gap-3">
-        <h1 className="text-3xl">{t("pricing")}</h1>
+        <h1 className="text-page-mobile md:text-page">{t("pricing")}</h1>
         <TextLink href="/dashboard/settings#settings-plan">{t("currentPlan")}</TextLink>
       </div>
       <div className="overflow-x-auto">

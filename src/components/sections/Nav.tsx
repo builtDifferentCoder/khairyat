@@ -3,9 +3,7 @@ import { Suspense } from "react";
 import { AccountNav, SignInLink } from "@/components/sections/AccountNav";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { LanguageMenu } from "@/components/ui/LanguageMenu";
 import { Logo } from "@/components/ui/Logo";
-import { ThemeMenu } from "@/components/ui/ThemeMenu";
 import { Link } from "@/i18n/navigation";
 
 const LINKS = [
@@ -20,43 +18,35 @@ export async function Nav({ onHome = false }: { onHome?: boolean }) {
   const href = (hash: string) => (onHome ? hash : `/${hash}`);
 
   return (
-    <header className="border-b border-border bg-bg">
+    <header className="bg-ink text-text-on-color">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20 focus:rounded-sm focus:bg-surface focus:p-3"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20 focus:bg-surface focus:p-3 focus:text-text"
       >
         {t("skip")}
       </a>
       <Container className="flex min-h-16 items-center justify-between gap-2">
         <Link href="/" className="no-underline">
-          <Logo className="text-xl md:text-2xl" />
+          <Logo className="text-2xl" />
         </Link>
         <nav aria-label={t("main")} className="flex min-w-0 items-center gap-1 md:gap-2">
-          <ul className={onHome ? "me-4 hidden items-center gap-6 lg:flex" : "me-4 hidden items-center gap-6 md:flex"}>
+          {onHome && <ul className="me-4 hidden items-center gap-6 lg:flex">
             {LINKS.map(({ hash, key }) => (
               <li key={key}>
-                <a href={href(hash)} className="text-md font-medium text-text hover:text-primary">
+                <a href={href(hash)} className="text-md font-medium hover:underline">
                   {t(key)}
                 </a>
               </li>
             ))}
-          </ul>
-          <LanguageMenu label={t("language")} />
-          <ThemeMenu
-            label={t("appearance")}
-            optionLabels={{ system: t("themes.system"), light: t("themes.light"), dark: t("themes.dark") }}
-          />
-          {/* Phones: the hero button sits right below, and longer languages would not fit. */}
-          <div className="ms-1 hidden md:block">
-            <ButtonLink href={href("#waitlist")} className="whitespace-nowrap">
-              {t("cta")}
-            </ButtonLink>
-          </div>
+          </ul>}
           {onHome && (
             <Suspense fallback={<SignInLink label={t("signIn")} />}>
               <AccountNav signInLabel={t("signIn")} />
             </Suspense>
           )}
+          <div className={onHome ? "hidden md:block" : undefined}>
+            <ButtonLink href={href("#waitlist")} variant="brand">{t("cta")}</ButtonLink>
+          </div>
         </nav>
       </Container>
     </header>

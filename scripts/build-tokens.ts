@@ -1,5 +1,5 @@
 /**
- * Generates src/styles/tokens.css and src/styles/tokens.ts from design/tokens.json (v2).
+ * Generates src/styles/tokens.css and src/styles/tokens.ts from design/tokens.json (v3).
  *
  * tokens.css contains, in order:
  *   1. Primitives as CSS variables (--p-*). Components never use these directly.
@@ -41,20 +41,16 @@ export function resolveRef(value: string): string {
   return m ? `var(--p-${m[1].replace(/\./g, "-")})` : value;
 }
 
-/** Semantic colour tokens plus themed shadows, each with light and dark values. */
+/** Semantic colours, each with light and dark values. */
 export function semanticTokens(tree: Tree): SemanticToken[] {
   const out: SemanticToken[] = [];
-  for (const group of ["color", "shadow"] as const) {
-    for (const [key, node] of Object.entries((tree[group] as Tree) ?? {})) {
-      if (!isThemedLeaf(node)) continue;
-      const name = group === "color" ? key : `shadow-${key}`;
-      out.push({ name, light: resolveRef(node.light!), dark: resolveRef(node.dark!) });
-    }
+  for (const [name, node] of Object.entries(tree.color as Tree)) {
+    if (isThemedLeaf(node)) out.push({ name, light: resolveRef(node.light!), dark: resolveRef(node.dark!) });
   }
   return out;
 }
 
-/** "'Schibsted Grotesk', system-ui" -> "var(--font-schibsted-grotesk), system-ui" (next/font's hashed family). */
+/** "'Public Sans', system-ui" -> "var(--font-public-sans), system-ui" (next/font's hashed family). */
 export function fontStack(value: string): string {
   const [first, ...rest] = value.split(",").map((p) => p.trim());
   const slug = first.replace(/['"]/g, "").toLowerCase().replace(/\s+/g, "-");
@@ -106,12 +102,7 @@ export function buildCss(tree: Tree): string {
   const semantic = semanticTokens(tree);
   const light = semantic.map((s) => `  --k-${s.name}: ${s.light};`);
   const dark = semantic.map((s) => `  --k-${s.name}: ${s.dark};`);
-  const colourMap = semantic
-    .filter((s) => !s.name.startsWith("shadow-"))
-    .map((s) => `  --color-${s.name}: var(--k-${s.name});`);
-  const shadowMap = semantic
-    .filter((s) => s.name.startsWith("shadow-"))
-    .map((s) => `  --${s.name}: var(--k-${s.name});`);
+  const colourMap = semantic.map((s) => `  --color-${s.name}: var(--k-${s.name});`);
   const scales = (["font", "space", "size", "radius", "border", "layout", "motion"] as const).flatMap((g) =>
     flatten(tree[g] as Tree, [g])
       .map((t) => [themeVar(t.path), scaleValue(t)] as const)
@@ -146,7 +137,6 @@ export function buildCss(tree: Tree): string {
     "@theme inline {",
     "  --*: initial;",
     ...colourMap,
-    ...shadowMap,
     "}",
     "@theme static {",
     ...scales,

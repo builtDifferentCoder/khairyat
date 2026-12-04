@@ -3,11 +3,12 @@
 import { useTranslations } from "next-intl";
 import { useActionState, useState, type FormEvent } from "react";
 import { addParent, updateParent } from "@/app/actions/dashboard";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { Notice } from "@/components/ui/Notice";
 import { Select } from "@/components/ui/Select";
+import { cn } from "@/lib/cn";
 import type { FormState } from "@/lib/dashboard/form-state";
 import { useRefreshOnSave } from "@/lib/dashboard/use-refresh-on-save";
 import type { ParentField } from "@/lib/dashboard/operations";
@@ -33,6 +34,7 @@ type ParentFormProps = {
   /** Edit an existing parent (with timings), or add a new one. */
   parent?: Parent;
   submitLabel: string;
+  backLabel?: string;
   /** Injectable for unit tests; defaults to the matching server action. */
   action?: ParentAction;
 };
@@ -53,7 +55,7 @@ function validate(form: HTMLFormElement, withTimings: boolean): FieldErrors<Pare
 }
 
 /** Onboarding step 2 and the parent section in Settings. */
-export function ParentForm({ parent, submitLabel, action }: ParentFormProps) {
+export function ParentForm({ parent, submitLabel, backLabel, action }: ParentFormProps) {
   const t = useTranslations("parentForm");
   const e = useTranslations("formErrors");
   const editing = Boolean(parent);
@@ -86,16 +88,16 @@ export function ParentForm({ parent, submitLabel, action }: ParentFormProps) {
       noValidate
       action={formAction}
       onSubmit={onSubmit}
-      className="flex max-w-text flex-col gap-6"
+      className={cn("grid gap-5 md:grid-cols-2", editing && "lg:grid-cols-3")}
     >
       {state.status === "error" && (
-        <Notice tone="error">{e(state.problem, { max: state.max ?? 0 })}</Notice>
+        <Notice tone="error" className="md:col-span-full">{e(state.problem, { max: state.max ?? 0 })}</Notice>
       )}
       {parent && <input type="hidden" name="parentId" value={parent.id} />}
-      <FormField label={t("name")} hint={t("nameHint")} error={errorText("name")}>
+      <FormField label={t("name")} hint={editing ? undefined : t("nameHint")} error={errorText("name")}>
         {(p) => <Input {...p} name="name" autoComplete="off" required defaultValue={value("name", parent?.name)} />}
       </FormField>
-      <FormField label={t("whatsapp")} hint={t("whatsappHint")} error={errorText("whatsapp")}>
+      <FormField label={t("whatsapp")} hint={editing ? undefined : t("whatsappHint")} error={errorText("whatsapp")}>
         {(p) => (
           <Input
             {...p}
@@ -110,20 +112,28 @@ export function ParentForm({ parent, submitLabel, action }: ParentFormProps) {
           />
         )}
       </FormField>
-      <fieldset className="flex flex-col gap-2">
+      {editing ? (
+        <FormField label={t("language")} error={errorText("language")}>
+          {(p) => (
+            <Select {...p} name="language" defaultValue={language}>
+              {PARENT_LANGUAGES.map((code) => <option key={code} value={code}>{t(`languages.${code}`)}</option>)}
+            </Select>
+          )}
+        </FormField>
+      ) : <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-md font-medium text-text">{t("language")}</legend>
-        <div className="inline-flex w-fit gap-1 rounded-sm border border-border-strong bg-surface p-1">
+        <div className="inline-flex w-fit rule-grid border-border-strong bg-surface">
           {PARENT_LANGUAGES.map((code) => (
             <label
               key={code}
-              className="flex min-w-16 cursor-pointer items-center justify-center rounded-sm px-4 py-2 text-sm font-medium text-text-muted has-checked:bg-primary-soft has-checked:text-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary has-focus-visible:outline-solid"
+              className="flex min-h-control min-w-16 cursor-pointer items-center justify-center px-4 py-2 text-sm font-medium text-text-muted has-checked:bg-ink has-checked:text-text-on-color has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-current has-focus-visible:outline-solid"
             >
               <input type="radio" name="language" value={code} defaultChecked={language === code} className="sr-only" />
               {t(`languages.${code}`)}
             </label>
           ))}
         </div>
-      </fieldset>
+      </fieldset>}
       <FormField label={t("timezone")} error={errorText("timezone")}>
         {(p) => (
           <Select {...p} name="timezone" defaultValue={value("timezone", parent?.timezone ?? DEFAULT_TIMEZONE)}>
@@ -163,15 +173,16 @@ export function ParentForm({ parent, submitLabel, action }: ParentFormProps) {
                 required
                 dir="ltr"
                 defaultValue={value(field, parent[field] ?? DEFAULT_TIMINGS[field])}
-                className="max-w-28 text-start font-mono tabular"
+                className="text-start font-mono tabular"
               />
             )}
           </FormField>
         ))}
-      {state.status === "saved" && editing && <Notice tone="success">{t("saved")}</Notice>}
-      <Button type="submit" className="self-start" disabled={pending}>
-        {submitLabel}
-      </Button>
+      <div className="flex flex-wrap items-center gap-4 md:col-span-full">
+        {backLabel && <ButtonLink href="/dashboard?setup=plan" variant="secondary">{backLabel}</ButtonLink>}
+        <Button type="submit" disabled={pending}>{submitLabel}</Button>
+        {state.status === "saved" && editing && <Notice tone="success">{t("saved")}</Notice>}
+      </div>
     </form>
   );
 }

@@ -5,9 +5,8 @@ import { tokens } from "@/styles/tokens";
 export const size = { width: 64, height: 64 };
 export const contentType = "image/png";
 
-/** Wordmark favicon: a bold lowercase "k" on indigo with the madder dot. Radius stays at 8px (radius.md). */
 export default async function Icon() {
-  const font = await loadGoogleFont("Schibsted Grotesk", 700, "k");
+  const font = await loadGoogleFont("Anton", 400, "K");
   const { color } = tokens;
   return new ImageResponse(
     (
@@ -19,16 +18,15 @@ export default async function Icon() {
           alignItems: "center",
           justifyContent: "center",
           position: "relative",
-          borderRadius: 8,
-          backgroundColor: color.primary.light,
-          color: color["on-primary"].light,
+          backgroundColor: color.indigo.light,
+          color: color["text-on-color"].light,
           fontSize: 50,
-          fontWeight: 700,
+          fontWeight: 400,
           lineHeight: 1,
-          fontFamily: font ? "Schibsted Grotesk" : undefined,
+          fontFamily: font ? "Anton" : undefined,
         }}
       >
-        {"k"}
+        {"KHAIRYAT".charAt(0)}
         <div
           style={{
             position: "absolute",
@@ -36,13 +34,12 @@ export default async function Icon() {
             bottom: 12,
             width: 10,
             height: 10,
-            borderRadius: 10,
             // The lighter madder (accent's dark-mode value) is the one that reads on indigo.
-            backgroundColor: color.accent.dark,
+            backgroundColor: color["brand-dot"].light,
           }}
         />
       </div>
     ),
-    { ...size, fonts: font ? [{ name: "Schibsted Grotesk", data: font, weight: 700, style: "normal" }] : undefined },
+    { ...size, fonts: font ? [{ name: "Anton", data: font, weight: 400, style: "normal" }] : undefined },
   );
 }

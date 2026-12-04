@@ -1,3 +1,6 @@
+import { createTranslator } from "next-intl";
+import en from "../../../messages/en.json";
+import ur from "../../../messages/ur.json";
 import type { Engine, Job } from "./engine";
 import { handleReply } from "./engine";
 import { MINUTE } from "./escalation";
@@ -15,6 +18,12 @@ export interface ManualQueue {
 
 export function manualTemplate(message: TemplateMessage, origin: string) {
   const language = templateLanguages[message.language];
+  const t = createTranslator({ locale: message.language, messages: message.language === "ur" ? ur : en, namespace: "admin" });
+  if (message.kind === "checkin") return t("manualCheckin", { name: message.parentName });
+  if (message.kind === "missed" && message.ackToken) {
+    const path = message.language === "ur" ? "/ur/ack/" : "/ack/";
+    return t("manualAlert", { name: message.parentName, link: new URL(path + message.ackToken, origin).href });
+  }
   const body = templateBodies[message.kind][message.language].replace("{{1}}", () => message.parentName);
   if (message.ackToken) return `${body}\n\n${language.ack}\n${new URL(`/ack/${message.ackToken}`, origin).href}`;
   return `${body}\n\n${language.buttons.join(" / ")}`;

@@ -1,95 +1,115 @@
 {
   "admin": {
-    "title": "Admin",
-    "overview": "Overview",
-    "overviewTitle": "Admin overview",
-    "today": "Today",
-    "accounts": "Accounts",
-    "waitlist": "Waitlist",
-    "manual": "Manual mode",
-    "manualDescription": "WhatsApp messages wait for you to send them. Record parent replies from Today.",
-    "activeParents": "Active parents",
-    "openAlerts": "Open alerts",
-    "failedSends": "Failed sends today",
-    "messageCost": "Recorded message cost this month",
-    "checkinsToday": "Today’s check-ins by status",
+    "title": "انتظامیہ",
+    "overview": "خلاصہ",
+    "overviewTitle": "انتظامی خلاصہ",
+    "today": "آج",
+    "accounts": "اکاؤنٹس",
+    "waitlist": "انتظار کی فہرست",
+    "manual": "دستی طریقہ",
+    "manualDescription": "واٹس ایپ پیغامات آپ کے بھیجنے تک انتظار کریں گے۔ والدین کے جواب آج کے صفحے سے درج کریں۔",
+    "activeParents": "فعال والدین",
+    "openAlerts": "زیرِ التوا اطلاعات",
+    "failedSends": "آج نہ بھیجے جا سکنے والے پیغامات",
+    "messageCost": "اس مہینے کے پیغامات کی درج شدہ لاگت",
+    "checkinsToday": "آج کے خیریت کے پیغامات، حالت کے مطابق",
     "status": {
-      "scheduled": "Scheduled",
-      "sent": "Sent, waiting for a reply",
-      "reminded": "Reminder sent",
-      "replied_ok": "Replied: I’m fine",
-      "needs_help": "Needs help",
-      "missed": "No reply"
+      "scheduled": "وقت مقرر ہے",
+      "sent": "پیغام بھیج دیا، جواب کا انتظار ہے",
+      "reminded": "یاد دہانی بھیج دی گئی",
+      "replied_ok": "جواب: میں ٹھیک ہوں",
+      "needs_help": "مدد چاہیے",
+      "missed": "کوئی جواب نہیں"
     },
-    "accountStatus": "Subscription status",
+    "accountStatus": "رکنیت کی حالت",
     "subscription": {
-      "trialing": "Trial",
-      "active": "Active",
-      "past_due": "Past due",
-      "canceled": "Canceled",
-      "expired": "Expired"
+      "trialing": "آزمائشی مدت",
+      "active": "فعال",
+      "past_due": "ادائیگی باقی ہے",
+      "canceled": "منسوخ",
+      "expired": "ختم ہو گئی"
     },
-    "plan": "Plan",
+    "plan": "منصوبہ",
     "plans": {
-      "basic": "Basic",
-      "family": "Family",
-      "none": "No plan"
+      "basic": "بنیادی",
+      "family": "خاندانی",
+      "none": "کوئی منصوبہ نہیں"
     },
-    "market": "Market",
+    "market": "خطہ",
     "markets": {
-      "pk": "Pakistan",
-      "intl": "International"
+      "pk": "پاکستان",
+      "intl": "بیرونِ ملک"
     },
-    "email": "Email",
-    "joined": "Joined",
-    "backAccounts": "Back to accounts",
-    "parents": "Parents",
-    "noParents": "This account has no parents yet.",
-    "noAccounts": "No accounts on this page.",
+    "email": "ای میل",
+    "joined": "شمولیت کی تاریخ",
+    "backAccounts": "اکاؤنٹس پر واپس جائیں",
+    "parents": "والدین",
+    "noParents": "اس اکاؤنٹ میں ابھی والدین شامل نہیں ہیں۔",
+    "noAccounts": "اس صفحے پر کوئی اکاؤنٹ نہیں ہے۔",
     "parentSchedule": "{time} · {zone}",
-    "active": "Active",
-    "inactive": "Inactive",
-    "export": "Export CSV",
+    "active": "فعال",
+    "inactive": "غیر فعال",
+    "export": "سی ایس وی فائل حاصل کریں",
     "waitlistLocation": "{city} · {country}",
-    "noWaitlist": "No waitlist sign-ups on this page.",
-    "pagination": "Pagination",
-    "previous": "Previous",
-    "next": "Next",
-    "page": "Page {page}",
-    "toSend": "To send",
-    "dueCheckins": "Check-ins due in the last 24 hours",
-    "emptyQueue": "No WhatsApp messages are waiting to be sent.",
-    "manualOff": "The manual queue is off.",
-    "emptyCheckins": "No check-ins are due yet.",
+    "noWaitlist": "اس صفحے پر انتظار کی فہرست کا کوئی اندراج نہیں ہے۔",
+    "pagination": "صفحات",
+    "previous": "پچھلا",
+    "next": "اگلا",
+    "page": "صفحہ {page}",
+    "toSend": "بھیجنے کے لیے",
+    "dueCheckins": "جواب کا انتظار ہے",
+    "emptyQueue": "بھیجنے کے لیے کوئی واٹس ایپ پیغام باقی نہیں۔",
+    "manualOff": "پیغامات بھیجنے کا دستی طریقہ بند ہے۔",
+    "emptyCheckins": "ابھی کوئی خیریت کا پیغام واجب نہیں ہے۔",
     "kind": {
-      "checkin": "Check-in",
-      "reminder": "Reminder",
-      "missed": "Missed check-in alert",
-      "help": "Need help alert",
-      "backup": "Backup contact alert",
-      "thanks": "Thank-you"
+      "checkin": "خیریت کا پیغام",
+      "reminder": "یاد دہانی",
+      "missed": "جواب نہ ملنے کی اطلاع",
+      "help": "مدد کی اطلاع",
+      "backup": "متبادل رابطے کے لیے اطلاع",
+      "thanks": "شکریہ کا پیغام"
     },
-    "copy": "Copy text",
-    "copied": "Message copied.",
-    "copyError": "Could not copy. You can select and copy the message above.",
-    "openWhatsapp": "Open WhatsApp",
-    "markSent": "Mark sent",
-    "stale": "This message is no longer waiting to be sent.",
-    "recordFor": "Record reply for {name}",
-    "fine": "I’m fine",
-    "help": "Need help",
-    "none": "No reply",
-    "noReplyRecorded": "No reply recorded. The normal reminder schedule is still active.",
-    "replyFailed": "Could not record this reply. Refresh the page and try again."
+    "copy": "متن نقل کریں",
+    "copied": "پیغام نقل ہو گیا۔",
+    "copyError": "متن نقل نہیں ہو سکا۔ اوپر سے پیغام منتخب کر کے نقل کریں۔",
+    "openWhatsapp": "واٹس ایپ کھولیں",
+    "markSent": "بھیجا ہوا درج کریں",
+    "stale": "یہ پیغام اب بھیجنے کی فہرست میں نہیں ہے۔",
+    "recordFor": "{name} کا جواب درج کریں",
+    "fine": "میں ٹھیک ہوں",
+    "help": "مدد چاہیے",
+    "none": "کوئی جواب نہیں",
+    "noReplyRecorded": "جواب نہ ملنے کا اندراج ہو گیا۔ یاد دہانی مقررہ وقت پر بھیجی جائے گی۔",
+    "replyFailed": "جواب درج نہیں ہو سکا۔ صفحہ دوبارہ کھول کر کوشش کریں۔",
+    "waiting": "{date} · {count} منتظر",
+    "parent": "والد یا والدہ",
+    "sent": "بھیجنے کا وقت",
+    "replyStatus": "حالت",
+    "count": "تعداد",
+    "record": "جواب درج کریں",
+    "manualCheckin": "صبح بخیر {name}! آج آپ کیسے ہیں؟ اگر ٹھیک ہیں تو 1 لکھیں اور مدد چاہیے تو 2 لکھیں۔",
+    "manualAlert": "{name} نے آج کے خیریت کے پیغام کا جواب نہیں دیا۔ براہ کرم ان کی خیریت معلوم کریں۔ پھر یہاں دبائیں: {link}",
+    "otherLanguage": "یہ پیغام {language} میں ہے۔ اسے دیکھنے کے لیے متن نقل کریں یا واٹس ایپ کھولیں۔"
   },
   "ack": {
-    "title": "کیا آپ نے حال پوچھ لیا؟",
-    "body": "رابطہ کرنے اور یہ جاننے کے بعد تصدیق کریں کہ سب ٹھیک ہے۔",
+    "title": "{name} نے آج جواب نہیں دیا۔",
+    "body": "خیریت کا پیغام <mono>{checkin}</mono> پر بھیجا گیا۔ یاد دہانی کے لیے <mono>{reminder}</mono> کا وقت مقرر تھا۔",
     "confirm": "پوچھ لیا، سب ٹھیک ہے",
-    "confirmedTitle": "حال پوچھنے کا شکریہ",
-    "confirmedBody": "آپ کی تصدیق درج ہو گئی ہے۔ خیریت اس بار مزید یاد دہانیاں نہیں بھیجے گا۔",
+    "confirmedTitle": "شکریہ۔ ہم نے مزید اطلاعات روک دی ہیں۔",
+    "confirmedBody": "{name} سے متعلق اطلاعات بند کر دی گئی ہیں۔ آپ کے بہن بھائی دیکھ سکتے ہیں کہ آپ نے <mono>{time}</mono> پر خیریت معلوم کی۔",
     "unavailableTitle": "یہ لنک اب دستیاب نہیں ہے",
-    "unavailableBody": "ممکن ہے اس کی مدت ختم ہو گئی ہو یا اسے پہلے استعمال کیا جا چکا ہو۔ آپ اب بھی براہ راست رابطہ کر سکتے ہیں۔"
+    "unavailableBody": "ممکن ہے اس کی مدت ختم ہو گئی ہو یا اسے پہلے استعمال کیا جا چکا ہو۔ آپ اب بھی براہ راست رابطہ کر سکتے ہیں۔",
+    "metaTitle": "خیریت کا پیغام",
+    "earlierTitle": "{name} نے خیریت کے اس پیغام کا جواب نہیں دیا۔",
+    "helpTitle": "{name} نے مدد مانگی ہے۔",
+    "alert": "اطلاع",
+    "eyebrow": "اطلاع · آج {time}",
+    "instruction": "ان سے بات کرنے کے بعد، یا جب کوئی ان کی خیریت معلوم کر لے، نیچے تصدیق کریں۔ اس سے <mono>{backup}</mono> کی اضافی اطلاع رک جائے گی اور آپ کے بہن بھائیوں کو معلوم ہو جائے گا۔",
+    "instructionSimple": "ان سے بات کرنے یا ان کی خیریت معلوم کرنے کے بعد مزید اطلاعات روکنے کے لیے نیچے تصدیق کریں۔",
+    "notice": "<b>ان سے رابطہ نہیں ہو رہا؟</b> خیریت ہنگامی خدمت نہیں ہے۔ ہنگامی صورت میں پاکستان میں 1122 یا اپنے مقامی ہنگامی نمبر پر کال کریں۔",
+    "next": "خیریت کا اگلا پیغام کل <mono>{time}</mono> پر بھیجا جائے گا۔",
+    "daily": "روزانہ خیریت کے پیغام کا وقت <mono>{time}</mono> ہے۔",
+    "dashboard": "ڈیش بورڈ کھولیں"
   },
   "meta": {
     "title": "خیریت — اکیلے رہنے والے والدین کے لیے روزانہ واٹس ایپ چیک اِن",
@@ -111,6 +131,11 @@
       "system": "سسٹم",
       "light": "روشن",
       "dark": "تاریک"
+    },
+    "brand": "خیریت",
+    "languageNames": {
+      "en": "انگریزی",
+      "ur": "اردو"
     }
   },
   "hero": {
@@ -121,8 +146,8 @@
     "small": "7 دن مفت۔ آپ کے والدین کو کچھ انسٹال نہیں کرنا۔",
     "timeline": {
       "axis": "آج",
-      "sent": "امی کو چیک اِن بھیجا گیا",
-      "replied": "امی نے جواب دیا: \"میں ٹھیک ہوں\"",
+      "sent": "امی کو خیریت کا پیغام بھیجا گیا",
+      "replied": "امی کا جواب: میں ٹھیک ہوں",
       "caption": "اچھے دن پر آپ کو بس یہی نظر آتا ہے۔ ایک پُرسکون لکیر۔"
     }
   },
@@ -144,12 +169,11 @@
     },
     "chat": {
       "header": "خیریت",
-      "incoming": "السلام علیکم امی! آج آپ کیسی ہیں؟ نیچے بٹن دبا کر بتا دیں۔",
-      "ok": "میں ٹھیک ہوں 👍",
+      "incoming": "صبح بخیر امی! آج آپ کیسی ہیں؟ نیچے کوئی ایک بٹن دبائیں۔",
+      "ok": "میں ٹھیک ہوں",
       "help": "مدد چاہیے",
-      "outgoing": "میں ٹھیک ہوں 👍",
-      "thanks": "شکریہ امی! آپ کے بچوں کو بتا دیا ہے ❤️",
-      "caption": "آپ کے والدین اپنی زبان خود چنتے ہیں: انگریزی، اردو، اور مزید جلد۔"
+      "outgoing": "میں ٹھیک ہوں",
+      "thanks": "شکریہ امی! ہم نے آپ کے بچوں کو بتا دیا ہے۔"
     }
   },
   "week": {
@@ -203,7 +227,12 @@
     "notIncluded": "شامل نہیں",
     "cta": "ویٹ لسٹ میں شامل ہوں",
     "ctaPlan": "{plan} کے لیے ویٹ لسٹ میں شامل ہوں",
-    "footnote": "7 دن کا مفت ٹرائل۔ جب چاہیں منسوخ کریں۔ پاکستان میں کارڈ، جیز کیش یا ایزی پیسہ سے ادائیگی کریں۔"
+    "footnote": "7 دن کا مفت ٹرائل۔ جب چاہیں منسوخ کریں۔ پاکستان میں کارڈ، جیز کیش یا ایزی پیسہ سے ادائیگی کریں۔",
+    "period": {
+      "monthly": "ماہانہ",
+      "yearly": "سالانہ (2 مہینے مفت)"
+    },
+    "coverage": "{parents, plural, one {# والد یا والدہ} other {# والدین}} · اطلاع کے لیے {contacts} رابطے"
   },
   "faq": {
     "label": "سوالات",
@@ -268,10 +297,11 @@
       "whatsapp": "براہ کرم واٹس ایپ نمبر لکھیں۔ اگر آپ پاکستان سے باہر رہتے ہیں تو کنٹری کوڈ بھی شامل کریں۔",
       "country": "براہ کرم بتائیں کہ آپ کہاں رہتے ہیں۔",
       "city": "براہ کرم اپنے والدین کا شہر لکھیں۔"
-    }
+    },
+    "lead": "جب خیریت شروع ہوگی تو ہم آپ کو واٹس ایپ پر پیغام بھیجیں گے۔"
   },
   "closing": {
-    "title": "کل صبح 09:00 بجے جانیں کہ وہ خیریت سے ہیں۔",
+    "title": "کل <mono>09:00</mono> پر جانیں کہ وہ خیریت سے ہیں۔",
     "cta": "ویٹ لسٹ میں شامل ہوں"
   },
   "footer": {
@@ -281,9 +311,9 @@
     "copyright": "© 2026 خیریت"
   },
   "notFound": {
-    "title": "ہمیں یہ صفحہ نہیں ملا۔",
-    "body": "ہو سکتا ہے لنک پرانا ہو، یا ایڈریس میں غلطی ہو۔",
-    "cta": "ہوم پیج پر جائیں"
+    "title": "صفحہ نہیں ملا۔",
+    "body": "یہ صفحہ موجود نہیں یا منتقل ہو گیا ہے۔",
+    "cta": "مرکزی صفحے پر واپس جائیں"
   },
   "legal": {
     "updated": "آخری تازہ کاری: {date}",
@@ -329,7 +359,7 @@
       "retention": {
         "title": "ہم اسے کب تک رکھتے ہیں",
         "account": "جب تک آپ کا اکاؤنٹ کھلا ہے ہم آپ کا ڈیٹا رکھتے ہیں۔ جب آپ اپنا اکاؤنٹ بند کرتے ہیں تو ہم آپ کے والدین اور رابطوں کی تفصیلات اور چیک اِن کی تاریخ حذف کر دیتے ہیں۔ ادائیگی کا بنیادی ریکارڈ ہم اتنی دیر رکھتے ہیں جتنی قانون تقاضا کرتا ہے۔",
-        "todo": "TODO(owner): confirm how many days deletion takes and how long payment records are kept.",
+        "todo": "مالک سے تصدیق درکار: معلومات مٹانے میں کتنے دن لگتے ہیں اور ادائیگی کے ریکارڈ کب تک رکھے جاتے ہیں۔",
         "waitlist": "ویٹ لسٹ کی تفصیلات تب تک رکھی جاتی ہیں جب تک خیریت آپ کے علاقے میں شروع نہ ہو جائے، یا جب تک آپ انہیں حذف کرنے کا نہ کہیں۔"
       },
       "deletion": {
@@ -381,7 +411,7 @@
       },
       "refunds": {
         "title": "رقم کی واپسی",
-        "todo": "TODO(owner): refund policy."
+        "todo": "مالک سے رقم کی واپسی کی پالیسی درکار ہے۔"
       },
       "use": {
         "title": "قابل قبول استعمال",
@@ -398,7 +428,8 @@
         "title": "رابطہ",
         "body": "سوالات؟ <email></email> پر ای میل کریں۔"
       }
-    }
+    },
+    "contents": "اس صفحے پر"
   },
   "login": {
     "metaTitle": "سائن اِن — خیریت",
@@ -432,7 +463,8 @@
     "profile": "آپ کا اکاؤنٹ",
     "sidebar": "سائیڈ بار",
     "loading": "لوڈ ہو رہا ہے…",
-    "error": "کچھ غلط ہو گیا۔ براہ کرم ایک منٹ بعد دوبارہ کوشش کریں۔"
+    "error": "کچھ غلط ہو گیا۔ براہ کرم ایک منٹ بعد دوبارہ کوشش کریں۔",
+    "emergency": "خیریت ہنگامی یا طبی خدمت نہیں ہے۔ ہنگامی صورت میں پاکستان میں 1122 یا اپنے مقامی ہنگامی نمبر پر کال کریں۔"
   },
   "onboarding": {
     "title": "آئیے روزانہ چیک اِن سیٹ اپ کریں",
@@ -462,6 +494,14 @@
       "lead": "اگر آپ کے والدین جواب نہ دیں تو ہم انہی لوگوں کو اسی ترتیب سے الرٹ کرتے ہیں۔ آخری شخص بیک اپ رابطہ ہے: کوئی قریب رہنے والا، جیسے پڑوسی یا رشتہ دار۔",
       "empty": "ابھی کوئی رابطہ نہیں۔ کم از کم ایک شامل کریں۔",
       "finish": "مکمل کریں"
+    },
+    "back": "واپس",
+    "preview": "امی کو <mono>{time}</mono> پر یہ پیغام ملے گا",
+    "trial": "{plan} منصوبہ · 7 دن مفت۔ ابھی کوئی رقم نہیں لی جائے گی۔",
+    "complete": {
+      "title": "روزانہ خیریت کا پیغام ترتیب دے دیا گیا ہے۔",
+      "body": "آپ کسی بھی وقت ترتیبات میں پیغام اور رابطے بدل سکتے ہیں۔",
+      "dashboard": "ڈیش بورڈ کھولیں"
     }
   },
   "plans": {
@@ -563,7 +603,8 @@
       "email": "ای میل",
       "checked": "تصدیق ہو گئی",
       "pending": "تصدیق نہیں ہوئی"
-    }
+    },
+    "missedHint": "اگر <mono>{time}</mono> تک جواب نہ آیا تو آپ اور آپ کے بہن بھائیوں کو اطلاع ملے گی۔"
   },
   "settings": {
     "metaTitle": "سیٹنگز — خیریت",
@@ -590,5 +631,31 @@
       "confirmLabel": "تصدیق کے لیے اپنا ای میل ایڈریس لکھیں",
       "submit": "میرا اکاؤنٹ حذف کریں"
     }
+  },
+  "dev": {
+    "title": "اجزا کا جائزہ",
+    "intro": "روشنی اور تاریکی میں ڈیزائن کی قدریں اور اجزا۔ یہ صفحہ عوامی ویب سائٹ پر ظاہر نہیں ہوتا۔",
+    "colours": "مقصد کے مطابق رنگ",
+    "type": "متن کے سائز",
+    "spacing": "فاصلہ اور کونے",
+    "buttons": "بٹن اور روابط",
+    "fields": "فارم کے خانے",
+    "cards": "کارڈ، نشان اور حالت",
+    "menus": "انتخاب اور فہرستیں",
+    "accordion": "کھلنے والے سوالات",
+    "hover": "اشارہ کرنے پر",
+    "disabled": "غیر فعال",
+    "link": "بٹن کی شکل میں رابطہ",
+    "sample": "متن میں ایک <link>رابطہ</link>۔",
+    "name": "عائشہ خان",
+    "card": "کارڈ",
+    "badge": "نشان",
+    "sim": "واٹس ایپ کی مشق",
+    "start": "صبح شروع کریں",
+    "restart": "صبح دوبارہ شروع کریں",
+    "simTime": "مشق کا وقت <mono>{time}</mono> (کراچی)",
+    "jump": "وقت آگے بڑھائیں",
+    "minutes": "+{minutes} منٹ",
+    "emailFallback": "متبادل ای میل"
   }
 }
