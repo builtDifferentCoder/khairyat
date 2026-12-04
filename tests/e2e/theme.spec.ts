@@ -6,7 +6,7 @@ const bg = (page: import("@playwright/test").Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
 const LIGHT_BG = "rgb(255, 255, 255)";
-const DARK_BG = "rgb(11, 16, 32)"; // #0B1020 indigo-black
+const DARK_BG = "rgb(14, 14, 14)"; // #0E0E0 near-black
 
 test.describe("night mode", () => {
   test("defaults to System, which follows the OS setting", async ({ page }) => {
@@ -22,8 +22,8 @@ test.describe("night mode", () => {
   test("choosing Dark in the Appearance menu applies it and persists after reload", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");
-    const nav = page.getByRole("navigation", { name: en.nav.main });
-    await nav.getByRole("button", { name: en.nav.appearance }).click();
+    const footer = page.getByRole("contentinfo");
+    await footer.getByRole("button", { name: en.nav.appearance }).click();
     await page.getByRole("menuitemradio", { name: en.nav.themes.dark }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     expect(await bg(page)).toBe(DARK_BG);

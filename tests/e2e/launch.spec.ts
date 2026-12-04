@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import en from "../../messages/en.json";
+import ur from "../../messages/ur.json";
 import { expectNoSeriousA11yViolations, settle, THEMES, useTheme } from "./helpers";
 
 test.describe("launch readiness", () => {
@@ -58,7 +59,7 @@ test.describe("launch readiness", () => {
       expect(text, path).toContain("hello@khairyat.com");
     }
     await page.goto("/");
-    await expect(page.getByRole("img", { name: "Khairyat" }).first()).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("link", { name: en.nav.brand })).toBeVisible();
   });
 
   test("robots.txt allows the site, blocks /dev/ and points to the sitemap", async ({ request }) => {
@@ -101,6 +102,15 @@ test.describe("404 page", () => {
       await page.goto("/this-page-does-not-exist");
       await settle(page);
       await expect(page).toHaveScreenshot(`not-found-${theme}.png`, { fullPage: true });
+    });
+
+    test(`matches the Urdu 404 snapshot (${theme})`, async ({ page, context, baseURL }) => {
+      await useTheme(context, baseURL, theme);
+      expect((await page.goto("/ur/this-page-does-not-exist"))?.status()).toBe(404);
+      await expect(page.getByRole("heading", { name: ur.notFound.title })).toBeVisible();
+      await settle(page);
+      await expectNoSeriousA11yViolations(page);
+      await expect(page).toHaveScreenshot(`not-found-ur-${theme}.png`, { fullPage: true });
     });
   }
 });

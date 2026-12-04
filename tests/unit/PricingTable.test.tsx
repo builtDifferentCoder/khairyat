@@ -27,24 +27,16 @@ describe("PricingTable", () => {
     expect(screen.getByTestId("basic-yearly")).toHaveTextContent("$59");
   });
 
-  it("is a real comparison table: Basic | Family columns and labelled rows", () => {
+  it("shows the plan coverage and yearly saving on each card", () => {
     renderWithIntl(<PricingTable initialCurrency="usd" />);
-    const table = screen.getByRole("table");
-    expect(within(table).getByRole("columnheader", { name: "Basic" })).toBeInTheDocument();
-    expect(within(table).getByRole("columnheader", { name: "Family" })).toBeInTheDocument();
-    for (const row of ["Monthly", "Yearly (2 months free)", "Parents covered", "Alert contacts", "Voice-note check-ins"]) {
-      expect(within(table).getByRole("rowheader", { name: row })).toBeInTheDocument();
-    }
-  });
-
-  it("says included / not included in words, not just icons", () => {
-    renderWithIntl(<PricingTable initialCurrency="usd" />);
-    const weekly = screen.getByRole("rowheader", { name: "Weekly summary for siblings" }).closest("tr")!;
-    const [basic, family] = within(weekly).getAllByRole("cell");
-    expect(basic).toHaveTextContent("Not included");
-    expect(family).toHaveTextContent("Included");
-    const voice = screen.getByRole("rowheader", { name: "Voice-note check-ins" }).closest("tr")!;
-    expect(voice).toHaveTextContent("(coming soon)");
+    const basic = screen.getByRole("heading", { name: "Basic" }).parentElement!;
+    const family = screen.getByRole("heading", { name: "Family" }).parentElement!;
+    expect(within(basic).getByText("1 parent · 2 alert contacts")).toBeVisible();
+    expect(within(basic).getByText("Daily WhatsApp check-in")).toBeVisible();
+    expect(within(family).getByText("2 parents · 5 alert contacts")).toBeVisible();
+    expect(within(family).getByText("Weekly summary for siblings")).toBeVisible();
+    expect(within(family).getByText("Voice-note check-ins (coming soon)")).toBeVisible();
+    expect(within(family).getByText("/year (2 months free)")).toBeVisible();
   });
 
   it("each plan has a waitlist button that names the plan", () => {

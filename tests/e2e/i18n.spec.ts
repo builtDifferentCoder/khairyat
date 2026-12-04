@@ -49,11 +49,11 @@ test.describe("languages", () => {
 
   test("picking Urdu from the language menu switches, and the choice persists", async ({ page }) => {
     await page.goto("/");
-    const nav = page.getByRole("navigation", { name: en.nav.main });
-    await nav.getByRole("button", { name: en.nav.language }).click();
+    const footer = page.getByRole("contentinfo");
+    await footer.getByRole("button", { name: en.nav.language }).click();
     const menu = page.getByRole("menu", { name: en.nav.language });
-    await expect(menu.getByRole("menuitemradio")).toHaveText(["English", "اردو"]);
-    await menu.getByRole("menuitemradio", { name: "اردو" }).click();
+    await expect(menu.getByRole("menuitemradio")).toHaveText([en.nav.languageNames.en, en.nav.languageNames.ur]);
+    await menu.getByRole("menuitemradio", { name: en.nav.languageNames.ur }).click();
     await expect(page).toHaveURL(/\/ur$/);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 
@@ -66,10 +66,10 @@ test.describe("languages", () => {
 
     // Switching back to English goes to / and is remembered too.
     await page
-      .getByRole("navigation", { name: ur.nav.main })
+      .getByRole("contentinfo")
       .getByRole("button", { name: ur.nav.language })
       .click();
-    await page.getByRole("menuitemradio", { name: "English" }).click();
+    await page.getByRole("menuitemradio", { name: ur.nav.languageNames.en }).click();
     await expect(page).toHaveURL(/\/$/);
     await page.goto("/privacy");
     await expect(page).toHaveURL(/\/privacy$/);

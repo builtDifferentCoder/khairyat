@@ -16,7 +16,7 @@ async function onboard(page: Page, { plan = "Basic", contacts = ["Sara"] }: { pl
   await page.getByRole("button", { name: en.onboarding.plan.submit }).click();
 
   await expect(page.getByRole("heading", { name: en.onboarding.parent.title })).toBeVisible();
-  await page.getByLabel(en.parentForm.name).fill("Ammi");
+  await page.getByLabel(en.parentForm.name).fill("Mom");
   await page.getByLabel(en.parentForm.whatsapp).fill("0300 1234567");
   await page.getByRole("button", { name: en.onboarding.parent.submit }).click();
 
@@ -25,9 +25,11 @@ async function onboard(page: Page, { plan = "Basic", contacts = ["Sara"] }: { pl
     await page.getByLabel(en.contactForm.name, { exact: true }).fill(name);
     await page.getByLabel(en.contactForm.whatsapp, { exact: true }).fill(`+44 7911 12345${i}`);
     await page.getByRole("button", { name: en.contactForm.add }).click();
-    await expect(page.getByRole("list", { name: "Alert contacts for Ammi" }).getByText(name)).toBeVisible();
+    await expect(page.getByRole("list", { name: "Alert contacts for Mom" }).getByText(name)).toBeVisible();
   }
   await page.getByRole("link", { name: en.onboarding.contacts.finish }).click();
+  await expect(page.getByRole("heading", { name: en.onboarding.complete.title })).toBeVisible();
+  await page.getByRole("link", { name: en.onboarding.complete.dashboard }).click();
   await expect(page.getByRole("heading", { level: 1, name: en.dashboard.title })).toBeVisible();
 }
 
@@ -57,7 +59,7 @@ test.describe("login", () => {
     const emailBox = await page.getByLabel(en.login.email).boundingBox();
     expect(googleBox!.y).toBeLessThan(emailBox!.y);
     expect(googleBox!.width).toBe(emailBox!.width);
-    expect(googleBox!.x + googleBox!.width / 2).toBeCloseTo(page.viewportSize()!.width / 2, 0);
+    expect(googleBox!.x + googleBox!.width / 2).toBeCloseTo(page.viewportSize()!.width * (page.viewportSize()!.width >= 768 ? 0.75 : 0.5), 0);
   });
 
   test("an invalid email is flagged", async ({ page }) => {
@@ -113,7 +115,7 @@ test.describe("login", () => {
     }
     await expect(profile).toHaveAttribute("aria-expanded", "true");
     await expect(email).toBeVisible();
-    await sidebar.click({ position: { x: 2, y: 2 } });
+    await page.getByRole("heading", { name: en.onboarding.title }).click();
     await expect(profile).toHaveAttribute("aria-expanded", "false");
     await expect(email).toBeHidden();
 
@@ -150,7 +152,7 @@ test.describe("onboarding", () => {
     await onboard(page, { plan: "Family", contacts: ["Sara", "Bilal"] });
 
     await expect(page.getByText(en.dashboard.notLive.title)).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "Ammi" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Mom" })).toBeVisible();
     await expect(page.getByText(en.dashboard.week.empty)).toBeVisible();
     await expect(page.getByText(en.dashboard.alerts.empty)).toBeVisible();
     // Today shows the next check-in time (in mono), not colour alone.
@@ -161,11 +163,11 @@ test.describe("onboarding", () => {
     await signIn(context, baseURL, freshEmail(testInfo));
     await page.goto("/dashboard");
     await page.getByRole("button", { name: en.onboarding.plan.submit }).click();
-    await page.getByLabel(en.parentForm.name).fill("Ammi");
+    await page.getByLabel(en.parentForm.name).fill("Mom");
     await page.getByLabel(en.parentForm.whatsapp).fill("0300 12");
     await page.getByRole("button", { name: en.onboarding.parent.submit }).click();
     await expect(page.getByLabel(en.parentForm.whatsapp)).toHaveAttribute("aria-invalid", "true");
-    await expect(page.getByLabel(en.parentForm.name)).toHaveValue("Ammi");
+    await expect(page.getByLabel(en.parentForm.name)).toHaveValue("Mom");
   });
 });
 
@@ -232,7 +234,7 @@ test.describe("settings", () => {
     const menu = page.getByRole("button", { name: en.app.nav, exact: true });
     if (isMobile) await menu.click();
     await page.getByRole("link", { name: en.app.settings }).click();
-    const section = page.getByRole("region", { name: "Ammi" });
+    const section = page.getByRole("region", { name: "Mom" });
 
     await section.getByLabel(en.parentForm.alert).fill("100");
     await section.getByRole("button", { name: en.parentForm.save }).click();
@@ -257,7 +259,7 @@ test.describe("settings", () => {
     await signIn(context, baseURL, freshEmail(testInfo));
     await onboard(page, { plan: "Family", contacts: ["Sara", "Bilal", "Khalid"] });
     await page.goto("/dashboard/settings");
-    const list = page.getByRole("list", { name: "Alert contacts for Ammi" });
+    const list = page.getByRole("list", { name: "Alert contacts for Mom" });
     await expect(list.getByRole("listitem")).toHaveCount(3);
     await expect(list.getByRole("listitem").last()).toContainText(en.contactForm.backup);
 
@@ -289,16 +291,17 @@ test.describe("settings", () => {
     await second.goto("/dashboard/settings");
     const add = async (p: Page, name: string) => {
       const form = p.getByRole("region", { name: en.contactForm.add });
+      await form.locator("summary").click();
       await form.getByLabel(en.contactForm.name, { exact: true }).fill(name);
       await form.getByLabel(en.contactForm.whatsapp, { exact: true }).fill("+44 7911 123459");
       await form.getByRole("button", { name: en.contactForm.add }).click();
     };
     await add(page, "Bilal");
-    await expect(page.getByText("Your plan covers 2 alert contacts for each parent.")).toBeVisible();
+    await expect(page.getByText("Your plan covers 2 alert contacts for each parent.").first()).toBeVisible();
     await add(second, "Khalid");
     await expect(second.getByRole("main").getByRole("alert")).toHaveText("Your plan covers 2 alert contacts for each parent.");
     await second.reload();
-    await expect(second.getByRole("list", { name: "Alert contacts for Ammi" }).getByRole("listitem")).toHaveCount(2);
+    await expect(second.getByRole("list", { name: "Alert contacts for Mom" }).getByRole("listitem")).toHaveCount(2);
   });
 
   test("delete my account needs the email typed, then removes everything", async ({ page, context, baseURL }, testInfo) => {
@@ -326,21 +329,14 @@ test.describe("settings", () => {
     await expect(page.getByRole("heading", { name: en.onboarding.plan.title })).toBeVisible();
   });
 
-  test("the sidebar highlights each page and signs out to the homepage", async ({ page, context, baseURL, isMobile }, testInfo) => {
+  test("the header highlights each page and signs out to the homepage", async ({ page, context, baseURL, isMobile }, testInfo) => {
     await signIn(context, baseURL, freshEmail(testInfo));
     await page.goto("/dashboard/settings");
     const menu = page.getByRole("button", { name: en.app.nav, exact: true });
     if (isMobile) await menu.click();
     const sidebar = page.getByRole("navigation", { name: en.app.nav });
     await expect(sidebar.getByRole("link", { name: en.app.settings })).toHaveAttribute("aria-current", "page");
-    if (!isMobile) {
-      const toggle = page.getByRole("button", { name: en.app.sidebar });
-      await toggle.click();
-      await expect(toggle).toHaveAttribute("aria-expanded", "false");
-      await expect(sidebar.getByRole("link", { name: en.app.settings })).toBeVisible();
-      await toggle.click();
-      await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    }
+
     await sidebar.getByRole("link", { name: en.app.pricing }).click();
     await expect(page.getByRole("heading", { name: en.app.pricing })).toBeVisible();
     if (isMobile) await menu.click();
@@ -374,7 +370,7 @@ test.describe("accessibility", () => {
       await page.getByRole("button", { name: en.onboarding.plan.submit }).click();
       await expect(page.getByRole("heading", { name: en.onboarding.parent.title })).toBeVisible();
       await expectNoSeriousA11yViolations(page); // step 2
-      await page.getByLabel(en.parentForm.name).fill("Ammi");
+      await page.getByLabel(en.parentForm.name).fill("Mom");
       await page.getByLabel(en.parentForm.whatsapp).fill("0300 1234567");
       await page.getByRole("button", { name: en.onboarding.parent.submit }).click();
       await expect(page.getByRole("heading", { name: en.onboarding.contacts.title })).toBeVisible();
@@ -394,31 +390,74 @@ test.describe("accessibility", () => {
 test.describe("visual snapshots", () => {
   for (const locale of ["en", "ur"] as const) {
     const prefix = locale === "en" ? "" : "/ur";
+    const copy = locale === "en" ? en : ur;
+    const demo = locale === "en" ? DEMO : "demo-ur@example.test";
     for (const theme of THEMES) {
       test(`login (${locale}, ${theme})`, async ({ page, context, baseURL }) => {
         await useTheme(context, baseURL, theme);
         await page.goto(`${prefix}/login`);
         await settle(page);
+        await expectNoSeriousA11yViolations(page);
         await expect(page).toHaveScreenshot(`login-${locale}-${theme}.png`, { fullPage: true });
+        await page.getByLabel(copy.login.email).fill("sara@example.test");
+        await page.getByRole("button", { name: copy.login.submit }).click();
+        await expect(page.getByRole("heading", { name: copy.login.sent.title })).toBeVisible();
+        await settle(page);
+        await expectNoSeriousA11yViolations(page);
+        await expect(page).toHaveScreenshot(`login-sent-${locale}-${theme}.png`, { fullPage: true });
       });
 
       test(`onboarding (${locale}, ${theme})`, async ({ page, context, baseURL }, testInfo) => {
         await useTheme(context, baseURL, theme);
-        await signIn(context, baseURL, freshEmail(testInfo));
+        await signIn(context, baseURL, `setup-${freshEmail(testInfo)}`);
         await page.goto(`${prefix}/dashboard`);
         await expect(page.getByRole("list", { name: (locale === "en" ? en : ur).onboarding.steps.label })).toBeVisible();
         await settle(page);
+        await expectNoSeriousA11yViolations(page);
         await expect(page).toHaveScreenshot(`onboarding-${locale}-${theme}.png`, { fullPage: true });
+        await page.getByRole("button", { name: copy.onboarding.plan.submit }).click();
+        await expect(page.getByRole("heading", { name: copy.onboarding.parent.title })).toBeVisible();
+        await settle(page);
+        await expectNoSeriousA11yViolations(page);
+        await expect(page).toHaveScreenshot(`onboarding-parent-${locale}-${theme}.png`, { fullPage: true });
+        await page.getByLabel(copy.parentForm.name).fill(locale === "en" ? "Mom" : "امی");
+        await page.getByLabel(copy.parentForm.whatsapp).fill("0300 1234567");
+        await page.getByRole("button", { name: copy.onboarding.parent.submit }).click();
+        await expect(page.getByRole("heading", { name: copy.onboarding.contacts.title })).toBeVisible();
+        await settle(page);
+        await expectNoSeriousA11yViolations(page);
+        await expect(page).toHaveScreenshot(`onboarding-contacts-${locale}-${theme}.png`, { fullPage: true });
+        await page.getByLabel(copy.contactForm.name, { exact: true }).fill(locale === "en" ? "Sara" : "سارہ");
+        await page.getByLabel(copy.contactForm.whatsapp).fill("+44 7911 123450");
+        await page.getByRole("button", { name: copy.contactForm.add }).click();
+        await page.getByRole("link", { name: copy.onboarding.contacts.finish }).click();
+        await expect(page.getByRole("heading", { name: copy.onboarding.complete.title })).toBeVisible();
+        await settle(page);
+        await expectNoSeriousA11yViolations(page);
+        await expect(page).toHaveScreenshot(`onboarding-done-${locale}-${theme}.png`, { fullPage: true });
       });
 
       test(`dashboard (${locale}, ${theme})`, async ({ page, context, baseURL }) => {
         await useTheme(context, baseURL, theme);
-        await signIn(context, baseURL, DEMO);
+        await signIn(context, baseURL, demo);
         await page.goto(`${prefix}/dashboard`);
-        await expect(page.getByRole("heading", { level: 2, name: "Ammi" })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 2, name: locale === "en" ? "Mom" : "امی" })).toBeVisible();
         await settle(page);
+        await expectNoSeriousA11yViolations(page);
         await expect(page).toHaveScreenshot(`dashboard-${locale}-${theme}.png`, { fullPage: true });
       });
+
+      for (const route of ["settings", "pricing"] as const) {
+        test(`${route} (${locale}, ${theme})`, async ({ page, context, baseURL }) => {
+          await useTheme(context, baseURL, theme);
+          await signIn(context, baseURL, demo);
+          await page.goto(`${prefix}/dashboard/${route}`);
+          await expect(page.getByRole("heading", { name: copy.app[route], level: 1 })).toBeVisible();
+          await settle(page);
+          await expectNoSeriousA11yViolations(page);
+          await expect(page).toHaveScreenshot(`${route}-${locale}-${theme}.png`, { fullPage: true });
+        });
+      }
     }
   }
 });

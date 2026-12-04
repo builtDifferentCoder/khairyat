@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import en from "../../messages/en.json";
+import ur from "../../messages/ur.json";
 import { expectNoSeriousA11yViolations, settle, signIn, THEMES, useTheme } from "./helpers";
 
 const t = en.admin;
@@ -30,7 +31,7 @@ test.describe("manual operations", () => {
     await expect(page.getByText(t.kind.checkin, { exact: true })).toBeVisible();
     const href = await page.getByRole("link", { name: t.openWhatsapp }).getAttribute("href");
     expect(new URL(href!).pathname).toBe("/12025550101");
-    expect(new URL(href!).searchParams.get("text")).toContain("Hello Ammi");
+    expect(new URL(href!).searchParams.get("text")).toContain("Good morning, Mom!");
     await page.getByRole("button", { name: t.markSent }).click();
     await expect(page.getByText(t.status.sent)).toBeVisible();
     await page.getByRole("button", { name: t.none, exact: true }).click();
@@ -64,16 +65,17 @@ test.describe("manual operations", () => {
 
   for (const theme of THEMES) {
     for (const [name, path, heading] of [
-      ["overview", "/admin", t.overviewTitle], ["today", "/admin/today", t.today], ["accounts", "/admin/accounts", t.accounts],
+      ["overview", "/admin", t.overviewTitle], ["today", "/admin/today", t.toSend], ["accounts", "/admin/accounts", t.accounts],
       ["account", "/admin/accounts/67d012e9-2cc9-4974-be6c-d6f646e2e4f3", "Sara"], ["waitlist", "/admin/waitlist", t.waitlist],
     ] as const) {
-      test(`${name} has accessible ${theme} layout`, async ({ page, context, baseURL }) => {
+      for (const locale of ["en", "ur"] as const) test(`${name} has accessible ${locale} ${theme} layout`, async ({ page, context, baseURL }) => {
         await useTheme(context, baseURL, theme);
-        await page.goto(path);
-        await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
+        await page.goto(locale === "en" ? path : `/ur${path}`);
+        const headings = { overview: ur.admin.overviewTitle, today: ur.admin.toSend, accounts: ur.admin.accounts, account: "Sara", waitlist: ur.admin.waitlist };
+        await expect(page.getByRole("heading", { name: locale === "en" ? heading : headings[name], level: 1 })).toBeVisible();
         await settle(page);
         await expectNoSeriousA11yViolations(page);
-        await expect(page).toHaveScreenshot(`admin-${name}-${theme}.png`, { fullPage: true });
+        await expect(page).toHaveScreenshot(`admin-${name}-${locale === "en" ? "" : "ur-"}${theme}.png`, { fullPage: true });
       });
     }
   }

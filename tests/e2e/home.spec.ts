@@ -4,37 +4,32 @@ import ur from "../../messages/ur.json";
 import { expectNoSeriousA11yViolations, settle, THEMES, useTheme } from "./helpers";
 
 test.describe("landing page", () => {
-  test("shows the v2 sections in order with copy from content.md", async ({ page }) => {
+  test("shows the Ajrak Bold sections in order with copy from content.md", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(en.meta.title);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.hero.title);
     const h2s = await page.locator("main h2").allTextContents();
     expect(h2s).toEqual([
+      en.hero.timeline.axis,
       en.how.label,
       en.week.title,
       en.noReply.title,
       en.pricing.title,
       en.faq.label,
       en.waitlist.title,
-      en.closing.title,
+      en.closing.title.replace("<mono>", "").replace("</mono>", ""),
     ]);
-    // Mono section numbers 01–05 sit on the section lines.
-    for (const n of ["01", "02", "03", "04", "05"]) {
-      await expect(page.locator("main section > div > div > .font-mono", { hasText: new RegExp(`^${n}$`) })).toHaveCount(1);
-    }
     await expect(page.getByText(en.footer.notEmergency)).toBeVisible();
   });
 
-  test("the hero visual is the Today timeline, not a phone mockup", async ({ page, isMobile }) => {
+  test("the hero visual is the Today timeline, not a phone mockup", async ({ page }) => {
     await page.goto("/");
     const timeline = page.locator("figure").filter({ hasText: en.hero.timeline.caption });
     await expect(timeline).toBeVisible();
     await expect(timeline.getByText(en.hero.timeline.sent).filter({ visible: true })).toBeVisible();
     await expect(timeline.getByText(en.hero.timeline.replied).filter({ visible: true })).toBeVisible();
     await expect(timeline.getByText("09:12").filter({ visible: true }).first()).toBeVisible();
-    // On mobile the axis is vertical (a list), on desktop horizontal.
-    if (isMobile) await expect(timeline.locator("ol")).toBeVisible();
-    else await expect(timeline.locator("ol")).toBeHidden();
+    await expect(timeline.locator("ol")).toBeVisible();
   });
 
   test("the chat preview follows the site language", async ({ page }) => {
@@ -82,11 +77,12 @@ test.describe("landing page", () => {
   test("FAQ items open and close", async ({ page }) => {
     await page.goto("/");
     const q = page.getByRole("button", { name: en.faq.items.emergency.q });
-    await q.click();
     await expect(q).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByRole("region", { name: en.faq.items.emergency.q })).toContainText("1122");
     await q.click();
     await expect(q).toHaveAttribute("aria-expanded", "false");
+    await q.click();
+    await expect(q).toHaveAttribute("aria-expanded", "true");
   });
 
   test("never scrolls sideways on a phone, in any language", async ({ page, isMobile }) => {

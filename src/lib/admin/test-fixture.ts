@@ -21,7 +21,7 @@ class PilotMemoryStore extends MemoryEngineStore {
 export async function createPilotFixture() {
   const now = new Date(start);
   const parent: ParentWithContacts = {
-    id: parentId, account_id: accountId, name: "Ammi", whatsapp_number: "+12025550101", language: "en", timezone: "Asia/Karachi",
+    id: parentId, account_id: accountId, name: "Mom", whatsapp_number: "+12025550101", language: "en", timezone: "Asia/Karachi",
     checkin_time: "09:00", active: true, reminder_after_min: 120, alert_after_min: 240, backup_after_min: 300,
     contacts: [{ id: "contact", parent_id: parentId, name: "Sara", whatsapp_number: "+12025550102", email: "sara@example.test", escalation_order: 1 }],
   };

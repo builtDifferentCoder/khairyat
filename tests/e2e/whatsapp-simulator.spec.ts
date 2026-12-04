@@ -1,6 +1,8 @@
 import { createHmac } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { expectNoSeriousA11yViolations } from "./helpers";
+import en from "../../messages/en.json";
+import ur from "../../messages/ur.json";
+import { expectNoSeriousA11yViolations, settle, THEMES, useTheme } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/dev/whatsapp");
@@ -32,32 +34,16 @@ test("a missed check-in can be acknowledged once and stops the backup", async ({
   await page.getByRole("button", { name: "+240 min", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Missed check-in alert" })).toHaveCount(2);
   await page.getByRole("link", { name: "Checked, all good" }).first().click();
-  await expect(page.getByRole("main")).toMatchAriaSnapshot(`
-    - main:
-      - img "Khairyat"
-      - heading "Have you checked in?" [level=1]
-      - status: Confirm after you’ve reached out and checked that all is well.
-      - button "Checked, all good"
-  `);
+  await expect(page.getByRole("heading", { name: en.ack.title.replace("{name}", "Mom") })).toBeVisible();
   await expectNoSeriousA11yViolations(page);
   const link = page.url();
   // A GET alone leaves the token available for the person receiving the alert.
   await page.reload();
   await page.getByRole("button", { name: "Checked, all good" }).click();
-  await expect(page.getByRole("main")).toMatchAriaSnapshot(`
-    - main:
-      - img "Khairyat"
-      - heading "Thanks for checking in" [level=1]
-      - status: We’ve recorded your confirmation. Khairyat will stop sending follow-up reminders for this check-in.
-  `);
+  await expect(page.getByRole("heading", { name: en.ack.confirmedTitle })).toBeVisible();
   await expectNoSeriousA11yViolations(page);
   await page.goto(link);
-  await expect(page.getByRole("main")).toMatchAriaSnapshot(`
-    - main:
-      - img "Khairyat"
-      - heading "This link is no longer available" [level=1]
-      - paragraph: It may have expired or already been used. You can still reach out directly.
-  `);
+  await expect(page.getByRole("heading", { name: en.ack.unavailableTitle })).toBeVisible();
   await expectNoSeriousA11yViolations(page);
   await page.goto("/dev/whatsapp");
   await page.getByRole("button", { name: "+60 min", exact: true }).click();
@@ -99,3 +85,20 @@ test("the real route handlers enforce authentication and use the isolated mock",
   await page.reload();
   await expect(page.getByRole("heading", { name: "Check-in", exact: true })).toHaveCount(1);
 });
+
+for (const locale of ["en", "ur"] as const) {
+  for (const theme of THEMES) {
+    test(`simulator layout (${locale}, ${theme})`, async ({ page, context, baseURL }) => {
+      const copy = locale === "en" ? en : ur;
+      await useTheme(context, baseURL, theme);
+      await page.goto(locale === "en" ? "/dev/whatsapp" : "/ur/dev/whatsapp");
+      await expect(page.getByRole("heading", { name: copy.dev.sim })).toBeVisible();
+      if (locale === "ur") await page.getByRole("button", { name: copy.dev.start }).click();
+      await expect(page.getByRole("heading", { name: copy.admin.kind.checkin, exact: true })).toBeVisible();
+      await page.addStyleTag({ content: "nextjs-portal { display: none; }" });
+      await settle(page);
+      await expectNoSeriousA11yViolations(page);
+      await expect(page).toHaveScreenshot(`dev-whatsapp-${locale}-${theme}.png`, { fullPage: true });
+    });
+  }
+}

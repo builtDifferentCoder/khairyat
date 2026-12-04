@@ -37,8 +37,8 @@ describe("manual mode", () => {
     const { engine, now } = await createPilotFixture();
     const queue = engine.manual!;
     const [message] = await queue.list(now.toISOString());
-    expect(message).toMatchObject({ name: "Ammi", kind: "checkin", language: "en" });
-    expect(message.text).toContain("I'm fine / Need help");
+    expect(message).toMatchObject({ name: "Mom", kind: "checkin", language: "en" });
+    expect(message.text).toContain("Reply 1 if you're fine, or 2 if you need help.");
     expect(new URL(whatsappLink(message.phone, message.text)).searchParams.get("text")).toBe(message.text);
     expect(await recordManualReply(engine, message.checkinId, "fine", now)).toBe(false);
     expect(await queue.markSent(message.id, now.toISOString())).toBe(true);
