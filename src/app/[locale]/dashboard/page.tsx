@@ -40,7 +40,7 @@ async function DashboardContent({ locale, searchParams }: {
   if (!account.plan) return <Onboarding step={1} account={account} />;
   const [parents, { setup }] = await Promise.all([store.listParents(), searchParams]);
   const first = parents[0];
-  const step = !first ? 2 : first.contacts.length === 0 || setup === "contacts" ? 3 : null;
+  const step = !first ? (setup === "plan" ? 1 : 2) : first.contacts.length === 0 || setup === "contacts" ? 3 : setup === "done" ? 4 : null;
   if (step) return <Onboarding step={step} account={account} parent={first} />;
 
   const ids = parents.map((p) => p.id);

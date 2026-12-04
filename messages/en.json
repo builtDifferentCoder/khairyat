@@ -473,6 +473,14 @@
       "lead": "If your parent doesn't reply, we alert these people in this order. The last one is the backup contact: someone nearby, like a neighbour or a relative.",
       "empty": "No contacts yet. Add at least one.",
       "finish": "Finish"
+    },
+    "back": "Back",
+    "preview": "What Mom will get at <mono>{time}</mono>",
+    "trial": "{plan} plan · 7 days free. Nothing is charged now.",
+    "complete": {
+      "title": "Your daily check-in is set up.",
+      "body": "You can change your check-in and contacts any time in Settings.",
+      "dashboard": "Open the dashboard"
     }
   },
   "plans": {
@@ -481,7 +489,7 @@
   },
   "parentForm": {
     "name": "Your parent's name",
-    "nameHint": "What the message calls them, for example Ammi or Abbu.",
+    "nameHint": "What the message calls them, for example Mom or Dad.",
     "whatsapp": "Their WhatsApp number",
     "whatsappHint": "Numbers without a country code are read as Pakistani. Otherwise start with + and the country code.",
     "language": "Message language",
