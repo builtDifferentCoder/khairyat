@@ -17,13 +17,13 @@ function FeatureCell({ value }: { value: FeatureValue }) {
   if (value === "no")
     return (
       <>
-        <Minus aria-hidden="true" strokeWidth={1.5} className="size-5 text-text-subtle" />
+        <Minus aria-hidden="true" strokeWidth={1.5} className="size-5 text-text-muted" />
         <span className="sr-only">{t("notIncluded")}</span>
       </>
     );
   return (
     <span className="flex flex-wrap items-center gap-x-2">
-      <Check aria-hidden="true" strokeWidth={1.5} className="size-5 text-ok" />
+      <Check aria-hidden="true" strokeWidth={1.5} className="size-5 text-ok-text" />
       <span className="sr-only">{t("included")}</span>
       {value === "soon" && <span className="text-sm text-text-muted">{t("comingSoon")}</span>}
     </span>

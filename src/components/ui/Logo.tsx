@@ -7,7 +7,7 @@ function DottedI() {
       {"ı"}
       <span
         aria-hidden="true"
-        className="absolute top-logo-dot-top start-1/2 size-logo-dot -translate-x-1/2 rounded-full bg-accent"
+        className="absolute top-logo-dot-top start-1/2 size-logo-dot -translate-x-1/2 bg-brand"
       />
     </span>
   );
@@ -24,7 +24,7 @@ export function Logo({ className }: { className?: string }) {
       role="img"
       aria-label="Khairyat"
       dir="ltr"
-      className={cn("inline-flex items-baseline font-sans font-bold leading-none tracking-heading text-primary", className)}
+      className={cn("inline-flex items-baseline font-sans font-bold leading-none tracking-heading text-action-text", className)}
     >
       <span aria-hidden="true" className="inline-flex items-baseline">
         {"kha"}

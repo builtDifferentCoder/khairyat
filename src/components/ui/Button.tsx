@@ -5,13 +5,13 @@ import { cn } from "@/lib/cn";
 export type ButtonVariant = "primary" | "secondary" | "danger";
 
 const base =
-  "inline-flex h-control items-center justify-center gap-2 rounded-sm px-5 text-md font-semibold no-underline transition-colors duration-fast ease-standard disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex h-control items-center justify-center gap-2 px-5 text-md font-semibold no-underline transition-colors duration-fast ease-standard disabled:cursor-not-allowed disabled:opacity-60";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-primary text-on-primary hover:bg-primary-hover",
+  primary: "bg-ink text-text-on-color hover:bg-indigo",
   secondary: "border border-border-strong bg-transparent text-text hover:bg-bg-subtle",
   /** Only for irreversible actions (Delete my account). */
-  danger: "border border-alert bg-transparent text-alert hover:bg-bg-subtle",
+  danger: "border border-alert bg-transparent text-alert-text hover:bg-bg-subtle",
 };
 
 export function buttonClasses(variant: ButtonVariant = "primary", className?: string): string {

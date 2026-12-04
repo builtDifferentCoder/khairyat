@@ -20,7 +20,7 @@ export async function AppHeader({ current }: { current?: "dashboard" | "settings
     <header className="border-b border-border bg-bg">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20 focus:rounded-sm focus:bg-surface focus:p-3"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20 focus:bg-surface focus:p-3"
       >
         {nav("skip")}
       </a>
@@ -37,7 +37,7 @@ export async function AppHeader({ current }: { current?: "dashboard" | "settings
                     href={href}
                     aria-current={current === key ? "page" : undefined}
                     className={cn(
-                      "text-md font-medium underline-offset-3 hover:text-primary",
+                      "text-md font-medium underline-offset-3 hover:text-action-text",
                       current === key ? "text-text underline decoration-primary" : "text-text-muted no-underline",
                     )}
                   >

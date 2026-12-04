@@ -26,7 +26,7 @@ export async function AccountNav({ signInLabel }: { signInLabel?: string }) {
     <Link
       href={signInLabel ? "/dashboard" : "/dashboard/settings"}
       aria-label={t("account")}
-      className="inline-flex size-control shrink-0 items-center justify-center rounded-full hover:bg-bg-subtle"
+      className="inline-flex size-control shrink-0 items-center justify-center hover:bg-bg-subtle"
     >
       <AccountAvatar key={user.avatarUrl} name={name} photo={user.avatarUrl} />
     </Link>

@@ -28,23 +28,25 @@ const SWATCHES = [
   ["bg", "bg-bg"],
   ["bg-subtle", "bg-bg-subtle"],
   ["surface", "bg-surface"],
-  ["surface-raised", "bg-surface-raised"],
   ["text", "bg-text"],
   ["text-muted", "bg-text-muted"],
-  ["text-subtle", "bg-text-subtle"],
-  ["border", "bg-border"],
+  ["text-on-color", "bg-text-on-color"],
   ["border-strong", "bg-border-strong"],
-  ["primary", "bg-primary"],
-  ["primary-hover", "bg-primary-hover"],
-  ["on-primary", "bg-on-primary"],
-  ["primary-soft", "bg-primary-soft"],
-  ["accent", "bg-accent"],
-  ["accent-soft", "bg-accent-soft"],
+  ["border", "bg-border"],
+  ["ink", "bg-ink"],
+  ["brand", "bg-brand"],
+  ["brand-dot", "bg-brand-dot"],
+  ["indigo", "bg-indigo"],
   ["ok", "bg-ok"],
-  ["warn", "bg-warn"],
+  ["warn-bg", "bg-warn-bg"],
   ["alert", "bg-alert"],
-  ["chat-in", "bg-chat-in"],
-  ["chat-out", "bg-chat-out"],
+  ["text-on-warning", "bg-text-on-warning"],
+  ["text-on-ok", "bg-text-on-ok"],
+  ["ok-text", "bg-ok-text"],
+  ["alert-text", "bg-alert-text"],
+  ["action-text", "bg-action-text"],
+  ["light-panel", "bg-light-panel"],
+  ["pattern-ink", "bg-pattern-ink"],
 ] as const satisfies ReadonlyArray<readonly [keyof typeof tokens.color, string]>;
 
 const TYPE = [
@@ -94,7 +96,7 @@ function Panel({ theme }: { theme: "light" | "dark" }) {
         <ul className="grid grid-cols-2 gap-3">
           {SWATCHES.map(([name, cls]) => (
             <li key={name} className="flex items-center gap-3">
-              <span aria-hidden="true" className={`size-8 shrink-0 rounded-sm border border-border ${cls}`} />
+              <span aria-hidden="true" className={`size-8 shrink-0 border border-border ${cls}`} />
               <span className="flex flex-col">
                 <span className="font-mono text-xs">{name}</span>
                 <span className="font-mono text-xs text-text-muted">{tokens.color[name][theme]}</span>
@@ -120,12 +122,12 @@ function Panel({ theme }: { theme: "light" | "dark" }) {
         {SPACING.map(([name, cls]) => (
           <div key={name} className="flex items-center gap-3">
             <span className="w-8 font-mono text-xs text-text-muted">{name}</span>
-            <span aria-hidden="true" className={`h-3 bg-primary ${cls}`} />
+            <span aria-hidden="true" className={`h-3 bg-ink ${cls}`} />
             <span className="font-mono text-xs text-text-muted">{tokens.space[name]}</span>
           </div>
         ))}
         <div className="flex gap-4">
-          {(["rounded-none", "rounded-sm", "rounded-md", "rounded-chat"] as const).map((r) => (
+          {(["rounded-none"] as const).map((r) => (
             <span key={r} className="flex flex-col items-center gap-1">
               <span aria-hidden="true" className={`size-12 border border-border-strong bg-surface ${r}`} />
               <span className="font-mono text-xs text-text-muted">{r.replace("rounded-", "")}</span>
@@ -137,7 +139,7 @@ function Panel({ theme }: { theme: "light" | "dark" }) {
       <Block title="Buttons and links">
         <div className="flex flex-wrap gap-3">
           <Button>Join the waitlist</Button>
-          <Button className="bg-primary-hover">Hover</Button>
+          <Button className="bg-indigo">Hover</Button>
           <Button disabled>Disabled</Button>
         </div>
         <div className="flex flex-wrap gap-3">

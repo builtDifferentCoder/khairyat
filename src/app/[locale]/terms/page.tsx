@@ -28,9 +28,9 @@ export default async function TermsPage({ params }: PageProps<"/[locale]/terms">
       <div
         role="note"
         aria-labelledby="not-emergency"
-        className="mt-8 flex gap-4 border-s-2 border-alert bg-accent-soft p-5 text-text"
+        className="mt-8 flex gap-4 border-s-2 border-alert bg-bg-subtle p-5 text-text"
       >
-        <TriangleAlert aria-hidden="true" strokeWidth={1.5} className="mt-1 size-5 shrink-0 text-alert" />
+        <TriangleAlert aria-hidden="true" strokeWidth={1.5} className="mt-1 size-5 shrink-0 text-alert-text" />
         <div>
           <p id="not-emergency" className="font-semibold">
             {t("notice.title")}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import en from "../../messages/en.json";
-import { mono, sans } from "@/lib/fonts";
+import { display, mono, sans } from "@/lib/fonts";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -10,7 +10,7 @@ import "./globals.css";
  */
 export default function RootNotFound() {
   return (
-    <html lang="en" data-theme="system" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" data-theme="system" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
@@ -19,7 +19,7 @@ export default function RootNotFound() {
           <p className="font-mono text-sm text-text-muted">{"404"}</p>
           <h1 className="text-3xl md:text-4xl">{en.notFound.title}</h1>
           <p className="max-w-text text-text-muted">{en.notFound.body}</p>
-          <Link href="/" className="text-primary underline underline-offset-3">
+          <Link href="/" className="text-action-text underline underline-offset-3">
             {en.notFound.cta}
           </Link>
         </main>

@@ -39,7 +39,7 @@ async function Simulator({ params }: Pick<PageProps<"/[locale]/dev/whatsapp">, "
             </div>
           </div>
           {phones.map((phone) => (
-            <section key={phone} className="rounded-md border border-border p-4">
+            <section key={phone} className="border border-border p-4">
               <h2 className="font-mono text-lg">{phone}</h2>
               <ul className="divide-y divide-border">
                 {messages.filter((message) => message.to === phone).map((message) => (

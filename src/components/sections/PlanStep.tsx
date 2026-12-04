@@ -44,7 +44,7 @@ export function PlanStep({
             return (
               <label
                 key={plan}
-                className="flex cursor-pointer gap-4 border-t-2 border-t-transparent bg-surface p-6 has-checked:border-t-primary has-checked:bg-primary-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary has-focus-visible:outline-solid"
+                className="flex cursor-pointer gap-4 border-t-2 border-t-transparent bg-surface p-6 has-checked:border-t-primary has-checked:bg-bg-subtle has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink has-focus-visible:outline-solid"
               >
                 <input
                   type="radio"

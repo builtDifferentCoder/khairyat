@@ -21,8 +21,8 @@ function Dot({ kind, className }: { kind: Marker["kind"]; className?: string }) 
     <span
       aria-hidden="true"
       className={cn(
-        "block size-3 rounded-full",
-        kind === "sent" ? "border-2 border-primary bg-bg" : "bg-ok",
+        "block size-3 ",
+        kind === "sent" ? "border-2 border-ink bg-bg" : "bg-ok",
         className,
       )}
     />
@@ -60,7 +60,7 @@ export function TodayTimeline() {
           {markers.map((m) => (
             <span
               key={m.time}
-              className={cn("absolute top-1/2 -translate-x-1/2 -translate-y-1/2", m.kind === "replied" && "animate-reply")}
+              className={cn("absolute top-1/2 -translate-x-1/2 -translate-y-1/2", m.kind === "replied" && "")}
               style={{ insetInlineStart: `${axisPercent(m.time)}%` }}
             >
               <Dot kind={m.kind} />
@@ -68,14 +68,14 @@ export function TodayTimeline() {
           ))}
           <span
             aria-hidden="true"
-            className="absolute -top-12 -bottom-10 border-s-2 border-primary"
+            className="absolute -top-12 -bottom-10 border-s-2 border-ink"
             style={{ insetInlineStart: `${axisPercent(NOW)}%` }}
           />
         </div>
         {/* Marker 2 label, below the axis. */}
         <div className="relative h-10">
           <p
-            className="absolute top-2 flex animate-reply items-baseline gap-2"
+            className="absolute top-2 flex items-baseline gap-2"
             style={{ insetInlineStart: `${axisPercent("09:12")}%` }}
           >
             <span className="font-mono text-sm text-text tabular">{markers[1].time}</span>
@@ -88,7 +88,7 @@ export function TodayTimeline() {
             <span
               key={h}
               className={cn(
-                "absolute top-2 font-mono text-xs text-text-subtle tabular",
+                "absolute top-2 font-mono text-xs text-text-muted tabular",
                 i === 0 ? "" : i === HOURS.length - 1 ? "-translate-x-full" : "-translate-x-1/2",
               )}
               style={{ insetInlineStart: `${axisPercent(h)}%` }}
@@ -109,12 +109,12 @@ export function TodayTimeline() {
             <li
               key={time}
               aria-hidden={marker ? undefined : true}
-              className={cn("relative flex items-center gap-4", marker ? "py-2" : "py-1", marker?.kind === "replied" && "animate-reply")}
+              className={cn("relative flex items-center gap-4", marker ? "py-2" : "py-1", marker?.kind === "replied" && "")}
             >
               <span
                 className={cn(
                   "w-16 shrink-0 font-mono tabular",
-                  marker ? "text-sm text-text" : "text-xs text-text-subtle",
+                  marker ? "text-sm text-text" : "text-xs text-text-muted",
                 )}
               >
                 {time}
@@ -123,7 +123,7 @@ export function TodayTimeline() {
                 {marker ? (
                   <Dot kind={marker.kind} />
                 ) : isNow ? (
-                  <span className="block w-6 border-t-2 border-primary" />
+                  <span className="block w-6 border-t-2 border-ink" />
                 ) : (
                   <span className="block w-2 border-t border-border-strong" />
                 )}

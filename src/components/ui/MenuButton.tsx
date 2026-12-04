@@ -97,7 +97,7 @@ export function MenuButton<T extends string>({
             setOpen(true);
           }
         }}
-        className="inline-flex h-control min-w-control items-center justify-center gap-2 rounded-sm px-2 text-sm font-medium text-text hover:bg-bg-subtle"
+        className="inline-flex h-control min-w-control items-center justify-center gap-2 px-2 text-sm font-medium text-text hover:bg-bg-subtle"
       >
         {trigger}
       </button>
@@ -108,7 +108,7 @@ export function MenuButton<T extends string>({
           aria-label={label}
           onKeyDown={onMenuKeyDown}
           className={cn(
-            "absolute end-0 z-10 flex min-w-28 flex-col rounded-md border border-border bg-surface-raised p-1 shadow-popover",
+            "absolute end-0 z-10 flex min-w-28 flex-col border border-border bg-surface p-1 ",
             placement === "down" ? "top-full mt-1" : "bottom-full mb-1",
           )}
         >
@@ -131,12 +131,12 @@ export function MenuButton<T extends string>({
                   close();
                 }}
                 className={cn(
-                  "flex h-control items-center justify-between gap-4 rounded-sm px-3 text-start text-md text-text hover:bg-bg-subtle focus-visible:bg-bg-subtle",
+                  "flex h-control items-center justify-between gap-4 px-3 text-start text-md text-text hover:bg-bg-subtle focus-visible:bg-bg-subtle",
                   checked && "font-semibold",
                 )}
               >
                 {option.label}
-                {checked && <Check aria-hidden="true" strokeWidth={1.5} className="size-4 shrink-0 text-primary" />}
+                {checked && <Check aria-hidden="true" strokeWidth={1.5} className="size-4 shrink-0 text-action-text" />}
               </button>
             );
           })}

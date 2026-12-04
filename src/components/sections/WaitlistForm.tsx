@@ -42,8 +42,8 @@ export function WaitlistForm({ action = joinWaitlist }: { action?: WaitlistActio
     <Section id="waitlist" title={t("title")} band>
       <div className="max-w-text">
         {state.status === "success" ? (
-          <p role="status" className="flex items-start gap-3 rounded-md border border-border bg-surface p-6 text-text">
-            <CircleCheck aria-hidden="true" strokeWidth={1.5} className="mt-1 size-5 shrink-0 text-ok" />
+          <p role="status" className="flex items-start gap-3 border border-border bg-surface p-6 text-text">
+            <CircleCheck aria-hidden="true" strokeWidth={1.5} className="mt-1 size-5 shrink-0 text-ok-text" />
             {t("success")}
           </p>
         ) : (
@@ -57,7 +57,7 @@ export function WaitlistForm({ action = joinWaitlist }: { action?: WaitlistActio
           >
             {notice && (
               <p role="alert" className="flex items-start gap-3 border-s-2 border-alert ps-4 text-text">
-                <CircleAlert aria-hidden="true" strokeWidth={1.5} className="mt-1 size-4 shrink-0 text-alert" />
+                <CircleAlert aria-hidden="true" strokeWidth={1.5} className="mt-1 size-4 shrink-0 text-alert-text" />
                 {notice}
               </p>
             )}

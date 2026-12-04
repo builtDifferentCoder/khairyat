@@ -13,7 +13,7 @@ export function HowItWorks() {
         <ol className="flex flex-col lg:col-span-6">
           {STEPS.map((step, i) => (
             <li key={step} className="flex gap-6 border-b border-border py-6 first:pt-0 last:border-b-0">
-              <span className="w-8 shrink-0 font-mono text-lg text-primary tabular" aria-hidden="true">
+              <span className="w-8 shrink-0 font-mono text-lg text-action-text tabular" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <div className="flex max-w-text flex-col gap-2">

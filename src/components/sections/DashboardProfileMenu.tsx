@@ -42,14 +42,14 @@ export function DashboardProfileMenu({ label, avatar, children }: { label: strin
         }}
         onPointerLeave={() => setMode((current) => current === "preview" ? null : current)}
         onClick={() => setMode((current) => current === "pinned" ? null : "pinned")}
-        className="grid size-control cursor-pointer place-items-center rounded-full hover:bg-bg-subtle"
+        className="grid size-control cursor-pointer place-items-center hover:bg-bg-subtle"
       >
         {avatar}
       </button>
       <div
         id={panelId}
         hidden={mode === null}
-        className="dashboard-profile-panel absolute inset-x-0 top-full z-20 mt-2 rounded-md border border-border bg-surface-raised p-2 shadow-popover md:bottom-full md:top-auto md:mt-0 md:mb-2"
+        className="dashboard-profile-panel absolute inset-x-0 top-full z-20 mt-2 border border-border bg-surface p-2 md:bottom-full md:top-auto md:mt-0 md:mb-2"
       >
         {children}
       </div>

@@ -26,7 +26,7 @@ export default async function AdminToday() {
                 <bdi className="font-mono text-sm">{item.phone}</bdi>
                 <span className="text-sm text-text-muted">{t(`kind.${item.kind}`)}</span>
               </div>
-              <p lang={item.language} dir={item.language === "ur" ? "rtl" : "ltr"} className="max-w-text rounded-md border border-border bg-surface p-4 whitespace-pre-wrap wrap-anywhere">{item.text}</p>
+              <p lang={item.language} dir={item.language === "ur" ? "rtl" : "ltr"} className="max-w-text border border-border bg-surface p-4 whitespace-pre-wrap wrap-anywhere">{item.text}</p>
               <ManualSendControls text={item.text} href={whatsappLink(item.phone, item.text)} mark={markManualSent.bind(null, item.id)} labels={sendLabels} />
             </li>
           ))}</ul>

@@ -26,35 +26,8 @@
   }
 }
 
-/* The one hero moment: the 09:12 reply appears once. Off with reduced motion. */
-@keyframes reply-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@utility animate-reply {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: reply-in var(--motion-base) var(--ease-standard) both;
-  }
-}
-
-@keyframes loading-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@utility loading-spinner {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: loading-spin 1s linear infinite;
-  }
-}
-
 @utility dashboard-profile-panel {
-  min-inline-size: 14rem;
+  min-inline-size: var(--spacing-28);
 }
 
 /* Long-form text on the Privacy and Terms pages. */
@@ -75,7 +48,7 @@
     margin-top: var(--spacing-2);
   }
   & a {
-    color: var(--k-primary);
+    color: var(--k-action-text);
     text-decoration: underline;
     text-underline-offset: var(--spacing-1);
   }
@@ -86,13 +59,7 @@
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-  }
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
     *,
     *::before,
     *::after {
@@ -115,8 +82,9 @@
   h1,
   h2,
   h3 {
-    color: var(--k-text);
-    font-weight: var(--font-weight-bold);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-regular);
+    text-transform: uppercase;
     line-height: var(--leading-tight);
     letter-spacing: var(--tracking-heading);
   }
@@ -130,12 +98,15 @@
     font-family: var(--font-ur), var(--font-sans);
     line-height: var(--leading-nastaliq);
   }
-  [lang="ur"] :is(h1, h2, h3) {
+  [lang="ur"] :is(h1, h2, h3, .font-display) {
+    font-family: var(--font-ur), var(--font-sans);
+    text-transform: none;
     line-height: var(--leading-nastaliq);
     letter-spacing: var(--tracking-normal);
   }
   /* Times, prices and numbers stay left-to-right inside RTL text. */
   .font-mono {
+    font-variant-numeric: tabular-nums;
     direction: ltr;
     unicode-bidi: isolate;
   }

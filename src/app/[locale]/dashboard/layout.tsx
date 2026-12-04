@@ -14,7 +14,7 @@ export default async function DashboardLayout({ children, params }: LayoutProps<
     <div className="flex min-h-dvh flex-col bg-bg md:flex-row">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20 focus:rounded-sm focus:bg-surface focus:p-3"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20 focus:bg-surface focus:p-3"
       >
         {t("skip")}
       </a>

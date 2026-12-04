@@ -51,7 +51,7 @@ export function SegmentedControl<T extends string>({
       role="radiogroup"
       aria-label={label}
       aria-describedby={describedBy}
-      className={cn("inline-flex w-fit gap-1 rounded-sm border border-border-strong bg-surface p-1", className)}
+      className={cn("inline-flex w-fit gap-1 border border-border-strong bg-surface p-1", className)}
     >
       {options.map((option, index) => {
         const selected = option.value === value;
@@ -68,8 +68,8 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(option.value)}
             onKeyDown={(e) => onKeyDown(e, index)}
             className={cn(
-              "min-w-16 rounded-sm px-4 py-2 font-mono text-sm font-medium transition-colors duration-base ease-standard",
-              selected ? "bg-primary-soft text-primary" : "text-text-muted hover:text-text",
+              "min-w-16 px-4 py-2 font-mono text-sm font-medium transition-colors duration-base ease-standard",
+              selected ? "bg-bg-subtle text-action-text" : "text-text-muted hover:text-text",
             )}
           >
             {option.label}

@@ -4,92 +4,101 @@ export const tokens = {
   "color": {
     "bg": {
       "light": "#FFFFFF",
-      "dark": "#0B1020"
+      "dark": "#0E0E0E"
     },
     "bg-subtle": {
-      "light": "#F5F6FA",
-      "dark": "#121935"
+      "light": "#F4F4F4",
+      "dark": "#1A1A1A"
     },
     "surface": {
       "light": "#FFFFFF",
-      "dark": "#121935"
-    },
-    "surface-raised": {
-      "light": "#FFFFFF",
-      "dark": "#1A2246"
+      "dark": "#161616"
     },
     "text": {
-      "light": "#0E1222",
-      "dark": "#E9ECF5"
+      "light": "#111111",
+      "dark": "#FFFFFF"
     },
     "text-muted": {
-      "light": "#4B5168",
-      "dark": "#A9B0C7"
+      "light": "#4E4E4E",
+      "dark": "#C2C2C2"
     },
-    "text-subtle": {
-      "light": "#6B7189",
-      "dark": "#A9B0C7"
-    },
-    "border": {
-      "light": "#E3E5EE",
-      "dark": "#2A3358"
+    "text-on-color": {
+      "light": "#FFFFFF",
+      "dark": "#FFFFFF"
     },
     "border-strong": {
-      "light": "#C9CDDB",
-      "dark": "#3A4470"
+      "light": "#111111",
+      "dark": "#FFFFFF"
     },
-    "primary": {
-      "light": "#1E2A78",
-      "dark": "#9DB0FF"
+    "border": {
+      "light": "#D9D9D9",
+      "dark": "#333333"
     },
-    "primary-hover": {
-      "light": "#16205E",
-      "dark": "#B7C4FF"
+    "ink": {
+      "light": "#111111",
+      "dark": "#000000"
     },
-    "on-primary": {
-      "light": "#FFFFFF",
-      "dark": "#0B1020"
+    "brand": {
+      "light": "#B3261E",
+      "dark": "#B3261E"
     },
-    "primary-soft": {
-      "light": "#EEF0FB",
-      "dark": "#1A2246"
+    "brand-dot": {
+      "light": "#E0483B",
+      "dark": "#E0483B"
     },
-    "accent": {
-      "light": "#A8322D",
-      "dark": "#F07A6A"
-    },
-    "accent-soft": {
-      "light": "#F8E7E5",
-      "dark": "#1A2246"
+    "indigo": {
+      "light": "#1B2160",
+      "dark": "#232A78"
     },
     "ok": {
-      "light": "#1F7A4D",
-      "dark": "#4CC38A"
+      "light": "#1E7A46",
+      "dark": "#2E9A5C"
     },
-    "warn": {
-      "light": "#9A6200",
-      "dark": "#F0B44C"
+    "warn-bg": {
+      "light": "#FFE3A8",
+      "dark": "#FFE3A8"
     },
     "alert": {
-      "light": "#A8322D",
-      "dark": "#F07A6A"
+      "light": "#B3261E",
+      "dark": "#B3261E"
     },
-    "chat-in": {
-      "light": "#F5F6FA",
-      "dark": "#1A2246"
+    "text-on-warning": {
+      "light": "#111111",
+      "dark": "#111111"
     },
-    "chat-out": {
-      "light": "#EEF0FB",
-      "dark": "#16205E"
+    "text-on-ok": {
+      "light": "#FFFFFF",
+      "dark": "#000000"
+    },
+    "ok-text": {
+      "light": "#1E7A46",
+      "dark": "#66CC8F"
+    },
+    "alert-text": {
+      "light": "#B3261E",
+      "dark": "#FF8980"
+    },
+    "action-text": {
+      "light": "#1B2160",
+      "dark": "#C5CAFF"
+    },
+    "light-panel": {
+      "light": "#FFFFFF",
+      "dark": "#FFFFFF"
+    },
+    "pattern-ink": {
+      "light": "#111111",
+      "dark": "#111111"
     }
   },
   "font": {
     "family": {
-      "sans": "'Schibsted Grotesk', system-ui, sans-serif",
+      "sans": "'Public Sans', system-ui, sans-serif",
       "mono": "'IBM Plex Mono', ui-monospace, monospace",
       "ur": "'Noto Nastaliq Urdu', serif",
       "hi": "'Noto Sans Devanagari', sans-serif",
-      "ar": "'Noto Naskh Arabic', serif"
+      "ar": "'Noto Naskh Arabic', serif",
+      "display": "'Anton', system-ui, sans-serif"
     },
     "weight": {
       "regular": 400,
@@ -104,17 +113,26 @@ export const tokens = {
       "lg": "18px",
       "xl": "21px",
       "2xl": "26px",
-      "3xl": "34px",
-      "4xl": "48px"
+      "3xl": "40px",
+      "4xl": "64px",
+      "app": "17px",
+      "page-mobile": "44px",
+      "page": "72px",
+      "hero": "104px",
+      "hero-mobile": "52px",
+      "ack-done": "56px",
+      "block": "30px",
+      "status": "48px"
     },
     "lineHeight": {
-      "tight": 1.1,
+      "tight": 1,
       "normal": 1.55,
-      "nastaliq": 2
+      "nastaliq": 1.8
     },
     "tracking": {
-      "heading": "-0.02em",
-      "normal": "0"
+      "heading": "0",
+      "normal": "0",
+      "wordmark": "1px"
     }
   },
   "space": {
@@ -125,18 +143,16 @@ export const tokens = {
     "4": "16px",
     "5": "20px",
     "6": "24px",
+    "7": "28px",
     "8": "32px",
     "10": "40px",
     "12": "48px",
     "16": "64px",
     "20": "80px",
+    "24": "96px",
     "28": "112px"
   },
   "radius": {
-    "none": "0px",
-    "sm": "4px",
-    "md": "8px",
-    "chat": "14px",
-    "full": "999px"
+    "none": "0px"
   }
 } as const;

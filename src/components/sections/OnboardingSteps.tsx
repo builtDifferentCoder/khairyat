@@ -19,10 +19,10 @@ export function OnboardingSteps({ current }: { current: 1 | 2 | 3 }) {
             aria-current={active ? "step" : undefined}
             className={cn(
               "flex items-center gap-2 text-sm",
-              active ? "font-semibold text-text" : done ? "text-text" : "text-text-subtle",
+              active ? "font-semibold text-text" : done ? "text-text" : "text-text-muted",
             )}
           >
-            {done && <Check aria-hidden="true" strokeWidth={1.5} className="size-4 text-ok" />}
+            {done && <Check aria-hidden="true" strokeWidth={1.5} className="size-4 text-ok-text" />}
             <span className="font-mono tabular">{`0${step}`}</span>
             <span>{t(key)}</span>
             {done && <span className="sr-only">{t("done")}</span>}

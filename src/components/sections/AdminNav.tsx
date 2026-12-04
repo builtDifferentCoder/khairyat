@@ -13,7 +13,7 @@ export function AdminNav({ label, labels }: { label: string; labels: Record<keyo
         const path = paths[id];
         const active = pathname === path || (id !== "overview" && pathname.startsWith(`${path}/`));
         return (
-          <Link key={id} href={path} aria-current={active ? "page" : undefined} className={cn("flex min-h-control items-center text-sm font-semibold underline-offset-4", active ? "text-primary underline" : "text-text-muted no-underline hover:underline")}>
+          <Link key={id} href={path} aria-current={active ? "page" : undefined} className={cn("flex min-h-control items-center text-sm font-semibold underline-offset-4", active ? "text-action-text underline" : "text-text-muted no-underline hover:underline")}>
             {labels[id]}
           </Link>
         );

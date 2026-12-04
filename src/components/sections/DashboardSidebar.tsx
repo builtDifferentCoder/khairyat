@@ -30,9 +30,9 @@ export function DashboardSidebar({ preferences, profile }: { preferences: ReactN
         aria-current={active ? "page" : undefined}
         onClick={() => setOpen(false)}
         className={cn(
-          "flex min-h-control items-center gap-3 rounded-sm px-3 py-2 text-sm font-semibold no-underline",
+          "flex min-h-control items-center gap-3 px-3 py-2 text-sm font-semibold no-underline",
           collapsed && "md:size-control md:justify-center md:px-0",
-          active ? "bg-primary text-on-primary" : "text-text-muted hover:bg-bg-subtle hover:text-text",
+          active ? "bg-ink text-text-on-color" : "text-text-muted hover:bg-bg-subtle hover:text-text",
         )}
       >
         <Icon aria-hidden="true" className="size-5 shrink-0" strokeWidth={1.75} />
@@ -57,7 +57,7 @@ export function DashboardSidebar({ preferences, profile }: { preferences: ReactN
           aria-expanded={open}
           aria-controls={navId}
           onClick={() => setOpen(!open)}
-          className="grid size-control place-items-center rounded-sm text-text hover:bg-bg-subtle md:hidden"
+          className="grid size-control place-items-center text-text hover:bg-bg-subtle md:hidden"
         >
           {open ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
         </button>
@@ -67,7 +67,7 @@ export function DashboardSidebar({ preferences, profile }: { preferences: ReactN
           aria-expanded={!collapsed}
           aria-controls={navId}
           onClick={() => setCollapsed(!collapsed)}
-          className="hidden size-control shrink-0 place-items-center rounded-sm text-text hover:bg-bg-subtle md:grid"
+          className="hidden size-control shrink-0 place-items-center text-text hover:bg-bg-subtle md:grid"
         >
           {collapsed ? <PanelLeftOpen aria-hidden="true" className="size-5 rtl:-scale-x-100" /> : <PanelLeftClose aria-hidden="true" className="size-5 rtl:-scale-x-100" />}
         </button>

@@ -20,7 +20,7 @@ type ContactsEditorProps = {
 };
 
 const iconButton =
-  "inline-flex size-control items-center justify-center rounded-sm text-text-muted hover:bg-bg-subtle hover:text-text disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex size-control items-center justify-center text-text-muted hover:bg-bg-subtle hover:text-text disabled:cursor-not-allowed disabled:opacity-60";
 
 function IconAction({
   action,
@@ -81,7 +81,7 @@ export function ContactsEditor({ parentId, parentName, contacts, max, onboarding
                     <span className="font-medium text-text">
                       {c.name}
                       {i === last && contacts.length > 1 && (
-                        <span className="ms-3 rounded-sm bg-primary-soft px-2 py-1 text-sm font-medium text-primary">
+                        <span className="ms-3 bg-bg-subtle px-2 py-1 text-sm font-medium text-action-text">
                           {t("backup")}
                         </span>
                       )}

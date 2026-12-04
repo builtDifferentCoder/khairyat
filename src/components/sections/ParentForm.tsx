@@ -112,11 +112,11 @@ export function ParentForm({ parent, submitLabel, action }: ParentFormProps) {
       </FormField>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-md font-medium text-text">{t("language")}</legend>
-        <div className="inline-flex w-fit gap-1 rounded-sm border border-border-strong bg-surface p-1">
+        <div className="inline-flex w-fit gap-1 border border-border-strong bg-surface p-1">
           {PARENT_LANGUAGES.map((code) => (
             <label
               key={code}
-              className="flex min-w-16 cursor-pointer items-center justify-center rounded-sm px-4 py-2 text-sm font-medium text-text-muted has-checked:bg-primary-soft has-checked:text-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary has-focus-visible:outline-solid"
+              className="flex min-w-16 cursor-pointer items-center justify-center px-4 py-2 text-sm font-medium text-text-muted has-checked:bg-bg-subtle has-checked:text-action-text has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink has-focus-visible:outline-solid"
             >
               <input type="radio" name="language" value={code} defaultChecked={language === code} className="sr-only" />
               {t(`languages.${code}`)}

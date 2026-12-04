@@ -43,10 +43,10 @@ export function Accordion({ items, defaultOpen = [], className }: AccordionProps
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => toggle(item.id)}
-                className="flex w-full items-center justify-between gap-4 py-5 text-start text-text hover:text-primary"
+                className="flex w-full items-center justify-between gap-4 py-5 text-start text-text hover:text-action-text"
               >
                 {item.question}
-                <Icon aria-hidden="true" strokeWidth={1.5} className="size-5 shrink-0 text-primary" />
+                <Icon aria-hidden="true" strokeWidth={1.5} className="size-5 shrink-0 text-action-text" />
               </button>
             </h3>
             <div

@@ -5,7 +5,7 @@ export type StatusKind = "ok" | "warn" | "alert" | "pending";
 /** Dot classes per status, shared with the week grid. */
 export const STATUS_DOT: Record<StatusKind, string> = {
   ok: "bg-ok",
-  warn: "bg-warn",
+  warn: "bg-warn-bg",
   alert: "bg-alert",
   pending: "border border-border-strong bg-transparent",
 };
@@ -23,7 +23,7 @@ type StatusProps = {
 export function Status({ status, label, time, className }: StatusProps) {
   return (
     <span className={cn("inline-flex items-center gap-2 text-sm text-text", className)} data-status={status}>
-      <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", STATUS_DOT[status])} />
+      <span aria-hidden="true" className={cn("size-2 shrink-0 ", STATUS_DOT[status])} />
       <span>{label}</span>
       {time && <span className="font-mono tabular text-text-muted">{time}</span>}
     </span>

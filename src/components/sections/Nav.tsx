@@ -23,7 +23,7 @@ export async function Nav({ onHome = false }: { onHome?: boolean }) {
     <header className="border-b border-border bg-bg">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20 focus:rounded-sm focus:bg-surface focus:p-3"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20 focus:bg-surface focus:p-3"
       >
         {t("skip")}
       </a>
@@ -35,7 +35,7 @@ export async function Nav({ onHome = false }: { onHome?: boolean }) {
           <ul className={onHome ? "me-4 hidden items-center gap-6 lg:flex" : "me-4 hidden items-center gap-6 md:flex"}>
             {LINKS.map(({ hash, key }) => (
               <li key={key}>
-                <a href={href(hash)} className="text-md font-medium text-text hover:text-primary">
+                <a href={href(hash)} className="text-md font-medium text-text hover:text-action-text">
                   {t(key)}
                 </a>
               </li>

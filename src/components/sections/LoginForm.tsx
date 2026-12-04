@@ -35,8 +35,8 @@ export function LoginForm({ action = sendMagicLink }: LoginFormProps) {
 
   if (state.status === "sent") {
     return (
-      <div role="status" className="flex flex-col items-start gap-4 rounded-md border border-border bg-surface p-6">
-        <MailCheck aria-hidden="true" strokeWidth={1.5} className="size-6 text-ok" />
+      <div role="status" className="flex flex-col items-start gap-4 border border-border bg-surface p-6">
+        <MailCheck aria-hidden="true" strokeWidth={1.5} className="size-6 text-ok-text" />
         <h2 className="text-2xl">{t("sent.title")}</h2>
         <p className="text-text-muted">{t.rich("sent.body", { email: state.email, mono })}</p>
         <Button variant="secondary" onClick={() => setDismissed(result)}>

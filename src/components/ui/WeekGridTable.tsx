@@ -39,7 +39,7 @@ export function WeekGridTable({ cells, summary, label, className }: WeekGridTabl
             <span className="w-10 font-mono text-sm text-text-muted">{day}</span>
             <span className="flex flex-1 items-center gap-2 md:flex-col md:items-start">
               <span className="flex items-center gap-2 text-sm text-text">
-                <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", STATUS_DOT[status])} />
+                <span aria-hidden="true" className={cn("size-2 shrink-0 ", STATUS_DOT[status])} />
                 {word}
               </span>
               {time && <span className="font-mono text-sm text-text tabular">{time}</span>}

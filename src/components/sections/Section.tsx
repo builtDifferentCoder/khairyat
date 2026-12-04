@@ -28,7 +28,7 @@ export function Section({ id, number, label, title, band = false, children, clas
       <Container className={cn("pb-16 md:pb-28", className)}>
         {number && label ? (
           <div className={cn("-mt-3 mb-10 flex w-fit items-center gap-3 pe-3 md:mb-16", surface)}>
-            <span className="font-mono text-sm text-primary tabular">{number}</span>
+            <span className="font-mono text-sm text-action-text tabular">{number}</span>
             {title ? (
               <p className="text-sm font-medium text-text-muted">{label}</p>
             ) : (
