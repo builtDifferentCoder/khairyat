@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Confirm you checked on Mom</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Public+Sans:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:inherit}
+</style>
+</helmet>
+<div style="font-family: 'Public Sans', sans-serif; color: #111111; width: 100%; min-height: 844px; display: flex; flex-direction: column; background: #FFFFFF">
+<div style="background: #111111; color: #FFFFFF; padding: 16px 20px; font-family: Anton, sans-serif; font-size: 22px; letter-spacing: 1px">KHAIRYAT<span style="color: #E0483B">.</span></div>
+<div style="background: #B3261E; color: #FFFFFF; padding: 32px 20px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 14px">Alert · Today 13:00</div>
+<h1 style="margin: 10px 0 0; font-family: Anton, sans-serif; font-weight: 400; font-size: 52px; line-height: 0.98; text-transform: uppercase">Mom hasn't replied today.</h1>
+<p style="margin: 14px 0 0; font-size: 17px; line-height: 1.5">Her check-in went out at <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 700">09:00</span> and a reminder at <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 700">11:00</span>.</p>
+</div>
+<div style="padding: 28px 20px; display: flex; flex-direction: column; gap: 16px; flex: 1">
+<p style="margin: 0; font-size: 18px; line-height: 1.5">Once you've spoken to her or someone has checked, confirm below. This stops the backup alert at <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 700">14:00</span> and tells your siblings.</p>
+<button type="button" style="font: inherit; font-weight: 700; font-size: 19px; padding: 20px; border: 0; background: #111111; color: #FFFFFF; cursor: pointer">Checked, all good</button>
+<div style="border: 3px solid #111111; padding: 16px; font-size: 15px; line-height: 1.5"><b>Not able to reach her?</b> Khairyat is not an emergency service. In an emergency, call 1122 in Pakistan or your local emergency number.</div>
+</div>
+<svg width="100%" height="40" aria-hidden="true" style="display: block"><defs><pattern id="ak" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#1B2160"/><rect x="10" y="10" width="20" height="20" transform="rotate(45 20 20)" fill="#111111"/><circle cx="20" cy="20" r="4" fill="#B3261E"/><circle cx="0" cy="0" r="3" fill="#FFFFFF"/><circle cx="40" cy="0" r="3" fill="#FFFFFF"/><circle cx="0" cy="40" r="3" fill="#FFFFFF"/><circle cx="40" cy="40" r="3" fill="#FFFFFF"/></pattern></defs><rect width="100%" height="40" fill="url(#ak)"/></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
