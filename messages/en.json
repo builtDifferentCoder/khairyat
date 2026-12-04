@@ -582,7 +582,8 @@
       "email": "Email",
       "checked": "Checked",
       "pending": "Not confirmed"
-    }
+    },
+    "missedHint": "If there's still no reply at <mono>{time}</mono>, you and your siblings get an alert."
   },
   "settings": {
     "metaTitle": "Settings — Khairyat",
