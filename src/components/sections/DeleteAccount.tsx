@@ -41,7 +41,7 @@ export function DeleteAccount({ email, action = deleteAccount }: { email: string
       <button
         type="submit"
         disabled={!matches || pending}
-        className={buttonClasses("danger", "self-start")}
+        className={buttonClasses("brand", "self-start")}
       >
         {t("submit")}
       </button>

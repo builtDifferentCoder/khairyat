@@ -8,6 +8,7 @@ import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { Notice } from "@/components/ui/Notice";
 import { Select } from "@/components/ui/Select";
+import { cn } from "@/lib/cn";
 import type { FormState } from "@/lib/dashboard/form-state";
 import { useRefreshOnSave } from "@/lib/dashboard/use-refresh-on-save";
 import type { ParentField } from "@/lib/dashboard/operations";
@@ -87,16 +88,16 @@ export function ParentForm({ parent, submitLabel, backLabel, action }: ParentFor
       noValidate
       action={formAction}
       onSubmit={onSubmit}
-      className="grid gap-5 md:grid-cols-2"
+      className={cn("grid gap-5 md:grid-cols-2", editing && "lg:grid-cols-3")}
     >
       {state.status === "error" && (
-        <Notice tone="error" className="md:col-span-2">{e(state.problem, { max: state.max ?? 0 })}</Notice>
+        <Notice tone="error" className="md:col-span-full">{e(state.problem, { max: state.max ?? 0 })}</Notice>
       )}
       {parent && <input type="hidden" name="parentId" value={parent.id} />}
-      <FormField label={t("name")} hint={t("nameHint")} error={errorText("name")}>
+      <FormField label={t("name")} hint={editing ? undefined : t("nameHint")} error={errorText("name")}>
         {(p) => <Input {...p} name="name" autoComplete="off" required defaultValue={value("name", parent?.name)} />}
       </FormField>
-      <FormField label={t("whatsapp")} hint={t("whatsappHint")} error={errorText("whatsapp")}>
+      <FormField label={t("whatsapp")} hint={editing ? undefined : t("whatsappHint")} error={errorText("whatsapp")}>
         {(p) => (
           <Input
             {...p}
@@ -111,7 +112,15 @@ export function ParentForm({ parent, submitLabel, backLabel, action }: ParentFor
           />
         )}
       </FormField>
-      <fieldset className="flex flex-col gap-2">
+      {editing ? (
+        <FormField label={t("language")} error={errorText("language")}>
+          {(p) => (
+            <Select {...p} name="language" defaultValue={language}>
+              {PARENT_LANGUAGES.map((code) => <option key={code} value={code}>{t(`languages.${code}`)}</option>)}
+            </Select>
+          )}
+        </FormField>
+      ) : <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-md font-medium text-text">{t("language")}</legend>
         <div className="inline-flex w-fit rule-grid border-border-strong bg-surface">
           {PARENT_LANGUAGES.map((code) => (
@@ -124,7 +133,7 @@ export function ParentForm({ parent, submitLabel, backLabel, action }: ParentFor
             </label>
           ))}
         </div>
-      </fieldset>
+      </fieldset>}
       <FormField label={t("timezone")} error={errorText("timezone")}>
         {(p) => (
           <Select {...p} name="timezone" defaultValue={value("timezone", parent?.timezone ?? DEFAULT_TIMEZONE)}>
@@ -164,12 +173,12 @@ export function ParentForm({ parent, submitLabel, backLabel, action }: ParentFor
                 required
                 dir="ltr"
                 defaultValue={value(field, parent[field] ?? DEFAULT_TIMINGS[field])}
-                className="max-w-28 text-start font-mono tabular"
+                className="text-start font-mono tabular"
               />
             )}
           </FormField>
         ))}
-      <div className="flex flex-wrap items-center gap-4 md:col-span-2">
+      <div className="flex flex-wrap items-center gap-4 md:col-span-full">
         {backLabel && <ButtonLink href="/dashboard?setup=plan" variant="secondary">{backLabel}</ButtonLink>}
         <Button type="submit" disabled={pending}>{submitLabel}</Button>
         {state.status === "saved" && editing && <Notice tone="success">{t("saved")}</Notice>}

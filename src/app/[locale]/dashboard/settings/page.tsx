@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { ContactsEditor } from "@/components/sections/ContactsEditor";
 import { DeleteAccount } from "@/components/sections/DeleteAccount";
 import { ParentForm } from "@/components/sections/ParentForm";
+import { SignOutForm } from "@/components/sections/SignOutForm";
+import { cn } from "@/lib/cn";
 import { Notice } from "@/components/ui/Notice";
 import { redirect } from "@/i18n/navigation";
 import { getPageSession, visitorCountry } from "@/lib/auth/session";
@@ -19,15 +21,15 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/dashboar
   return { title: t("metaTitle"), robots: { index: false } };
 }
 
-const mono = (chunks: ReactNode) => <span className="font-mono tabular">{chunks}</span>;
+const mono = (chunks: ReactNode) => <span className="font-mono font-bold tabular">{chunks}</span>;
 
-function SettingsSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function SettingsSection({ id, title, children, parent, danger }: { id: string; title: string; children: ReactNode; parent?: boolean; danger?: boolean }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-6 border-t border-border pt-8 md:pt-12">
-      <h2 id={id} className="text-2xl">
+    <section aria-labelledby={id} className={cn("flex flex-col rule-block bg-surface", danger ? "border-alert" : "border-border-strong")}>
+      <h2 id={id} className={cn("px-7 pt-5 text-block", parent && "border-b-2 border-border-strong pb-5", danger && "text-alert-text")}>
         {title}
       </h2>
-      {children}
+      <div className="px-7 pb-6 pt-4">{children}</div>
     </section>
   );
 }
@@ -56,8 +58,8 @@ async function SettingsContent({ locale }: { locale: string }) {
   const price = PRICES.monthly[plan][account.currency === "PKR" ? "pkr" : "usd"];
 
   return (
-    <div className="flex flex-col gap-12">
-      <h1 className="text-3xl">{t("title")}</h1>
+    <div className="flex flex-col gap-7">
+      <h1 className="text-page-mobile md:text-page">{t("title")}</h1>
 
       <SettingsSection id="settings-plan" title={t("plan.title")}>
         <div className="flex flex-col gap-2">
@@ -72,10 +74,13 @@ async function SettingsContent({ locale }: { locale: string }) {
       </SettingsSection>
 
       {parents.map((parent) => (
-        <SettingsSection key={parent.id} id={`settings-parent-${parent.id}`} title={parent.name}>
+        <SettingsSection key={parent.id} id={`settings-parent-${parent.id}`} title={parent.name} parent>
           <ParentForm parent={parent} submitLabel={parentForm("save")} />
-          <div className="flex flex-col gap-6">
-            <h3 className="text-lg tracking-normal">{t("contactsTitle")}</h3>
+          <div className="mt-7 flex flex-col gap-4 border-t-2 border-border-strong pt-5">
+            <div className="flex flex-wrap justify-between gap-2">
+              <h3 className="text-block">{t("contactsTitle")}</h3>
+              <p className="text-sm">{t("contactsLimit", { max: limits.contacts })}</p>
+            </div>
             <ContactsEditor
               parentId={parent.id}
               parentName={parent.name}
@@ -96,10 +101,13 @@ async function SettingsContent({ locale }: { locale: string }) {
       </SettingsSection>
 
       <SettingsSection id="settings-account" title={t("account.title")}>
-        <p className="text-text">{t.rich("account.signedInAs", { email: user.email, mono })}</p>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p>{t.rich("account.signedInAs", { email: user.email, mono })}</p>
+          <SignOutForm outlined />
+        </div>
       </SettingsSection>
 
-      <SettingsSection id="settings-delete" title={t("delete.title")}>
+      <SettingsSection id="settings-delete" title={t("delete.title")} danger>
         <DeleteAccount email={user.email} />
       </SettingsSection>
     </div>
