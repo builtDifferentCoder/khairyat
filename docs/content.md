@@ -310,6 +310,7 @@ The Mom and Dad examples, chat preview, waitlist lead and pricing labels above a
 - Manual check-in: Good morning, {name}! How are you today? Reply 1 if you're fine, or 2 if you need help.
 - Manual family alert: {name} hasn't replied to today's check-in. Please check on them. When you have, tap: {link}
 - Manual queue: {date} · {count} waiting. Waiting for a reply. Parent, Sent, Status, Record reply. This message is in {language}. Use Copy text or Open WhatsApp to see it.
+- Admin status table heading: Count.
 
 ## Admin and monitoring
 

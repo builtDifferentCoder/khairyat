@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { AdminTable } from "@/components/sections/AdminTable";
 import { ManualReplyForm } from "@/components/sections/ManualReplyForm";
 import { ManualSendControls } from "@/components/sections/ManualSendControls";
 import { Status } from "@/components/ui/Status";
@@ -50,12 +51,7 @@ export default async function AdminToday() {
       <section className="flex flex-col gap-4">
         <h2 id="admin-replies" className="text-3xl">{t("dueCheckins")}</h2>
         {checkins.length ? (
-          <div tabIndex={0} role="region" aria-labelledby="admin-replies" className="overflow-x-auto rule-block border-border-strong bg-surface">
-            <table aria-labelledby="admin-replies" className="w-full min-w-table text-start text-md">
-              <thead className="border-b-2 border-border-strong">
-                <tr>{(["parent", "sent", "replyStatus", "record"] as const).map(key => <th key={key} scope="col" className="px-5 py-3 text-start">{t(key)}</th>)}</tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+          <AdminTable label={t("dueCheckins")} columns={(["parent", "sent", "replyStatus", "record"] as const).map((key) => t(key))} wide>
                 {checkins.map((checkin) => (
                   <tr key={checkin.id}>
                     <th scope="row" className="px-5 py-3 text-start">{checkin.parent.name}</th>
@@ -73,9 +69,7 @@ export default async function AdminToday() {
                     </td>
                   </tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
+          </AdminTable>
         ) : <p>{t("emptyCheckins")}</p>}
       </section>
     </>

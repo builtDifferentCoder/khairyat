@@ -85,6 +85,7 @@
     "parent": "Parent",
     "sent": "Sent",
     "replyStatus": "Status",
+    "count": "Count",
     "record": "Record reply",
     "manualCheckin": "Good morning, {name}! How are you today? Reply 1 if you're fine, or 2 if you need help.",
     "manualAlert": "{name} hasn't replied to today's check-in. Please check on them. When you have, tap: {link}",

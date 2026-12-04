@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { AdminTable } from "@/components/sections/AdminTable";
 import { requireAdmin } from "@/lib/admin/session";
 import { STATUS_KIND } from "@/lib/dashboard/status";
 import { Status } from "@/components/ui/Status";
@@ -20,13 +21,14 @@ export default async function AdminOverview() {
       </dl>
       <section className="max-w-text">
         <h2 className="mb-4 text-block">{t("checkinsToday")}</h2>
-        <ul className="divide-y divide-border rule-block border-border-strong bg-surface">
+        <AdminTable label={t("checkinsToday")} columns={[t("replyStatus"), t("count")]}>
           {(Object.keys(STATUS_KIND) as Array<keyof typeof STATUS_KIND>).map((status) => (
-            <li key={status} className="flex items-center justify-between gap-3 px-5 py-3">
-              <Status status={STATUS_KIND[status]} label={t(`status.${status}`)} /><span className="font-mono tabular">{summary.statuses[status] ?? 0}</span>
-            </li>
+            <tr key={status}>
+              <th scope="row" className="px-5 py-3 text-start"><Status status={STATUS_KIND[status]} label={t(`status.${status}`)} /></th>
+              <td className="px-5 py-3 font-mono tabular">{summary.statuses[status] ?? 0}</td>
+            </tr>
           ))}
-        </ul>
+        </AdminTable>
       </section>
     </>
   );
