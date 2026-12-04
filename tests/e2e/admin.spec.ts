@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import en from "../../messages/en.json";
 import ur from "../../messages/ur.json";
+import { LOCALE_COOKIE } from "../../src/i18n/routing";
 import { expectNoSeriousA11yViolations, settle, signIn, THEMES, useTheme } from "./helpers";
 
 const t = en.admin;
@@ -17,6 +18,19 @@ test.describe("manual operations", () => {
   test.beforeEach(async ({ context, baseURL }) => {
     await signIn(context, baseURL, "pilot@example.test");
     await context.addCookies([{ name: "khairyat-admin-test-state", value: randomUUID(), url: baseURL! }]);
+  });
+
+  test("the sign-in callback opens the admin overview", async ({ page }) => {
+    await page.goto("/auth/callback?code=mock");
+    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page.getByRole("heading", { name: t.overviewTitle, level: 1 })).toBeVisible();
+  });
+
+  test("an admin revisiting sign-in goes to the overview in their chosen language", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: LOCALE_COOKIE, value: "ur", url: baseURL! }]);
+    await page.goto("/login");
+    await expect(page).toHaveURL(/\/ur\/admin$/);
+    await expect(page.getByRole("heading", { name: ur.admin.overviewTitle, level: 1 })).toBeVisible();
   });
 
   async function advance(page: Page, minutes: number) {

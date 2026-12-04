@@ -6,12 +6,12 @@ import { testAuthEnabled } from "@/lib/auth/test-mode";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { createProductionEngine } from "@/lib/whatsapp/runtime";
 import { uuidPattern } from "@/lib/whatsapp/security";
-import { isAdminEmail } from "./access";
+import { hasAdminAccess } from "./access";
 import { createAdminStore } from "./store";
 
 export const getAdminContext = cache(async () => {
   const session = await getSession();
-  if (!session?.user.emailVerified || !isAdminEmail(session.user.email)) return null;
+  if (!hasAdminAccess(session?.user.email, Boolean(session?.user.emailVerified))) return null;
   if (testAuthEnabled(process.env, (await headers()).get("host"))) {
     if (process.env.E2E_ADMIN_OPS !== "1") return null;
     const id = (await cookies()).get("khairyat-admin-test-state")?.value;
