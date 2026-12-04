@@ -1,31 +1,30 @@
+import { Check, Clock, Minus, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export type StatusKind = "ok" | "warn" | "alert" | "pending";
 
-/** Dot classes per status, shared with the week grid. */
-export const STATUS_DOT: Record<StatusKind, string> = {
-  ok: "bg-ok",
-  warn: "bg-warn-bg",
-  alert: "bg-alert",
-  pending: "border border-border-strong bg-transparent",
+export const STATUS_ICON = { ok: Check, warn: Clock, alert: X, pending: Minus };
+const STATUS_COLOUR = {
+  ok: "text-ok-text",
+  warn: "text-current",
+  alert: "text-alert-text",
+  pending: "text-current",
 };
 
 type StatusProps = {
   status: StatusKind;
-  /** Always shown: status is never colour alone. */
   label: string;
-  /** Optional time, shown in mono, e.g. "09:12". */
   time?: string;
   className?: string;
 };
 
-/** 8px dot + word + mono time, e.g. "● Replied 09:12". */
 export function Status({ status, label, time, className }: StatusProps) {
+  const Icon = STATUS_ICON[status];
   return (
-    <span className={cn("inline-flex items-center gap-2 text-sm text-text", className)} data-status={status}>
-      <span aria-hidden="true" className={cn("size-2 shrink-0 ", STATUS_DOT[status])} />
+    <span className={cn("inline-flex items-center gap-2 text-sm font-bold", className)} data-status={status}>
+      <Icon aria-hidden="true" className={cn("size-4 shrink-0", STATUS_COLOUR[status])} />
       <span>{label}</span>
-      {time && <span className="font-mono tabular text-text-muted">{time}</span>}
+      {time && <span className="font-mono">{time}</span>}
     </span>
   );
 }

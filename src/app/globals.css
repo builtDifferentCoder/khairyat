@@ -12,6 +12,21 @@
 @utility duration-base {
   transition-duration: var(--motion-base);
 }
+@utility rule-control {
+  border-width: var(--border-strong);
+}
+@utility rule-block {
+  border-width: var(--border-block);
+}
+@utility rule-grid {
+  border-width: var(--border-divider);
+}
+@layer base {
+  .lucide {
+    stroke-linecap: square;
+    stroke-width: 2.5;
+  }
+}
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -89,8 +104,8 @@
     letter-spacing: var(--tracking-heading);
   }
   :focus-visible {
-    outline: var(--border-strong) solid var(--k-primary);
-    outline-offset: var(--border-strong);
+    outline: var(--border-divider) solid currentColor;
+    outline-offset: var(--border-divider);
   }
   /* Urdu: Nastaliq for Urdu text, our sans for any Latin mixed in. */
   [lang="ur"],

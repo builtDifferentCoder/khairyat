@@ -16,7 +16,7 @@ describe("Tailwind theme", () => {
       "bg-indigo-700",
       "rounded-xl",
       "shadow-lg",
-      "bg-primary",
+      "bg-brand",
       "text-text-muted",
       "border-border",
       "p-6",
@@ -26,9 +26,9 @@ describe("Tailwind theme", () => {
     for (const banned of [".bg-blue-500", ".text-gray-700", ".bg-indigo-700", ".rounded-xl", ".shadow-lg"]) {
       expect(css).not.toContain(banned);
     }
-    for (const ok of [".bg-primary", ".text-text-muted", ".border-border", ".p-6", ".rounded-md", ".h-control"]) {
+    for (const ok of [".bg-brand", ".text-text-muted", ".border-border", ".p-6", ".rounded-md", ".h-control"]) {
       expect(css).toContain(ok);
     }
-    expect(css).toContain("var(--k-primary)");
+    expect(css).toContain("var(--k-brand)");
   });
 });

@@ -1,53 +1,51 @@
 import { cn } from "@/lib/cn";
-import { STATUS_DOT, type StatusKind } from "./Status";
+import { STATUS_ICON, type StatusKind } from "./Status";
 
 export type WeekCell = {
   key: string;
-  /** Short day name, shown in mono (Mon). */
   day: string;
   status: StatusKind;
-  /** Always shown: status is never colour alone. */
   label: string;
-  /** Mono time, e.g. "09:12". */
   time?: string | null;
+  today?: boolean;
 };
 
 type WeekGridTableProps = {
   cells: ReadonlyArray<WeekCell>;
-  /** e.g. "7/7 replied", shown in mono at the end. */
-  summary: string;
-  /** Accessible name for the list of days. */
+  summary?: string;
   label?: string;
   className?: string;
 };
 
-/**
- * The week grid (DESIGN.md signature component 2): 7 bordered cells (radius none),
- * mono day, status dot + word + mono time, and the summary at the end.
- * Used on the landing page and on the dashboard.
- */
 export function WeekGridTable({ cells, summary, label, className }: WeekGridTableProps) {
   return (
-    <div className={cn("flex flex-col border border-border bg-surface md:flex-row", className)}>
-      <ul aria-label={label} className="grid flex-1 grid-cols-1 md:grid-cols-7">
-        {cells.map(({ key, day, status, label: word, time }) => (
-          <li
-            key={key}
-            data-status={status}
-            className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 md:flex-col md:items-start md:border-e md:border-b-0 md:py-4"
-          >
-            <span className="w-10 font-mono text-sm text-text-muted">{day}</span>
-            <span className="flex flex-1 items-center gap-2 md:flex-col md:items-start">
-              <span className="flex items-center gap-2 text-sm text-text">
-                <span aria-hidden="true" className={cn("size-2 shrink-0 ", STATUS_DOT[status])} />
-                {word}
-              </span>
-              {time && <span className="font-mono text-sm text-text tabular">{time}</span>}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p className="flex items-center px-4 py-4 font-mono text-lg font-medium text-text md:px-6">{summary}</p>
+    <div className={cn("overflow-x-auto rule-grid border-border-strong bg-surface", className)}>
+      <div className="flex">
+        <ul aria-label={label} className="grid min-w-week grow grid-cols-7">
+          {cells.map(({ key, day, status, label: word, time, today }) => {
+            const Icon = STATUS_ICON[status];
+            return (
+              <li
+                key={key}
+                data-status={status}
+                aria-current={today ? "date" : undefined}
+                className={cn(
+                  "flex min-w-24 flex-col border-e-2 border-border-strong p-3 text-sm last:border-e-0",
+                  status === "alert" ? "bg-alert text-text-on-color" : today && "bg-indigo text-text-on-color",
+                )}
+              >
+                <span className="font-bold">{day}</span>
+                <span className="mt-2 font-mono font-bold">{time ?? "??:??"}</span>
+                <span className={cn("flex items-center gap-1 text-xs font-bold", status === "ok" && !today && "text-ok-text")}>
+                  <Icon aria-hidden="true" className="size-3 shrink-0" />
+                  {word}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        {summary && <p className="grid shrink-0 place-items-center border-s-2 border-border-strong bg-ink p-4 font-mono font-bold text-text-on-color">{summary}</p>}
+      </div>
     </div>
   );
 }

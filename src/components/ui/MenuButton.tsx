@@ -108,7 +108,7 @@ export function MenuButton<T extends string>({
           aria-label={label}
           onKeyDown={onMenuKeyDown}
           className={cn(
-            "absolute end-0 z-10 flex min-w-28 flex-col border border-border bg-surface p-1 ",
+            "absolute end-0 z-10 flex min-w-28 flex-col rule-control border-border-strong bg-surface p-1 ",
             placement === "down" ? "top-full mt-1" : "bottom-full mb-1",
           )}
         >

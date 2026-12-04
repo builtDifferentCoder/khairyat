@@ -1,36 +1,16 @@
+import { useLocale } from "next-intl";
 import { cn } from "@/lib/cn";
 
-/** A dotless ı with a madder dot in place of the tittle. */
-function DottedI() {
-  return (
-    <span className="relative inline-block leading-none">
-      {"ı"}
-      <span
-        aria-hidden="true"
-        className="absolute top-logo-dot-top start-1/2 size-logo-dot -translate-x-1/2 bg-brand"
-      />
-    </span>
-  );
-}
-
-/**
- * Wordmark: "khairyat" in Schibsted Grotesk Bold, lowercase, primary colour,
- * with a madder dot replacing the dot of the i. No icon, no emoji.
- * Always rendered LTR, even on RTL pages.
- */
-export function Logo({ className }: { className?: string }) {
+export function Logo({ className, locale }: { className?: string; locale?: string }) {
+  const currentLocale = useLocale();
+  const urdu = (locale ?? currentLocale) === "ur";
   return (
     <span
-      role="img"
-      aria-label="Khairyat"
-      dir="ltr"
-      className={cn("inline-flex items-baseline font-sans font-bold leading-none tracking-heading text-action-text", className)}
+      dir={urdu ? "rtl" : "ltr"}
+      className={cn("inline-flex items-baseline font-display text-2xl tracking-wordmark", className)}
     >
-      <span aria-hidden="true" className="inline-flex items-baseline">
-        {"kha"}
-        <DottedI />
-        {"ryat"}
-      </span>
+      {urdu ? "?????" : "KHAIRYAT"}
+      <span aria-hidden="true" className="text-brand-dot">{"."}</span>
     </span>
   );
 }

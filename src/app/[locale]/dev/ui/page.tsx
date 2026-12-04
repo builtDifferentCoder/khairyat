@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
+import { AjrakBand } from "@/components/ui/AjrakBand";
+import { StatusBlock } from "@/components/ui/StatusBlock";
+import { WeekGridTable } from "@/components/ui/WeekGridTable";
 import { Accordion } from "@/components/ui/Accordion";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -187,6 +190,20 @@ function Panel({ theme }: { theme: "light" | "dark" }) {
           <Status status="pending" label="Check-in sent" time="09:00" />
         </Card>
       </Block>
+
+      <StatusBlock heading="Today" status="ok" label="Replied" time="09:12" />
+      <WeekGridTable
+        cells={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day, index) => ({
+          key: day,
+          day,
+          time: index === 3 ? null : "09:12",
+          status: index === 3 ? "alert" : "ok",
+          label: index === 3 ? "No reply" : "Replied",
+          today: index === 6,
+        }))}
+      />
+      <AjrakBand />
+      <AjrakBand variant="indigo" height="small" />
 
       <Block title="Segmented control and menus">
         <SegmentedDemo />

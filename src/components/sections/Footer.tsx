@@ -6,7 +6,7 @@ import { textLinkClasses } from "@/components/ui/TextLink";
 import { ThemeMenu } from "@/components/ui/ThemeMenu";
 import { Link } from "@/i18n/navigation";
 import { CONTACT_EMAIL } from "@/lib/site";
-import { AjrakBand } from "./AjrakBand";
+import { AjrakBand } from "@/components/ui/AjrakBand";
 
 /** `band` adds the Ajrak band above the footer: once, on public pages only (DESIGN.md). */
 export async function Footer({ band = true, showPreferences = true }: { band?: boolean; showPreferences?: boolean }) {
