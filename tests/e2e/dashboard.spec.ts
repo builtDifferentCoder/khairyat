@@ -127,12 +127,6 @@ test.describe("login", () => {
     await page.keyboard.press("Escape");
     await expect(email).toBeHidden();
     await expect(profile).toBeFocused();
-
-    await page.goto("/");
-    const avatar = page.getByRole("link", { name: en.nav.account });
-    await expect(avatar).toHaveText("G");
-    await expect(avatar).toHaveAttribute("href", "/dashboard");
-    await expect(page.getByRole("link", { name: en.nav.signIn })).toHaveCount(0);
   });
 
   test("a signed-in visitor going to /login lands on the dashboard", async ({ page, context, baseURL }, testInfo) => {

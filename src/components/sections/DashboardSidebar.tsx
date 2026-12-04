@@ -24,7 +24,7 @@ export function DashboardSidebar({ preferences, profile }: { preferences: ReactN
   return (
     <header className="bg-ink text-text-on-color">
       <Container className="flex min-h-header flex-wrap items-center gap-x-6 py-2">
-        <Link href="/" className="me-auto md:me-0"><Logo /></Link>
+        <Link href="/dashboard" className="me-auto md:me-0"><Logo /></Link>
         <button
           type="button"
           aria-label={t("nav")}
