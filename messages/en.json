@@ -302,9 +302,9 @@
     "copyright": "© 2026 Khairyat"
   },
   "notFound": {
-    "title": "We couldn't find that page.",
-    "body": "The link may be old, or the address may have a typo.",
-    "cta": "Go to the home page"
+    "title": "Page not found.",
+    "body": "This page doesn't exist or has moved.",
+    "cta": "Back to the home page"
   },
   "legal": {
     "updated": "Last updated: {date}",

@@ -124,7 +124,8 @@ export const tokens = {
       "block": "30px",
       "status": "48px",
       "closing": "88px",
-      "login-poster": "96px"
+      "login-poster": "96px",
+      "error-poster": "140px"
     },
     "lineHeight": {
       "tight": 1,
