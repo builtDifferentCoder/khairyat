@@ -57,7 +57,7 @@
     "next": "Next",
     "page": "Page {page}",
     "toSend": "To send",
-    "dueCheckins": "Check-ins due in the last 24 hours",
+    "dueCheckins": "Waiting for a reply",
     "emptyQueue": "No WhatsApp messages are waiting to be sent.",
     "manualOff": "The manual queue is off.",
     "emptyCheckins": "No check-ins are due yet.",
@@ -80,7 +80,14 @@
     "help": "Need help",
     "none": "No reply",
     "noReplyRecorded": "No reply recorded. The normal reminder schedule is still active.",
-    "replyFailed": "Could not record this reply. Refresh the page and try again."
+    "replyFailed": "Could not record this reply. Refresh the page and try again.",
+    "waiting": "{date} · {count} waiting",
+    "parent": "Parent",
+    "sent": "Sent",
+    "replyStatus": "Status",
+    "record": "Record reply",
+    "manualCheckin": "Good morning, {name}! How are you today? Reply 1 if you're fine, or 2 if you need help.",
+    "manualAlert": "{name} hasn't replied to today's check-in. Please check on them. When you have, tap: {link}"
   },
   "ack": {
     "title": "{name} hasn't replied today.",

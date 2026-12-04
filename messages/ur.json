@@ -57,7 +57,7 @@
     "next": "Next",
     "page": "Page {page}",
     "toSend": "To send",
-    "dueCheckins": "Check-ins due in the last 24 hours",
+    "dueCheckins": "جواب کا انتظار ہے",
     "emptyQueue": "No WhatsApp messages are waiting to be sent.",
     "manualOff": "The manual queue is off.",
     "emptyCheckins": "No check-ins are due yet.",
@@ -80,7 +80,14 @@
     "help": "Need help",
     "none": "No reply",
     "noReplyRecorded": "No reply recorded. The normal reminder schedule is still active.",
-    "replyFailed": "Could not record this reply. Refresh the page and try again."
+    "replyFailed": "Could not record this reply. Refresh the page and try again.",
+    "waiting": "{date} · {count} منتظر",
+    "parent": "والد یا والدہ",
+    "sent": "بھیجنے کا وقت",
+    "replyStatus": "حالت",
+    "record": "جواب درج کریں",
+    "manualCheckin": "صبح بخیر {name}! آج آپ کیسے ہیں؟ اگر ٹھیک ہیں تو 1 لکھیں اور مدد چاہیے تو 2 لکھیں۔",
+    "manualAlert": "{name} نے آج کے خیریت کے پیغام کا جواب نہیں دیا۔ براہ کرم ان کی خیریت معلوم کریں۔ پھر یہاں دبائیں: {link}"
   },
   "ack": {
     "title": "{name} نے آج جواب نہیں دیا۔",

@@ -1,36 +1,40 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
 import { Container } from "@/components/ui/Container";
 import { Logo } from "@/components/ui/Logo";
-import { Notice } from "@/components/ui/Notice";
+import { LanguageMenu } from "@/components/ui/LanguageMenu";
 import { ThemeMenu } from "@/components/ui/ThemeMenu";
 import { requireAdmin } from "@/lib/admin/session";
 import { AdminNav } from "@/components/sections/AdminNav";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations({ locale: "en", namespace: "admin" });
+export async function generateMetadata({ params }: LayoutProps<"/[locale]/admin">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "admin" });
   return { title: t("title"), robots: { index: false, follow: false }, referrer: "no-referrer" };
 }
 
 async function AdminFrame({ children }: { children: ReactNode }) {
   const { engine } = await requireAdmin();
-  const [t, nav] = await Promise.all([getTranslations({ locale: "en", namespace: "admin" }), getTranslations({ locale: "en", namespace: "nav" })]);
+  const [t, nav] = await Promise.all([getTranslations({ namespace: "admin" }), getTranslations({ namespace: "nav" })]);
   return (
-    <div lang="en" dir="ltr" className="min-h-dvh bg-bg text-text">
+    <div className="min-h-dvh bg-bg-subtle text-text">
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20 focus:bg-surface focus:p-3">{nav("skip")}</a>
-      <header className="border-b border-border bg-surface">
-        <Container className="flex min-h-16 flex-wrap items-center gap-x-6 gap-y-1">
-          <Logo className="text-xl" />
+      <header className="bg-ink text-text-on-color">
+        <Container className="flex min-h-header flex-wrap items-center gap-x-8 gap-y-1">
+          <p className="flex items-baseline gap-2 font-display text-2xl uppercase"><Logo />{t("title")}</p>
           <AdminNav label={t("title")} labels={{ overview: t("overview"), today: t("today"), accounts: t("accounts"), waitlist: t("waitlist") }} />
-          <span className="ms-auto">
+          <span className="ms-auto flex">
+            <LanguageMenu label={nav("language")} compact />
             <ThemeMenu label={nav("appearance")} optionLabels={{ system: nav("themes.system"), light: nav("themes.light"), dark: nav("themes.dark") }} />
           </span>
         </Container>
       </header>
-      <Container className="py-12 md:py-16">
+      {engine.manual && <div className="border-b-2 border-border-strong bg-warn-bg py-3 text-text-on-warning">
+        <Container><strong>{t("manual")}</strong>{" "}{t("manualDescription")}</Container>
+      </div>}
+      <Container className="pb-20 pt-10">
         <main id="admin-main" className="flex flex-col gap-8">
-          {engine.manual && <Notice tone="info"><strong>{t("manual")}</strong><p className="text-text-muted">{t("manualDescription")}</p></Notice>}
           {children}
         </main>
       </Container>
@@ -38,6 +42,8 @@ async function AdminFrame({ children }: { children: ReactNode }) {
   );
 }
 
-export default function AdminLayout({ children }: LayoutProps<"/[locale]/admin">) {
+export default async function AdminLayout({ children, params }: LayoutProps<"/[locale]/admin">) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   return <Suspense fallback={null}><AdminFrame>{children}</AdminFrame></Suspense>;
 }
