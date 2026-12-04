@@ -87,7 +87,8 @@
     "replyStatus": "Status",
     "record": "Record reply",
     "manualCheckin": "Good morning, {name}! How are you today? Reply 1 if you're fine, or 2 if you need help.",
-    "manualAlert": "{name} hasn't replied to today's check-in. Please check on them. When you have, tap: {link}"
+    "manualAlert": "{name} hasn't replied to today's check-in. Please check on them. When you have, tap: {link}",
+    "otherLanguage": "This message is in {language}. Use Copy text or Open WhatsApp to see it."
   },
   "ack": {
     "title": "{name} hasn't replied today.",
@@ -629,5 +630,31 @@
       "confirmLabel": "Type your email address to confirm",
       "submit": "Delete my account"
     }
+  },
+  "dev": {
+    "title": "UI review",
+    "intro": "Every token and component, in light and dark. Hidden in production.",
+    "colours": "Semantic colours",
+    "type": "Type scale",
+    "spacing": "Spacing and radius",
+    "buttons": "Buttons and links",
+    "fields": "Form fields",
+    "cards": "Card, badge, status",
+    "menus": "Segmented control and menus",
+    "accordion": "Accordion",
+    "hover": "Hover",
+    "disabled": "Disabled",
+    "link": "Link as button",
+    "sample": "Body copy with a <link>text link</link> inside it.",
+    "name": "Ayesha Khan",
+    "card": "Card",
+    "badge": "Badge",
+    "sim": "WhatsApp simulator",
+    "start": "Start morning",
+    "restart": "Restart morning",
+    "simTime": "Simulated time <mono>{time}</mono> (Karachi)",
+    "jump": "Jump forward",
+    "minutes": "+{minutes} min",
+    "emailFallback": "Email fallback"
   }
 }

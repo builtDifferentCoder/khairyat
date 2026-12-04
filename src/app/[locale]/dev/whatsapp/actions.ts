@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { simulatorAllowed } from "@/lib/whatsapp/config";
 import { tick } from "@/lib/whatsapp/engine";
 import { MINUTE } from "@/lib/whatsapp/escalation";
@@ -15,7 +16,8 @@ import { processWebhook } from "@/lib/whatsapp/webhook";
 export async function startSimulation() {
   if (!simulatorAllowed()) notFound();
   const jar = await cookies();
-  const simulation = createSimulation(jar.get(simulatorCookie)?.value);
+  const locale = await getLocale();
+  const simulation = createSimulation(jar.get(simulatorCookie)?.value, locale === "ur" ? "ur" : "en");
   if (!simulation) notFound();
   jar.set(simulatorCookie, simulation.id, { path: "/", httpOnly: true, sameSite: "lax" });
   await tick(simulation.engine, simulation.now);

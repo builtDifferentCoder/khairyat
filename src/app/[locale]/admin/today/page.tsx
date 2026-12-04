@@ -38,7 +38,7 @@ export default async function AdminToday() {
               <div className="min-w-0 px-6 py-5 md:col-span-6">
                 <p className="wrap-anywhere text-lg font-bold">{item.name}</p>
                 <p className="text-sm"><bdi className="font-mono">{item.phone}</bdi>{" · "}{languages(item.language)}</p>
-                <p lang={item.language} dir={item.language === "ur" ? "rtl" : "ltr"} className="mt-3 bg-bg-subtle px-4 py-3 text-md whitespace-pre-wrap wrap-anywhere">{item.text}</p>
+                <p className="mt-3 bg-bg-subtle px-4 py-3 text-md whitespace-pre-wrap wrap-anywhere">{item.language === locale ? item.text : t("otherLanguage", { language: languages(item.language) })}</p>
               </div>
               <div className="flex items-center px-6 py-5 md:col-span-4">
                 <ManualSendControls text={item.text} href={whatsappLink(item.phone, item.text)} mark={markManualSent.bind(null, item.id)} labels={sendLabels} />
@@ -50,7 +50,7 @@ export default async function AdminToday() {
       <section className="flex flex-col gap-4">
         <h2 id="admin-replies" className="text-3xl">{t("dueCheckins")}</h2>
         {checkins.length ? (
-          <div className="overflow-x-auto rule-block border-border-strong bg-surface">
+          <div tabIndex={0} role="region" aria-labelledby="admin-replies" className="overflow-x-auto rule-block border-border-strong bg-surface">
             <table aria-labelledby="admin-replies" className="w-full min-w-table text-start text-md">
               <thead className="border-b-2 border-border-strong">
                 <tr>{(["parent", "sent", "replyStatus", "record"] as const).map(key => <th key={key} scope="col" className="px-5 py-3 text-start">{t(key)}</th>)}</tr>

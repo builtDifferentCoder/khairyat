@@ -17,6 +17,7 @@ export function WeekGrid() {
   return (
     <Section id="week" title={t("title")} band>
       <WeekGridTable
+        label={t("label")}
         cells={WEEK.map(({ day, time }) => ({ key: day, day: t(`days.${day}`), status: "ok", label: t("replied"), time }))}
         summary={t("summary")}
       />

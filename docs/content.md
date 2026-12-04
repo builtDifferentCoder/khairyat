@@ -1,4 +1,4 @@
-# Khairyat — Website Copy v2 (English = source language)
+# Khairyat — Website Copy v3 (English = source language)
 
 This file is the source for `messages/en.json`. Use it word for word; don't invent claims, numbers or testimonials. Missing copy → `TODO(copy)`. Other languages are translations of `en.json` (see "Translations" at the end).
 
@@ -24,8 +24,8 @@ This file is the source for `messages/en.json`. Use it word for word; don't inve
 ### Today timeline (hero visual)
 
 - Axis label: Today
-- Marker 1: 09:00 — Check-in sent to Ammi
-- Marker 2: 09:12 — Ammi replied "I'm fine"
+- Marker 1: 09:00 — Check-in sent to Mom
+- Marker 2: 09:12 — Mom replied "I'm fine"
 - Caption under the axis: This is all you see on a good day. One quiet line.
 
 ## 01 How it works
@@ -37,11 +37,10 @@ This file is the source for `messages/en.json`. Use it word for word; don't inve
 ### Chat preview (follows the site language; English shown here)
 
 - Header: Khairyat
-- Incoming, 09:00: Assalam o Alaikum Ammi! How are you today? Tap a button below.
-- Buttons: I'm fine 👍 · Need help
-- Outgoing (parent), 09:12: I'm fine 👍
-- Incoming, 09:12: Thank you Ammi! We've let your children know ❤️
-- Caption: Your parent chooses their language: English, Urdu, and more coming.
+- Incoming, 09:00: Good morning, Mom! How are you today? Tap a button below.
+- Buttons: I'm fine · Need help
+- Outgoing (parent), 09:12: I'm fine
+- Incoming, 09:12: Thank you, Mom! We've let your children know
 
 ## 02 Your week at a glance
 
@@ -62,9 +61,9 @@ This file is the source for `messages/en.json`. Use it word for word; don't inve
 
 ## 04 Pricing
 
-- Heading: Less than a cup of chai a week.
+- Heading: Less than a cup of tea a week.
 - Segmented control: PKR · USD. Helper text: Prices depend on where you pay from, not where your parent lives.
-- Table columns: Basic | Family
+- Plans: Basic | Family
 - Rows:
   - Monthly: Rs 499 | Rs 899 (PKR) · $5.99 | $9.99 (USD)
   - Yearly (2 months free): Rs 4,999 | Rs 8,999 (PKR) · $59 | $99 (USD)
@@ -74,8 +73,8 @@ This file is the source for `messages/en.json`. Use it word for word; don't inve
   - WhatsApp and email alerts: ✓ | ✓
   - Weekly summary for siblings: — | ✓
   - Voice-note check-ins: — | ✓ (coming soon)
-- Button under each column: Join the waitlist
-- Under the table: 7-day free trial. Cancel anytime. In Pakistan, pay by card, JazzCash or Easypaisa.
+- Button on each plan: Join the waitlist
+- Under the plans: 7-day free trial. Cancel anytime. In Pakistan, pay by card, JazzCash or Easypaisa.
 
 ## 05 Questions
 
@@ -90,6 +89,7 @@ This file is the source for `messages/en.json`. Use it word for word; don't inve
 ## Waitlist (section id: waitlist)
 
 - Heading: Be first when we open.
+- Lead: We'll message you on WhatsApp when Khairyat opens.
 - Fields: Your name · Email · Your WhatsApp number · Where you live (Pakistan, UAE, Saudi Arabia, UK, USA, Canada, Other) · Your parent's city
 - Button: Join the waitlist
 - Success: You're on the list. We'll message you on WhatsApp when Khairyat opens.
@@ -175,7 +175,7 @@ Drafted for feature 06 in the same plain voice. Not yet approved. Mirrored in me
 ### Parent form
 
 - name: Your parent's name
-- nameHint: What the message calls them, for example Ammi or Abbu.
+- nameHint: What the message calls them, for example Mom or Dad.
 - whatsapp: Their WhatsApp number
 - whatsappHint: Numbers without a country code are read as Pakistani. Otherwise start with + and the country code.
 - language: Message language
@@ -292,6 +292,25 @@ Drafted for feature 06 in the same plain voice. Not yet approved. Mirrored in me
 
 ---
 
+## Ajrak Bold changes (DRAFT, owner to review)
+
+The Mom and Dad examples, chat preview, waitlist lead and pricing labels above are part of this draft.
+
+- Yearly pricing labels: Rs 4,999/year (2 months free), Rs 8,999/year (2 months free), $59/year (2 months free), $99/year (2 months free).
+- Setup: Back. What Mom will get at 09:00. Your daily check-in is set up. You can change your check-in and contacts any time in Settings. Open the dashboard.
+- Dashboard reminder: If there's still no reply at {time}, you and your siblings get an alert.
+- App footer: Khairyat is not an emergency or medical service. In an emergency, call 1122 in Pakistan or your local emergency number.
+- Alert: Alert · Today {time}. {name} hasn't replied today. The check-in went out at {checkin}. A reminder was scheduled for {reminder}.
+- Alert confirmation: Once you've spoken to them or someone has checked, confirm below. This stops the backup alert at {backup} and tells your siblings. Checked, all good.
+- Alert safety note: Not able to reach them? Khairyat is not an emergency service. In an emergency, call 1122 in Pakistan or your local emergency number.
+- Confirmation complete: Thanks. We've stopped the alerts. The alerts for {name} are closed. Your siblings can see you checked at {time}. The next check-in is tomorrow at {time}. Open the dashboard.
+- Older or urgent alerts: {name} didn't reply to this check-in. {name} asked for help. Once you've spoken to them or someone has checked, confirm below to stop further alerts. The daily check-in is scheduled for {time}.
+- 404: Page not found. This page doesn't exist or has moved. Back to the home page.
+- Legal navigation: On this page.
+- Manual check-in: Good morning, {name}! How are you today? Reply 1 if you're fine, or 2 if you need help.
+- Manual family alert: {name} hasn't replied to today's check-in. Please check on them. When you have, tap: {link}
+- Manual queue: {date} · {count} waiting. Waiting for a reply. Parent, Sent, Status, Record reply. This message is in {language}. Use Copy text or Open WhatsApp to see it.
+
 ## Admin and monitoring
 
 - Navigation: Admin, Overview, Today, Accounts, Waitlist.
@@ -307,7 +326,7 @@ Drafted for feature 06 in the same plain voice. Not yet approved. Mirrored in me
 - `messages/en.json` is the source. Every other locale (`ur`, then `hi`, `pa`, `ar`, …) is a full translation of it with the same keys.
 - **Launch locales:** `en` (default) and `ur`. The agent translates `ur` and marks it `needsReview: true` in `i18n/locales.ts` until the owner confirms that a native speaker has checked it.
 - Reference Urdu for the chat preview (draft; still needs a native speaker's review):
-  - Incoming: السلام علیکم امی! آج آپ کیسی ہیں؟ نیچے بٹن دبا کر بتا دیں۔
-  - Buttons: میں ٹھیک ہوں 👍 · مدد چاہیے
-  - Thank-you: شکریہ امی! آپ کے بچوں کو بتا دیا ہے ❤️
+  - Incoming: صبح بخیر امی! آج آپ کیسی ہیں؟ نیچے کوئی ایک بٹن دبائیں۔
+  - Buttons: میں ٹھیک ہوں · مدد چاہیے
+  - Thank-you: شکریہ امی! ہم نے آپ کے بچوں کو بتا دیا ہے۔
 - Times, prices and numbers stay in Latin digits in every locale.

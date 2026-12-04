@@ -19,7 +19,7 @@ type WeekGridTableProps = {
 
 export function WeekGridTable({ cells, summary, label, className }: WeekGridTableProps) {
   return (
-    <div className={cn("overflow-x-auto rule-grid border-border-strong bg-surface", className)}>
+    <div tabIndex={0} role="region" aria-label={label} className={cn("overflow-x-auto rule-grid border-border-strong bg-surface", className)}>
       <div className="flex">
         <ul aria-label={label} className="grid min-w-week grow grid-cols-7">
           {cells.map(({ key, day, status, label: word, time, today }) => {

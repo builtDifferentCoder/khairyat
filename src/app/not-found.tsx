@@ -1,4 +1,3 @@
-import { NextIntlClientProvider } from "next-intl";
 import { NotFoundView } from "@/components/sections/NotFoundView";
 import en from "../../messages/en.json";
 import { display, mono, sans } from "@/lib/fonts";
@@ -16,9 +15,7 @@ export default function RootNotFound() {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
-        <NextIntlClientProvider locale="en" messages={en}>
-          <NotFoundView />
-        </NextIntlClientProvider>
+        <NotFoundView brand={en.nav.brand} {...en.notFound} />
       </body>
     </html>
   );

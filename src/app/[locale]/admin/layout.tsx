@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]/admin"
 
 async function AdminFrame({ children }: { children: ReactNode }) {
   const { engine } = await requireAdmin();
-  const [t, nav] = await Promise.all([getTranslations({ namespace: "admin" }), getTranslations({ namespace: "nav" })]);
+  const [t, nav] = await Promise.all([getTranslations("admin"), getTranslations("nav")]);
   return (
     <div className="min-h-dvh bg-bg-subtle text-text">
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20 focus:bg-surface focus:p-3">{nav("skip")}</a>

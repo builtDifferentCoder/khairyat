@@ -26,7 +26,7 @@ export default async function Icon() {
           fontFamily: font ? "Anton" : undefined,
         }}
       >
-        {"K"}
+        {"KHAIRYAT".charAt(0)}
         <div
           style={{
             position: "absolute",

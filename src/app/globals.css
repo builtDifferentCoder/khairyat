@@ -69,7 +69,6 @@
     text-underline-offset: var(--spacing-1);
   }
   & strong {
-    color: var(--k-text);
     font-weight: var(--font-weight-semibold);
   }
 }
@@ -125,5 +124,8 @@
     font-variant-numeric: tabular-nums;
     direction: ltr;
     unicode-bidi: isolate;
+  }
+  [lang="ur"] .font-mono {
+    font-family: var(--font-ibm-plex-mono), var(--font-noto-nastaliq-urdu), ui-monospace, monospace;
   }
 }

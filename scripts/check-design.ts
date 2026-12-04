@@ -8,6 +8,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 
 export type Rule = { id: string; message: string; pattern: RegExp; files?: RegExp };
 
@@ -65,7 +66,7 @@ export const RULES: Rule[] = [
   {
     id: "radius",
     message: "Only square corners are allowed.",
-    pattern: /(?<![\w-])rounded(?:-(?!none\b|0\b)[\w-]+)?(?![\w-])|\bborder(?:-radius|-\w+-radius)\s*:\s*(?!0(?:px)?\s*[;}])[^;}]+|\bborderRadius\s*:\s*(?!0\s*[,}])[^,}]+/g,
+    pattern: /(?<![\w-])rounded(?:-(?!none\b|0\b)[\w-]+)?(?![\w-])|\bborder(?:-radius|-\w+-radius)\s*:\s*(?!0(?:px)?\s*(?:[;}]|$))[^;}]+|\bborderRadius\s*:\s*(?!0\s*(?:[,}]|$))[^,}]+/g,
   },
   {
     id: "shadow-or-blur",
@@ -112,12 +113,51 @@ export const RULES: Rule[] = [
     pattern: /\b(?:revolutioni[sz]e\w*|seamless\w*|unlock\w*|empower\w*|reimagined|AI-powered|peace of mind)\b/gi,
     files: /\.(tsx|jsx|mdx?|json)$/,
   },
+  {
+    id: "emoji",
+    message: "Use a Lucide icon or a plain text mark.",
+    pattern: /\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F/gu,
+  },
+  {
+    id: "mixed-language",
+    message: "Keep English copy in English.",
+    pattern: /\p{Script=Arabic}|\b(?:Ammi|Abbu|Assalam|chai)\b/giu,
+    files: /^messages\/en\.json$/,
+  },
 ];
 
 export type Finding = { file: string; line: number; rule: string; message: string; match: string };
 
-export function checkSource(file: string, source: string, rules: Rule[] = RULES): Finding[] {
+const COPY_ATTRIBUTES = new Set(["alt", "aria-label", "error", "heading", "hint", "label", "placeholder", "title"]);
+
+function checkJsxCopy(file: string, source: string): Finding[] {
+  if (!/^src\/(?:app|components)\/.*\.(?:tsx|jsx)$/.test(file)) return [];
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const findings: Finding[] = [];
+
+  function inspect(node: ts.Node) {
+    const value = ts.isJsxText(node) ? node.text
+      : ts.isJsxAttribute(node) && COPY_ATTRIBUTES.has(node.name.getText(tree)) && node.initializer && ts.isStringLiteral(node.initializer)
+        ? node.initializer.text
+        : ts.isJsxExpression(node) && node.expression && ts.isStringLiteral(node.expression) && !ts.isJsxAttribute(node.parent)
+          ? node.expression.text
+          : "";
+    const match = value.trim();
+    if (/\p{L}/u.test(match) && !/^(?:Khairyat|KHAIRYAT|خیریت)$/.test(match)) {
+      findings.push({
+        file, line: tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1,
+        rule: "jsx-copy", message: "Put user-facing copy in the locale messages.", match,
+      });
+    }
+    ts.forEachChild(node, inspect);
+  }
+
+  inspect(tree);
+  return findings;
+}
+
+export function checkSource(file: string, source: string, rules: Rule[] = RULES): Finding[] {
+  const findings = checkJsxCopy(file, source);
   const lines = source.split(/\r?\n/);
   for (const rule of rules) {
     if (rule.files && !rule.files.test(file)) continue;
