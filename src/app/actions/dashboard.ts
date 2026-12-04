@@ -2,6 +2,7 @@
 
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
+import { hasAdminAccess } from "@/lib/admin/access";
 import { getSession, type Session } from "@/lib/auth/session";
 import type { FormState } from "@/lib/dashboard/form-state";
 import {
@@ -21,6 +22,9 @@ import {
 async function requireSession(): Promise<Session> {
   const session = await getSession();
   if (!session) redirect({ href: "/login", locale: await getLocale() });
+  if (session && hasAdminAccess(session.user.email, Boolean(session.user.emailVerified))) {
+    redirect({ href: "/admin", locale: await getLocale() });
+  }
   return session as Session;
 }
 

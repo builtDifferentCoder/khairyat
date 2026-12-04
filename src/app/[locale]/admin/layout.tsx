@@ -7,6 +7,8 @@ import { LanguageMenu } from "@/components/ui/LanguageMenu";
 import { ThemeMenu } from "@/components/ui/ThemeMenu";
 import { requireAdmin } from "@/lib/admin/session";
 import { AdminNav } from "@/components/sections/AdminNav";
+import { DashboardProfile } from "@/components/sections/DashboardProfile";
+import { Link } from "@/i18n/navigation";
 
 export async function generateMetadata({ params }: LayoutProps<"/[locale]/admin">): Promise<Metadata> {
   const { locale } = await params;
@@ -22,12 +24,13 @@ async function AdminFrame({ children }: { children: ReactNode }) {
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20 focus:bg-surface focus:p-3">{nav("skip")}</a>
       <header className="bg-ink text-text-on-color">
         <Container className="flex min-h-header flex-wrap items-center gap-x-8 gap-y-1">
-          <p className="flex items-baseline gap-2 font-display text-2xl uppercase"><Logo />{t("title")}</p>
+          <Link href="/admin" className="flex items-baseline gap-2 font-display text-2xl uppercase"><Logo />{t("title")}</Link>
           <AdminNav label={t("title")} labels={{ overview: t("overview"), today: t("today"), accounts: t("accounts"), waitlist: t("waitlist") }} />
-          <span className="ms-auto flex">
+          <div className="ms-auto flex">
             <LanguageMenu label={nav("language")} compact />
             <ThemeMenu label={nav("appearance")} optionLabels={{ system: nav("themes.system"), light: nav("themes.light"), dark: nav("themes.dark") }} />
-          </span>
+            <DashboardProfile />
+          </div>
         </Container>
       </header>
       {engine.manual && <div className="border-b-2 border-border-strong bg-warn-bg py-3 text-text-on-warning">

@@ -41,6 +41,7 @@ describe("dashboard server actions", () => {
   });
   afterEach(() => {
     session = null;
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
 
@@ -53,6 +54,17 @@ describe("dashboard server actions", () => {
     const s = await signIn();
     expect(await actions.choosePlan(idle, form({ plan: "family" }))).toMatchObject({ status: "saved" });
     expect((await s.store.getAccount())?.plan).toBe("family");
+  });
+
+  it("redirects a verified admin before a stale customer form can delete their account", async () => {
+    const s = await signIn();
+    vi.stubEnv("ADMIN_EMAILS", s.user.email);
+    s.user.emailVerified = true;
+    const deleteAccount = vi.spyOn(s.store, "deleteAccount");
+
+    await expect(actions.deleteAccount(idle, form({ confirm: s.user.email }))).rejects.toThrow("NEXT_REDIRECT");
+    expect(redirect).toHaveBeenCalledWith({ href: "/admin", locale: "en" });
+    expect(deleteAccount).not.toHaveBeenCalled();
   });
 
   it("stay on onboarding step 3 after adding a contact there", async () => {
