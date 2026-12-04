@@ -30,7 +30,7 @@ export async function Nav({ onHome = false }: { onHome?: boolean }) {
           <Logo className="text-2xl" />
         </Link>
         <nav aria-label={t("main")} className="flex min-w-0 items-center gap-1 md:gap-2">
-          <ul className={onHome ? "me-4 hidden items-center gap-6 lg:flex" : "me-4 hidden items-center gap-6 md:flex"}>
+          {onHome && <ul className="me-4 hidden items-center gap-6 lg:flex">
             {LINKS.map(({ hash, key }) => (
               <li key={key}>
                 <a href={href(hash)} className="text-md font-medium hover:underline">
@@ -38,13 +38,13 @@ export async function Nav({ onHome = false }: { onHome?: boolean }) {
                 </a>
               </li>
             ))}
-          </ul>
+          </ul>}
           {onHome && (
             <Suspense fallback={<SignInLink label={t("signIn")} />}>
               <AccountNav signInLabel={t("signIn")} />
             </Suspense>
           )}
-          <div className="hidden md:block">
+          <div className={onHome ? "hidden md:block" : undefined}>
             <ButtonLink href={href("#waitlist")} variant="brand">{t("cta")}</ButtonLink>
           </div>
         </nav>
