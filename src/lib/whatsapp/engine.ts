@@ -22,6 +22,14 @@ export type Reply = { id: string; checkinId: string; phone: string; answer: "fin
 export type Event = { event_key: string; direction: "in" | "out"; wa_message_id: string | null; raw_payload: unknown; cost_usd: number | null };
 export type Completion = { delivery?: Delivery; retryAt?: string; fallBack?: boolean; error?: string; queued?: true };
 
+export type AckDetails = {
+  sentAt: string | null;
+  scheduledAt: string;
+  alertAt: string | null;
+  needsHelp: boolean;
+  parent: Pick<ParentWithContacts, "name" | "timezone" | "checkin_time" | "reminder_after_min" | "backup_after_min">;
+};
+
 export interface EngineStore {
   listParents(): Promise<ParentWithContacts[]>;
   parentForCheckin(id: string): Promise<ParentWithContacts | null>;
@@ -35,7 +43,7 @@ export interface EngineStore {
   reply(reply: Reply, receivedAt: string): Promise<boolean>;
   log(event: Event): Promise<void>;
   deliveryStatus(event: Event, failed: boolean, now: string): Promise<void>;
-  canAck(alertId: string): Promise<boolean>;
+  ackDetails(alertId: string): Promise<AckDetails | null>;
   ack(alertId: string, now: string): Promise<boolean>;
 }
 

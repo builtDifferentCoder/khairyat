@@ -1,6 +1,6 @@
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
 import type { ParentWithContacts } from "@/lib/dashboard/types";
-import type { EngineStore, Job } from "./engine";
+import type { AckDetails, EngineStore, Job } from "./engine";
 
 const parentFields = "id,name,active,whatsapp_number,language,timezone,checkin_time,reminder_after_min,alert_after_min,backup_after_min,contacts(id,name,whatsapp_number,email,escalation_order)";
 
@@ -62,8 +62,24 @@ export function createEngineStore(db: SupabaseClient, manual = false): EngineSto
       checked(await db.rpc("wa_delivery_status", { p_key: event.event_key, p_message: event.wa_message_id,
         p_payload: event.raw_payload, p_cost: event.cost_usd, p_failed: failed, p_now: now }));
     },
-    async canAck(alertId) {
-      return !!checked(await db.from("alerts").select("id").eq("id", alertId).is("acknowledged_at", null).maybeSingle());
+    async ackDetails(alertId) {
+      const row = checked(await db.from("alerts")
+        .select("sent_at,checkin:checkins!inner(sent_at,scheduled_at,status,parent:parents!inner(name,timezone,checkin_time,reminder_after_min,backup_after_min))")
+        .eq("id", alertId).is("acknowledged_at", null).maybeSingle());
+      if (!row) return null;
+      const checkin = row.checkin as unknown as {
+        sent_at: string | null;
+        scheduled_at: string;
+        status: string;
+        parent: AckDetails["parent"];
+      };
+      return {
+        sentAt: checkin.sent_at,
+        scheduledAt: checkin.scheduled_at,
+        alertAt: row.sent_at,
+        needsHelp: checkin.status === "needs_help",
+        parent: checkin.parent,
+      };
     },
     async ack(alertId, now) {
       return checked(await db.rpc("wa_ack", { p_id: alertId, p_now: now }));

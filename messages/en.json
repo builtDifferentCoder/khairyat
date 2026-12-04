@@ -83,13 +83,24 @@
     "replyFailed": "Could not record this reply. Refresh the page and try again."
   },
   "ack": {
-    "title": "Have you checked in?",
-    "body": "Confirm after you’ve reached out and checked that all is well.",
+    "title": "{name} hasn't replied today.",
+    "body": "The check-in went out at <mono>{checkin}</mono>. A reminder was scheduled for <mono>{reminder}</mono>.",
     "confirm": "Checked, all good",
-    "confirmedTitle": "Thanks for checking in",
-    "confirmedBody": "We’ve recorded your confirmation. Khairyat will stop sending follow-up reminders for this check-in.",
+    "confirmedTitle": "Thanks. We've stopped the alerts.",
+    "confirmedBody": "The alerts for {name} are closed. Your siblings can see you checked at <mono>{time}</mono>.",
     "unavailableTitle": "This link is no longer available",
-    "unavailableBody": "It may have expired or already been used. You can still reach out directly."
+    "unavailableBody": "It may have expired or already been used. You can still reach out directly.",
+    "metaTitle": "Khairyat check-in",
+    "earlierTitle": "{name} didn't reply to this check-in.",
+    "helpTitle": "{name} asked for help.",
+    "alert": "Alert",
+    "eyebrow": "Alert · Today {time}",
+    "instruction": "Once you've spoken to them or someone has checked, confirm below. This stops the backup alert at <mono>{backup}</mono> and tells your siblings.",
+    "instructionSimple": "Once you've spoken to them or someone has checked, confirm below to stop further alerts.",
+    "notice": "<b>Not able to reach them?</b> Khairyat is not an emergency service. In an emergency, call 1122 in Pakistan or your local emergency number.",
+    "next": "The next check-in is tomorrow at <mono>{time}</mono>.",
+    "daily": "The daily check-in is scheduled for <mono>{time}</mono>.",
+    "dashboard": "Open the dashboard"
   },
   "meta": {
     "title": "Khairyat — A daily WhatsApp check-in for parents who live alone",
