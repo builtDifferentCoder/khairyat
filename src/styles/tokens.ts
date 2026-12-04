@@ -123,7 +123,8 @@ export const tokens = {
       "ack-done": "56px",
       "block": "30px",
       "status": "48px",
-      "closing": "88px"
+      "closing": "88px",
+      "login-poster": "96px"
     },
     "lineHeight": {
       "tight": 1,

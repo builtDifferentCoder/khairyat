@@ -7,7 +7,8 @@ import { CONTACT_EMAIL } from "@/lib/site";
 import { AjrakBand } from "@/components/ui/AjrakBand";
 
 /** `band` adds the Ajrak band above the footer: once, on public pages only (DESIGN.md). */
-export async function Footer({ band = true, showPreferences = true }: { band?: boolean; showPreferences?: boolean }) {
+export async function Footer({ band = true, showPreferences = true, app = false }: { band?: boolean; showPreferences?: boolean; app?: boolean }) {
+  const appCopy = await getTranslations("app");
   const t = await getTranslations("footer");
   const nav = await getTranslations("nav");
 
@@ -24,12 +25,12 @@ export async function Footer({ band = true, showPreferences = true }: { band?: b
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className={textLinkClasses}>
+                <Link href="/terms" className="hover:underline">
                   {t("terms")}
                 </Link>
               </li>
               <li>
-                <a href={`mailto:${CONTACT_EMAIL}`} className={textLinkClasses}>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="hover:underline">
                   {CONTACT_EMAIL}
                 </a>
               </li>
@@ -49,7 +50,7 @@ export async function Footer({ band = true, showPreferences = true }: { band?: b
               </div>
             )}
           </div>
-          <p>{t("notEmergency")}{" "}{t("copyright")}</p>
+          <p>{app ? appCopy("emergency") : t("notEmergency")}{" "}{t("copyright")}</p>
         </Container>
       </div>
     </footer>
