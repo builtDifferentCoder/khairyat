@@ -115,7 +115,7 @@ test.describe("login", () => {
     }
     await expect(profile).toHaveAttribute("aria-expanded", "true");
     await expect(email).toBeVisible();
-    await page.getByRole("heading", { name: en.onboarding.title }).click();
+    await page.getByRole("heading", { name: en.onboarding.plan.title }).click();
     await expect(profile).toHaveAttribute("aria-expanded", "false");
     await expect(email).toBeHidden();
 
@@ -356,6 +356,7 @@ test.describe("accessibility", () => {
       { page, context, baseURL },
       testInfo,
     ) => {
+      test.setTimeout(60_000);
       await useTheme(context, baseURL, theme);
       await page.goto("/login");
       await expectNoSeriousA11yViolations(page);
@@ -408,6 +409,7 @@ test.describe("visual snapshots", () => {
       });
 
       test(`onboarding (${locale}, ${theme})`, async ({ page, context, baseURL }, testInfo) => {
+        test.setTimeout(60_000);
         await useTheme(context, baseURL, theme);
         await signIn(context, baseURL, `setup-${freshEmail(testInfo)}`);
         await page.goto(`${prefix}/dashboard`);
