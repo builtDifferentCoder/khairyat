@@ -122,12 +122,14 @@ export const tokens = {
       "hero-mobile": "52px",
       "ack-done": "56px",
       "block": "30px",
-      "status": "48px"
+      "status": "48px",
+      "closing": "88px"
     },
     "lineHeight": {
       "tight": 1,
       "normal": 1.55,
-      "nastaliq": 1.8
+      "nastaliq": 1.8,
+      "poster": 0.95
     },
     "tracking": {
       "heading": "0",
@@ -147,8 +149,11 @@ export const tokens = {
     "8": "32px",
     "10": "40px",
     "12": "48px",
+    "14": "56px",
     "16": "64px",
+    "18": "72px",
     "20": "80px",
+    "22": "88px",
     "24": "96px",
     "28": "112px"
   },

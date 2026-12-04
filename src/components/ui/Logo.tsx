@@ -1,15 +1,13 @@
-import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
-export function Logo({ className, locale }: { className?: string; locale?: string }) {
-  const currentLocale = useLocale();
-  const urdu = (locale ?? currentLocale) === "ur";
+export function Logo({ className }: { className?: string }) {
+  const t = useTranslations("nav");
   return (
     <span
-      dir={urdu ? "rtl" : "ltr"}
       className={cn("inline-flex items-baseline font-display text-2xl tracking-wordmark", className)}
     >
-      {urdu ? "?????" : "KHAIRYAT"}
+      {t("brand")}
       <span aria-hidden="true" className="text-brand-dot">{"."}</span>
     </span>
   );

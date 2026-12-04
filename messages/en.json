@@ -111,6 +111,11 @@
       "system": "System",
       "light": "Light",
       "dark": "Dark"
+    },
+    "brand": "KHAIRYAT",
+    "languageNames": {
+      "en": "English",
+      "ur": "Urdu"
     }
   },
   "hero": {
@@ -121,8 +126,8 @@
     "small": "7 days free. Nothing for your parent to install.",
     "timeline": {
       "axis": "Today",
-      "sent": "Check-in sent to Ammi",
-      "replied": "Ammi replied \"I'm fine\"",
+      "sent": "Check-in sent to Mom",
+      "replied": "Mom replied \"I'm fine\"",
       "caption": "This is all you see on a good day. One quiet line."
     }
   },
@@ -144,12 +149,11 @@
     },
     "chat": {
       "header": "Khairyat",
-      "incoming": "Assalam o Alaikum Ammi! How are you today? Tap a button below.",
-      "ok": "I'm fine 👍",
+      "incoming": "Good morning, Mom! How are you today? Tap a button below.",
+      "ok": "I'm fine",
       "help": "Need help",
-      "outgoing": "I'm fine 👍",
-      "thanks": "Thank you Ammi! We've let your children know ❤️",
-      "caption": "Your parent chooses their language: English, Urdu, and more coming."
+      "outgoing": "I'm fine",
+      "thanks": "Thank you, Mom! We've let your children know."
     }
   },
   "week": {
@@ -172,7 +176,7 @@
     "label": "When there's no reply",
     "title": "Silence doesn't go unnoticed.",
     "steps": {
-      "sent": "Check-in sent",
+      "sent": "Check-in sent.",
       "reminder": "No reply. A gentle reminder goes to your parent.",
       "alert": "Still nothing. You and your siblings get a WhatsApp alert and an email.",
       "backup": "No one has confirmed. Your backup contact, a neighbour or relative nearby, is alerted."
@@ -182,7 +186,7 @@
   },
   "pricing": {
     "label": "Pricing",
-    "title": "Less than a cup of chai a week.",
+    "title": "Less than a cup of tea a week.",
     "currency": "Currency",
     "helper": "Prices depend on where you pay from, not where your parent lives.",
     "plan": "Plan",
@@ -203,7 +207,12 @@
     "notIncluded": "Not included",
     "cta": "Join the waitlist",
     "ctaPlan": "Join the waitlist for {plan}",
-    "footnote": "7-day free trial. Cancel anytime. In Pakistan, pay by card, JazzCash or Easypaisa."
+    "footnote": "7-day free trial. Cancel anytime. In Pakistan, pay by card, JazzCash or Easypaisa.",
+    "period": {
+      "monthly": "/month",
+      "yearly": "/year (2 months free)"
+    },
+    "coverage": "{parents, plural, one {# parent} other {# parents}} · {contacts} alert contacts"
   },
   "faq": {
     "label": "Questions",
@@ -268,10 +277,11 @@
       "whatsapp": "Please enter a WhatsApp number, including the country code if you live outside Pakistan.",
       "country": "Please choose where you live.",
       "city": "Please enter your parent's city."
-    }
+    },
+    "lead": "We'll message you on WhatsApp when Khairyat opens."
   },
   "closing": {
-    "title": "Tomorrow at 09:00, know they're okay.",
+    "title": "Tomorrow at <mono>09:00</mono>, know they're okay.",
     "cta": "Join the waitlist"
   },
   "footer": {
@@ -432,7 +442,8 @@
     "profile": "Your account",
     "sidebar": "Sidebar",
     "loading": "Loading…",
-    "error": "Something went wrong. Please try again in a minute."
+    "error": "Something went wrong. Please try again in a minute.",
+    "emergency": "Khairyat is not an emergency or medical service. In an emergency, call 1122 in Pakistan or your local emergency number."
   },
   "onboarding": {
     "title": "Let's set up the daily check-in",

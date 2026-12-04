@@ -1,18 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { AccountAvatar } from "@/components/ui/AccountAvatar";
-import { ButtonLink } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
 import { getPageSession } from "@/lib/auth/session";
 
 export function SignInLink({ label }: { label: string }) {
   return (
-    <ButtonLink
-      href="/login"
-      variant="secondary"
-      className="h-auto! min-h-control min-w-0 px-2! py-1 text-center text-sm! md:whitespace-nowrap md:px-3!"
-    >
+    <Link href="/login" className="inline-flex min-h-control items-center px-2 text-sm font-medium hover:underline">
       {label}
-    </ButtonLink>
+    </Link>
   );
 }
 

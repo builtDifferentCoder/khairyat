@@ -1,8 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Container } from "@/components/ui/Container";
 import { LanguageMenu } from "@/components/ui/LanguageMenu";
-import { Logo } from "@/components/ui/Logo";
-import { textLinkClasses } from "@/components/ui/TextLink";
 import { ThemeMenu } from "@/components/ui/ThemeMenu";
 import { Link } from "@/i18n/navigation";
 import { CONTACT_EMAIL } from "@/lib/site";
@@ -14,17 +12,14 @@ export async function Footer({ band = true, showPreferences = true }: { band?: b
   const nav = await getTranslations("nav");
 
   return (
-    <footer className="bg-bg">
+    <footer className="bg-ink text-text-on-color">
       {band && <AjrakBand />}
       <div className="border-t border-border">
-        <Container className="flex flex-col gap-6 py-12 text-sm text-text-muted">
+        <Container className="flex flex-col gap-6 py-12 text-sm">
           <div className="flex flex-wrap items-center justify-between gap-6">
             <ul className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <li>
-                <Logo className="text-lg" />
-              </li>
-              <li>
-                <Link href="/privacy" className={textLinkClasses}>
+                <Link href="/privacy" className="hover:underline">
                   {t("privacy")}
                 </Link>
               </li>
@@ -54,8 +49,7 @@ export async function Footer({ band = true, showPreferences = true }: { band?: b
               </div>
             )}
           </div>
-          <p className="font-medium text-text">{t("notEmergency")}</p>
-          <p>{t("copyright")}</p>
+          <p>{t("notEmergency")}{" "}{t("copyright")}</p>
         </Container>
       </div>
     </footer>

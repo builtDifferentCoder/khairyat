@@ -39,8 +39,9 @@ export function WaitlistForm({ action = joinWaitlist }: { action?: WaitlistActio
   }
 
   return (
-    <Section id="waitlist" title={t("title")} band>
-      <div className="max-w-text">
+    <Section id="waitlist" title={t("title")} band className="grid gap-x-10 md:grid-cols-5" headingClassName="md:col-span-2">
+      <p className="mb-6 text-lg md:col-span-2 md:col-start-1">{t("lead")}</p>
+      <div className="md:col-span-3 md:col-start-3 md:row-span-2 md:row-start-1">
         {state.status === "success" ? (
           <p role="status" className="flex items-start gap-3 border border-border bg-surface p-6 text-text">
             <CircleCheck aria-hidden="true" strokeWidth={1.5} className="mt-1 size-5 shrink-0 text-ok-text" />
@@ -53,10 +54,10 @@ export function WaitlistForm({ action = joinWaitlist }: { action?: WaitlistActio
             noValidate
             action={formAction}
             onSubmit={onSubmit}
-            className="flex flex-col gap-6"
+            className="grid gap-5 md:grid-cols-2"
           >
             {notice && (
-              <p role="alert" className="flex items-start gap-3 border-s-2 border-alert ps-4 text-text">
+              <p role="alert" className="flex items-start gap-3 border-s-2 border-alert ps-4 text-text md:col-span-2">
                 <CircleAlert aria-hidden="true" strokeWidth={1.5} className="mt-1 size-4 shrink-0 text-alert-text" />
                 {notice}
               </p>
@@ -106,7 +107,7 @@ export function WaitlistForm({ action = joinWaitlist }: { action?: WaitlistActio
               <label htmlFor={HONEYPOT}>{t("honeypot")}</label>
               <input id={HONEYPOT} name={HONEYPOT} type="text" tabIndex={-1} autoComplete="off" />
             </div>
-            <Button type="submit" className="self-start" disabled={pending}>
+            <Button type="submit" variant="brand" className="self-end" disabled={pending}>
               {t("cta")}
             </Button>
           </form>

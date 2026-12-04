@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { cn } from "@/lib/cn";
 
-const HEIGHT = { small: "h-band-small", medium: "h-band", large: "h-band-large" };
+const HEIGHT = { small: "h-band-small", medium: "h-band", large: "h-band-large", hero: "h-band-large md:h-hero-band" };
 
 type AjrakBandProps = {
   variant?: "dark" | "indigo";
@@ -14,7 +14,7 @@ export function AjrakBand({ variant = "dark", height = "medium" }: AjrakBandProp
   return (
     <svg aria-hidden="true" className={cn("block w-full", HEIGHT[height])}>
       <defs>
-        <pattern id={id} width="40" height="40" patternUnits="userSpaceOnUse">
+        <pattern id={id} width="40" height="40" patternUnits="userSpaceOnUse" patternTransform={height === "hero" ? "scale(2)" : undefined}>
           <rect width="40" height="40" className={indigo ? "fill-indigo" : "fill-pattern-ink"} />
           <rect x="8" y="8" width="24" height="24" transform="rotate(45 20 20)" className={indigo ? "fill-pattern-ink" : "fill-brand"} />
           <rect x="14" y="14" width="12" height="12" transform="rotate(45 20 20)" className={indigo ? "fill-brand" : "fill-indigo"} />

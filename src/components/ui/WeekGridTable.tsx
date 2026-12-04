@@ -35,7 +35,7 @@ export function WeekGridTable({ cells, summary, label, className }: WeekGridTabl
                 )}
               >
                 <span className="font-bold">{day}</span>
-                <span className="mt-2 font-mono font-bold">{time ?? "??:??"}</span>
+                <span className="mt-2 font-mono font-bold">{time ?? "––:––"}</span>
                 <span className={cn("flex items-center gap-1 text-xs font-bold", status === "ok" && !today && "text-ok-text")}>
                   <Icon aria-hidden="true" className="size-3 shrink-0" />
                   {word}

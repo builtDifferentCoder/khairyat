@@ -158,9 +158,11 @@
   --text-ack-done: 56px;
   --text-block: 30px;
   --text-status: 48px;
+  --text-closing: 88px;
   --leading-tight: 1;
   --leading-normal: 1.55;
   --leading-nastaliq: 1.8;
+  --leading-poster: 0.95;
   --tracking-heading: 0;
   --tracking-normal: 0;
   --tracking-wordmark: 1px;
@@ -175,8 +177,11 @@
   --spacing-8: 32px;
   --spacing-10: 40px;
   --spacing-12: 48px;
+  --spacing-14: 56px;
   --spacing-16: 64px;
+  --spacing-18: 72px;
   --spacing-20: 80px;
+  --spacing-22: 88px;
   --spacing-24: 96px;
   --spacing-28: 112px;
   --spacing-control: 48px;
@@ -187,6 +192,9 @@
   --spacing-manual-time: 120px;
   --spacing-table: 780px;
   --spacing-week: 672px;
+  --spacing-hero-band: 300px;
+  --spacing-hero-copy: 540px;
+  --spacing-closing: 1000px;
   --radius-none: 0px;
   --border-hairline: 1px;
   --border-divider: 2px;
