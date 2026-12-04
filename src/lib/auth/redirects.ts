@@ -17,6 +17,10 @@ export function pageUrl(origin: string, locale: string, path: string, search?: R
   return url;
 }
 
+export function signedInPath(isAdmin: boolean) {
+  return isAdmin ? "/admin" : "/dashboard";
+}
+
 /** Login page states passed in the URL. */
 export const LOGIN_ERRORS = ["link", "unavailable"] as const;
 export type LoginUrlError = (typeof LOGIN_ERRORS)[number];

@@ -5,7 +5,8 @@ import { TEST_USER_COOKIE, testAuthEnabled, testUserFromCookie } from "./lib/aut
 import { supabasePublicEnv } from "./lib/supabase/config";
 import { DEFAULT_LOCALE, LOCALE_CODES } from "./i18n/locales";
 import { LOCALE_COOKIE, routing } from "./i18n/routing";
-import { isAdminEmail } from "./lib/admin/access";
+import { hasAdminAccess } from "./lib/admin/access";
+import { signedInPath } from "./lib/auth/redirects";
 
 const intl = createMiddleware(routing);
 
@@ -27,15 +28,15 @@ function localized(locale: string | null, path: string): string {
  * Who is signed in, for routing decisions only. Also refreshes the Supabase session
  * cookies onto `response` (pages re-check the user themselves before showing data).
  */
-async function signedIn(request: NextRequest, response: NextResponse, isLogin: boolean, admin = false): Promise<boolean> {
+async function routingSession(request: NextRequest, response: NextResponse, checkIdentity: boolean): Promise<{ isAdmin: boolean } | null> {
   if (testAuthEnabled(process.env, request.headers.get("host"))) {
     const user = testUserFromCookie(request.cookies.get(TEST_USER_COOKIE)?.value);
-    return admin ? process.env.E2E_ADMIN_OPS === "1" && isAdminEmail(user?.email) : user !== null;
+    return user ? { isAdmin: hasAdminAccess(user.email, process.env.E2E_ADMIN_OPS === "1") } : null;
   }
   const env = supabasePublicEnv();
-  if (!env) return false;
+  if (!env) return null;
   // No Supabase cookie at all: nobody is signed in, and no network call is needed.
-  if (!request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) return false;
+  if (!request.cookies.getAll().some((c) => c.name.startsWith("sb-"))) return null;
   const supabase = createServerClient(env.url, env.anonKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
@@ -45,13 +46,14 @@ async function signedIn(request: NextRequest, response: NextResponse, isLogin: b
       },
     },
   });
-  if (isLogin || admin) {
+  if (checkIdentity) {
     // The login redirect needs a fresh user check so a revoked session can sign in again.
     const { data } = await supabase.auth.getUser();
-    return admin ? Boolean(data.user?.email_confirmed_at && isAdminEmail(data.user.email)) : data.user !== null;
+    const user = data.user;
+    return user ? { isAdmin: hasAdminAccess(user.email, Boolean(user.email_confirmed_at)) } : null;
   }
   const { data } = await supabase.auth.getClaims();
-  return Boolean(data?.claims.sub);
+  return data?.claims.sub ? { isAdmin: false } : null;
 }
 
 function redirectKeepingCookies(request: NextRequest, from: NextResponse, path: string): NextResponse {
@@ -91,13 +93,13 @@ export default async function proxy(request: NextRequest) {
 
   // Refresh before the locale rewrite so server components receive the updated request cookies.
   const refreshed = NextResponse.next();
-  const user = await signedIn(request, refreshed, isLogin, admin);
-  if (admin && !user) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "private, no-store" } });
+  const user = await routingSession(request, refreshed, isLogin || admin);
+  if (admin && !user?.isAdmin) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "private, no-store" } });
   const response = intl(request);
   for (const cookie of refreshed.cookies.getAll()) response.cookies.set(cookie);
   response.headers.set("Cache-Control", "private, no-store");
   if (isPrivate && !user) return redirectKeepingCookies(request, response, localized(locale, "/login"));
-  if (isLogin && user) return redirectKeepingCookies(request, response, localized(locale, "/dashboard"));
+  if (isLogin && user) return redirectKeepingCookies(request, response, localized(locale, signedInPath(user.isAdmin)));
   return response;
 }
 
