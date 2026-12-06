@@ -1,6 +1,6 @@
 import { NotFoundView } from "@/components/sections/NotFoundView";
 import en from "../../messages/en.json";
-import { display, mono, sans } from "@/lib/fonts";
+import { display, sans } from "@/lib/fonts";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -10,7 +10,7 @@ import "./globals.css";
  */
 export default function RootNotFound() {
   return (
-    <html lang="en" data-theme="system" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" data-theme="system" suppressHydrationWarning className={`${display.variable} ${sans.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
