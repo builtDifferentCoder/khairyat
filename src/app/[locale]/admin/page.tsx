@@ -16,8 +16,8 @@ export default async function AdminOverview() {
   return (
     <>
       <h1 className="text-page-mobile md:text-4xl">{t("overviewTitle")}</h1>
-      <dl className="grid grid-cols-2 gap-px rule-block border-border-strong bg-border-strong md:grid-cols-5">
-        {metrics.map(([label, value]) => <div key={label} className="flex flex-col gap-2 bg-surface p-5"><dt className="text-sm text-text-muted">{label}</dt><dd className="font-mono text-xl tabular">{value}</dd></div>)}
+      <dl className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        {metrics.map(([label, value]) => <div key={label} className="flex flex-col gap-2 rounded-card border border-border bg-surface p-5"><dt className="text-sm text-text-muted">{label}</dt><dd className="font-mono text-xl tabular">{value}</dd></div>)}
       </dl>
       <section className="max-w-text">
         <h2 className="mb-4 text-block">{t("checkinsToday")}</h2>

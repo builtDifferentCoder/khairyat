@@ -8,9 +8,9 @@ export function AdminTable({ label, columns, children, wide }: {
   wide?: boolean;
 }) {
   return (
-    <div tabIndex={0} role="region" aria-label={label} className="overflow-x-auto rule-block border-border-strong bg-surface">
+    <div tabIndex={0} role="region" aria-label={label} className="overflow-x-auto rule-block rounded-card border-border bg-surface">
       <table aria-label={label} className={cn("w-full text-start text-md", wide && "min-w-table")}>
-        <thead className="border-b-2 border-border-strong">
+        <thead className="border-b border-border bg-bg-warm">
           <tr>{columns.map((column) => <th key={column} scope="col" className="px-5 py-3 text-start">{column}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-border">{children}</tbody>
