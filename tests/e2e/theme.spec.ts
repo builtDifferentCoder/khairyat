@@ -6,7 +6,7 @@ const bg = (page: import("@playwright/test").Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
 const LIGHT_BG = "rgb(255, 255, 255)";
-const DARK_BG = "rgb(14, 14, 14)"; // #0E0E0 near-black
+const DARK_BG = "rgb(26, 16, 36)";
 
 test.describe("night mode", () => {
   test("defaults to System, which follows the OS setting", async ({ page }) => {

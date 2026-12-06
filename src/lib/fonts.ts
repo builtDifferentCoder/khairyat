@@ -1,23 +1,14 @@
-import { Anton, IBM_Plex_Mono, Noto_Nastaliq_Urdu, Public_Sans } from "next/font/google";
+import { Nunito, Nunito_Sans, Noto_Nastaliq_Urdu } from "next/font/google";
 
-export const display = Anton({
-  variable: "--font-anton",
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
-
-export const sans = Public_Sans({
-  variable: "--font-public-sans",
+export const display = Nunito({
+  variable: "--font-nunito",
   subsets: ["latin"],
   display: "swap",
 });
 
-/** Times, days, prices, counts and step numbers. */
-export const mono = IBM_Plex_Mono({
-  variable: "--font-ibm-plex-mono",
+export const sans = Nunito_Sans({
+  variable: "--font-nunito-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
   display: "swap",
 });
 

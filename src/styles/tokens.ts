@@ -4,139 +4,179 @@ export const tokens = {
   "color": {
     "bg": {
       "light": "#FFFFFF",
-      "dark": "#0E0E0E"
+      "dark": "#1A1024"
     },
-    "bg-subtle": {
-      "light": "#F4F4F4",
-      "dark": "#1A1A1A"
+    "bg-warm": {
+      "light": "#FFF3EC",
+      "dark": "#22142F"
     },
     "surface": {
       "light": "#FFFFFF",
-      "dark": "#161616"
+      "dark": "#261634"
+    },
+    "surface-soft": {
+      "light": "#F6EEFB",
+      "dark": "#33204A"
     },
     "text": {
-      "light": "#111111",
-      "dark": "#FFFFFF"
+      "light": "#2B1640",
+      "dark": "#FBF5FF"
     },
     "text-muted": {
-      "light": "#4E4E4E",
-      "dark": "#C2C2C2"
+      "light": "#5B4A6B",
+      "dark": "#CDBFDB"
     },
-    "text-on-color": {
-      "light": "#FFFFFF",
-      "dark": "#FFFFFF"
-    },
-    "border-strong": {
-      "light": "#111111",
-      "dark": "#FFFFFF"
+    "text-subtle": {
+      "light": "#76668A",
+      "dark": "#A99BB8"
     },
     "border": {
-      "light": "#D9D9D9",
-      "dark": "#333333"
+      "light": "#EFE7F4",
+      "dark": "#3A2752"
     },
-    "ink": {
-      "light": "#111111",
-      "dark": "#000000"
+    "coral": {
+      "light": "#FF6A3D",
+      "dark": "#FF6A3D"
     },
-    "brand": {
-      "light": "#B3261E",
-      "dark": "#B3261E"
+    "coral-press": {
+      "light": "#D94E24",
+      "dark": "#B8401C"
     },
-    "brand-dot": {
-      "light": "#E0483B",
-      "dark": "#E0483B"
+    "coral-text": {
+      "light": "#E9562B",
+      "dark": "#FF7A52"
     },
-    "indigo": {
-      "light": "#1B2160",
-      "dark": "#232A78"
+    "sun": {
+      "light": "#FFC547",
+      "dark": "#FFC547"
     },
-    "ok": {
-      "light": "#1E7A46",
-      "dark": "#2E9A5C"
+    "sun-shade": {
+      "light": "#FF9A3D",
+      "dark": "#FF9A3D"
     },
-    "warn-bg": {
-      "light": "#FFE3A8",
-      "dark": "#FFE3A8"
+    "on-bright": {
+      "light": "#2B1640",
+      "dark": "#2B1640"
     },
-    "alert": {
-      "light": "#B3261E",
-      "dark": "#B3261E"
+    "plum": {
+      "light": "#2B1640",
+      "dark": "#2E1B42"
     },
-    "text-on-warning": {
-      "light": "#111111",
-      "dark": "#111111"
+    "plum-raised": {
+      "light": "#3A2252",
+      "dark": "#432863"
     },
-    "text-on-ok": {
-      "light": "#FFFFFF",
-      "dark": "#000000"
-    },
-    "ok-text": {
-      "light": "#1E7A46",
-      "dark": "#66CC8F"
-    },
-    "alert-text": {
-      "light": "#B3261E",
-      "dark": "#FF8980"
-    },
-    "action-text": {
-      "light": "#1B2160",
-      "dark": "#C5CAFF"
-    },
-    "light-panel": {
+    "on-plum": {
       "light": "#FFFFFF",
       "dark": "#FFFFFF"
     },
-    "pattern-ink": {
-      "light": "#111111",
-      "dark": "#111111"
+    "on-plum-muted": {
+      "light": "#CDBFDB",
+      "dark": "#CDBFDB"
+    },
+    "frame": {
+      "light": "#2B1640",
+      "dark": "#0E0716"
+    },
+    "ok": {
+      "light": "#3CCB7F",
+      "dark": "#3CCB7F"
+    },
+    "ok-soft": {
+      "light": "#E8F7EE",
+      "dark": "#173A28"
+    },
+    "ok-text": {
+      "light": "#1B7A4A",
+      "dark": "#7BE3A8"
+    },
+    "alert-soft": {
+      "light": "#FFECE6",
+      "dark": "#3D1F18"
+    },
+    "alert-text": {
+      "light": "#C2401A",
+      "dark": "#FF9C80"
+    },
+    "warn-soft": {
+      "light": "#FFF3D1",
+      "dark": "#3A2A0E"
+    },
+    "warn-text": {
+      "light": "#8A5A00",
+      "dark": "#FFD27A"
+    },
+    "border-strong": {
+      "light": "#B39EBE",
+      "dark": "#89769D"
+    },
+    "action-text": {
+      "light": "#943619",
+      "dark": "#FF9C80"
+    },
+    "notification-shadow": {
+      "light": "#2B164040",
+      "dark": "#00000080"
+    },
+    "notification-border": {
+      "light": "transparent",
+      "dark": "#3A2752"
     }
   },
   "font": {
     "family": {
-      "sans": "'Public Sans', system-ui, sans-serif",
-      "mono": "'IBM Plex Mono', ui-monospace, monospace",
+      "sans": "'Nunito Sans', system-ui, sans-serif",
+      "mono": "'Nunito', system-ui, sans-serif",
       "ur": "'Noto Nastaliq Urdu', serif",
       "hi": "'Noto Sans Devanagari', sans-serif",
       "ar": "'Noto Naskh Arabic', serif",
-      "display": "'Anton', system-ui, sans-serif"
+      "display": "'Nunito', system-ui, sans-serif"
     },
     "weight": {
       "regular": 400,
       "medium": 500,
       "semibold": 600,
-      "bold": 700
+      "bold": 700,
+      "heavy": 900,
+      "extrabold": 800
     },
     "size": {
       "xs": "13px",
       "sm": "14px",
       "md": "16px",
       "lg": "18px",
-      "xl": "21px",
-      "2xl": "26px",
-      "3xl": "40px",
-      "4xl": "64px",
+      "xl": "20px",
+      "2xl": "25px",
+      "3xl": "34px",
+      "4xl": "52px",
       "app": "17px",
       "page-mobile": "44px",
-      "page": "72px",
-      "hero": "104px",
-      "hero-mobile": "52px",
-      "ack-done": "56px",
-      "block": "30px",
-      "status": "48px",
-      "closing": "88px",
-      "login-poster": "96px",
-      "error-poster": "140px"
+      "page": "52px",
+      "hero": "74px",
+      "hero-mobile": "44px",
+      "ack-done": "46px",
+      "block": "25px",
+      "status": "34px",
+      "closing": "60px",
+      "login-poster": "52px",
+      "error-poster": "74px",
+      "small": "15px",
+      "caption": "13px",
+      "step": "28px",
+      "feature-title": "46px"
     },
     "lineHeight": {
-      "tight": 1,
-      "normal": 1.55,
+      "tight": 1.1,
+      "normal": 1.6,
       "nastaliq": 1.8,
-      "poster": 0.95
+      "poster": 1.02,
+      "preview": 1.4
     },
     "tracking": {
-      "heading": "0",
+      "heading": "-1px",
       "normal": "0",
-      "wordmark": "1px"
+      "wordmark": "0",
+      "hero": "-1.5px"
     }
   },
   "space": {
@@ -160,6 +200,17 @@ export const tokens = {
     "28": "112px"
   },
   "radius": {
-    "none": "0px"
+    "none": "0px",
+    "tail": "6px",
+    "tile": "12px",
+    "input": "14px",
+    "control": "16px",
+    "button": "18px",
+    "badge": "20px",
+    "notification": "22px",
+    "card": "32px",
+    "block": "40px",
+    "band": "48px",
+    "full": "9999px"
   }
 } as const;

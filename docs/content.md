@@ -1,4 +1,4 @@
-# Khairyat — Website Copy v3 (English = source language)
+# Khairyat — Website Copy v4 (English = source language)
 
 This file is the source for `messages/en.json`. Use it word for word; don't invent claims, numbers or testimonials. Missing copy → `TODO(copy)`. Other languages are translations of `en.json` (see "Translations" at the end).
 
@@ -21,33 +21,21 @@ This file is the source for `messages/en.json`. Use it word for word; don't inve
 - Secondary link: See how it works
 - Small print under the buttons: 7 days free. Nothing for your parent to install.
 
-### Today timeline (hero visual)
-
-- Axis label: Today
-- Marker 1: 09:00 — Check-in sent to Mom
-- Marker 2: 09:12 — Mom replied "I'm fine"
-- Caption under the axis: This is all you see on a good day. One quiet line.
-
 ## 01 How it works
+
+- Phone notification: Mom is fine. Replied at 09:12.
 
 1. **Add your parent.** Their WhatsApp number, a time and a language. Two minutes.
 2. **They tap one button.** Each morning they get a short message. One tap: "I'm fine."
-3. **You get a green tick, or a heads-up.** If there's no reply, we remind them first, then alert you and your siblings.
+3. **A green tick, or a heads-up.** If there's no reply, we remind them first, then alert you and your siblings.
 
 ### Chat preview (follows the site language; English shown here)
 
 - Header: Khairyat
-- Incoming, 09:00: Good morning, Mom! How are you today? Tap a button below.
+- Incoming: Good morning, Mom! How are you today? Tap a button below.
 - Buttons: I'm fine · Need help
-- Outgoing (parent), 09:12: I'm fine
-- Incoming, 09:12: Thank you, Mom! We've let your children know
-
-## 02 Your week at a glance
-
-- Heading: One look tells you how the week went.
-- Week grid: Mon 09:04 · Tue 09:12 · Wed 09:30 · Thu 09:07 · Fri 10:15 · Sat 09:02 · Sun 09:20, all "Replied"
-- Summary: 7/7 replied
-- Caption: Your brothers and sisters see the same view.
+- Outgoing (parent): I'm fine
+- Incoming: Thank you, Mom! We've let your children know.
 
 ## 03 When there's no reply
 
@@ -62,6 +50,7 @@ This file is the source for `messages/en.json`. Use it word for word; don't inve
 ## 04 Pricing
 
 - Heading: Less than a cup of tea a week.
+- Monthly price unit: a month. Alternate price: or {price} if you pay from abroad / or {price} if you pay from Pakistan.
 - Segmented control: PKR · USD. Helper text: Prices depend on where you pay from, not where your parent lives.
 - Plans: Basic | Family
 - Rows:
@@ -109,7 +98,7 @@ This file is the source for `messages/en.json`. Use it word for word; don't inve
 
 ## Dashboard (DRAFT, owner to review)
 
-Drafted for feature 06 in the same plain voice. Not yet approved. Mirrored in messages/en.json (and ur.json, needs review). Tags like <mono> only mark text set in IBM Plex Mono; {name} is filled in by the app.
+Drafted for feature 06 in the same plain voice. Not yet approved. Mirrored in messages/en.json (and ur.json, needs review). Tags like <mono> only mark text set in Nunito with tabular numerals; {name} is filled in by the app.
 
 ### Sign in (/login)
 
@@ -292,7 +281,7 @@ Drafted for feature 06 in the same plain voice. Not yet approved. Mirrored in me
 
 ---
 
-## Ajrak Bold changes (DRAFT, owner to review)
+## Copy notes (DRAFT, owner to review)
 
 The Mom and Dad examples, chat preview, waitlist lead and pricing labels above are part of this draft.
 

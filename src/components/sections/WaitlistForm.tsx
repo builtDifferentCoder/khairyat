@@ -44,7 +44,7 @@ export function WaitlistForm({ action = joinWaitlist }: { action?: WaitlistActio
       <div className="md:col-span-3 md:col-start-3 md:row-span-2 md:row-start-1">
         {state.status === "success" ? (
           <p role="status" className="flex items-start gap-3 border border-border bg-surface p-6 text-text">
-            <CircleCheck aria-hidden="true" strokeWidth={1.5} className="mt-1 size-5 shrink-0 text-ok-text" />
+            <CircleCheck aria-hidden="true" className="mt-1 size-5 shrink-0 text-ok-text" />
             {t("success")}
           </p>
         ) : (
@@ -57,8 +57,8 @@ export function WaitlistForm({ action = joinWaitlist }: { action?: WaitlistActio
             className="grid gap-5 md:grid-cols-2"
           >
             {notice && (
-              <p role="alert" className="flex items-start gap-3 border-s-2 border-alert ps-4 text-text md:col-span-2">
-                <CircleAlert aria-hidden="true" strokeWidth={1.5} className="mt-1 size-4 shrink-0 text-alert-text" />
+              <p role="alert" className="flex items-start gap-3 border-s-2 border-alert-text ps-4 text-text md:col-span-2">
+                <CircleAlert aria-hidden="true" className="mt-1 size-4 shrink-0 text-alert-text" />
                 {notice}
               </p>
             )}

@@ -31,15 +31,15 @@ export default async function AdminToday() {
           const zone = checkin?.parent.timezone ?? "Asia/Karachi";
           const alert = item.kind === "missed" || item.kind === "help" || item.kind === "backup";
           return (
-            <li key={item.id} className="grid rule-block border-border-strong bg-surface md:grid-cols-12">
-              <div className={cn("p-5 text-text-on-color md:col-span-2", alert ? "bg-alert" : "bg-ink")}>
+            <li key={item.id} className="grid overflow-hidden rule-block rounded-card border-border bg-surface md:grid-cols-12">
+              <div className={cn("p-5 md:col-span-2", alert ? "bg-alert-soft text-alert-text" : "bg-surface-soft text-text")}>
                 <time className="font-mono text-2xl font-bold" dateTime={item.createdAt}>{localTime(item.createdAt, zone)}</time>
                 <p className="text-sm">{t(`kind.${item.kind}`)}</p>
               </div>
               <div className="min-w-0 px-6 py-5 md:col-span-6">
                 <p className="wrap-anywhere text-lg font-bold">{item.name}</p>
                 <p className="text-sm"><bdi className="font-mono">{item.phone}</bdi>{" · "}{languages(item.language)}</p>
-                <p className="mt-3 bg-bg-subtle px-4 py-3 text-md whitespace-pre-wrap wrap-anywhere">{item.language === locale ? item.text : t("otherLanguage", { language: languages(item.language) })}</p>
+                <p className="mt-3 rounded-control bg-surface-soft px-4 py-3 text-md whitespace-pre-wrap wrap-anywhere">{item.language === locale ? item.text : t("otherLanguage", { language: languages(item.language) })}</p>
               </div>
               <div className="flex items-center px-6 py-5 md:col-span-4">
                 <ManualSendControls text={item.text} href={whatsappLink(item.phone, item.text)} mark={markManualSent.bind(null, item.id)} labels={sendLabels} />
@@ -59,7 +59,7 @@ export default async function AdminToday() {
                       <time dateTime={checkin.sent_at ?? checkin.scheduled_at} className="font-mono">{localTime(checkin.sent_at ?? checkin.scheduled_at, checkin.parent.timezone)}</time>
                     </td>
                     <td className="px-5 py-3">
-                      <Status status={STATUS_KIND[checkin.status]} label={t(`status.${checkin.status}`)} className={checkin.status === "reminded" ? "bg-warn-bg p-2 text-text-on-warning" : undefined} />
+                      <Status status={STATUS_KIND[checkin.status]} label={t(`status.${checkin.status}`)} className={checkin.status === "reminded" ? "bg-warn-soft p-2 text-warn-text" : undefined} />
                       {checkin.manual_no_reply_at && checkin.status !== "replied_ok" && checkin.status !== "needs_help" && <p className="mt-2 text-sm">{t("noReplyRecorded")}</p>}
                     </td>
                     <td className="px-5 py-3">

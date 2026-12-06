@@ -35,7 +35,7 @@ export function LoginForm({ action = sendMagicLink, notices }: LoginFormProps) {
 
   if (state.status === "sent") {
     return (
-      <div role="status" className="flex flex-col items-start gap-4 rule-block border-border-strong bg-surface p-6">
+      <div role="status" className="flex flex-col items-start gap-4 rule-block rounded-card border-border bg-surface p-6">
         <h1 className="text-block">{t("sent.title")}</h1>
         <p className="text-text-muted">{t.rich("sent.body", { email: state.email, mono })}</p>
         <Button variant="secondary" onClick={() => setDismissed(result)}>
@@ -71,9 +71,9 @@ export function LoginForm({ action = sendMagicLink, notices }: LoginFormProps) {
         {t("google")}
       </a>
       <div className="flex items-center gap-3" aria-hidden="true">
-        <span className="h-0 border-t-2 flex-1 border-border-strong" />
+        <span className="h-0 border-t-2 flex-1 border-border" />
         <span className="text-sm text-text-muted">{t("or")}</span>
-        <span className="h-0 border-t-2 flex-1 border-border-strong" />
+        <span className="h-0 border-t-2 flex-1 border-border" />
       </div>
       <form key={email} noValidate action={formAction} onSubmit={onSubmit} className="flex flex-col gap-6">
         {problem && <Notice tone="error">{t(`errors.${problem}`)}</Notice>}

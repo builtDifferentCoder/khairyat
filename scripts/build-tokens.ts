@@ -1,5 +1,5 @@
 /**
- * Generates src/styles/tokens.css and src/styles/tokens.ts from design/tokens.json (v3).
+ * Generates src/styles/tokens.css and src/styles/tokens.ts from design/tokens.json.
  *
  * tokens.css contains, in order:
  *   1. Primitives as CSS variables (--p-*). Components never use these directly.
@@ -77,6 +77,8 @@ export function themeVar(path: string[]): string | null {
       return `--spacing-${key}`;
     case "radius":
       return `--radius-${key}`;
+    case "shadow":
+      return `--shadow-${key}`;
     case "border":
       return `--border-${rest.slice(1).join("-")}`;
     case "layout":
@@ -103,6 +105,7 @@ export function buildCss(tree: Tree): string {
   const light = semantic.map((s) => `  --k-${s.name}: ${s.light};`);
   const dark = semantic.map((s) => `  --k-${s.name}: ${s.dark};`);
   const colourMap = semantic.map((s) => `  --color-${s.name}: var(--k-${s.name});`);
+  const shadows = flatten(tree.shadow as Tree, ["shadow"]).map((t) => `  ${themeVar(t.path)}: ${t.value};`);
   const scales = (["font", "space", "size", "radius", "border", "layout", "motion"] as const).flatMap((g) =>
     flatten(tree[g] as Tree, [g])
       .map((t) => [themeVar(t.path), scaleValue(t)] as const)
@@ -137,6 +140,7 @@ export function buildCss(tree: Tree): string {
     "@theme inline {",
     "  --*: initial;",
     ...colourMap,
+    ...shadows,
     "}",
     "@theme static {",
     ...scales,

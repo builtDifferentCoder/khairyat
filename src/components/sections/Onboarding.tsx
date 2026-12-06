@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { ChatPreview } from "./ChatPreview";
+import { ChatPreview } from "@/components/ui/ChatPreview";
 import { ButtonLink } from "@/components/ui/Button";
 import { planLimits } from "@/lib/dashboard/limits";
 import type { Account, ParentWithContacts } from "@/lib/dashboard/types";
@@ -30,21 +30,21 @@ export function Onboarding({
       {step === 1 && <PlanStep currency={account.currency === "PKR" ? "pkr" : "usd"} initial={account.plan} returnToParent={Boolean(account.plan)} />}
       {step === 2 && (
         <div className="grid gap-6 md:grid-cols-5">
-          <section className="flex min-w-0 flex-col gap-6 rule-block border-border-strong bg-surface p-6 md:col-span-3">
+          <section className="flex min-w-0 flex-col gap-6 rule-block rounded-card border-border bg-surface p-6 md:col-span-3">
             <h2 className="text-3xl">{t("parent.title")}</h2>
             <ParentForm submitLabel={t("parent.submit")} backLabel={t("back")} />
           </section>
           <aside className="flex flex-col gap-4 md:col-span-2">
-            <h2 className="bg-indigo p-4 text-block text-text-on-color">
+            <h2 className="rounded-badge bg-surface-soft p-4 text-block text-text">
               {t.rich("preview", { time: "09:00", mono: (text) => <span className="font-mono">{text}</span> })}
             </h2>
             <ChatPreview />
-            <p className="bg-ink p-4 text-sm text-text-on-color">{t("trial", { plan: plans(account.plan ?? "basic") })}</p>
+            <p className="rounded-badge bg-warn-soft p-4 text-sm text-warn-text">{t("trial", { plan: plans(account.plan ?? "basic") })}</p>
           </aside>
         </div>
       )}
       {step === 3 && parent && (
-        <div className="flex max-w-text flex-col gap-6 rule-block border-border-strong bg-surface p-6">
+        <div className="flex max-w-text flex-col gap-6 rule-block rounded-card border-border bg-surface p-6">
           <h2 className="text-2xl">{t("contacts.title")}</h2>
           <p className="text-text-muted">{t("contacts.lead")}</p>
           {parent.contacts.length === 0 && <p className="text-text-muted">{t("contacts.empty")}</p>}
@@ -64,7 +64,7 @@ export function Onboarding({
         </div>
       )}
       {step === 4 && (
-        <section className="flex flex-col items-start gap-4 rule-block border-border-strong bg-indigo p-7 text-text-on-color">
+        <section className="flex flex-col items-start gap-4 rule-block rounded-card border-border bg-ok-soft p-7 text-ok-text">
           <h2 className="text-3xl">{t("complete.title")}</h2>
           <p>{t("complete.body")}</p>
           <ButtonLink href="/dashboard" variant="inverse">{t("complete.dashboard")}</ButtonLink>

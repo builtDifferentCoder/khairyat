@@ -4,19 +4,17 @@ import { LanguageMenu } from "@/components/ui/LanguageMenu";
 import { ThemeMenu } from "@/components/ui/ThemeMenu";
 import { Link } from "@/i18n/navigation";
 import { CONTACT_EMAIL } from "@/lib/site";
-import { AjrakBand } from "@/components/ui/AjrakBand";
 
-/** `band` adds the Ajrak band above the footer: once, on public pages only (DESIGN.md). */
-export async function Footer({ band = true, showPreferences = true, app = false }: { band?: boolean; showPreferences?: boolean; app?: boolean }) {
+export async function Footer({ showPreferences = true, app = false }: { showPreferences?: boolean; app?: boolean }) {
   const appCopy = await getTranslations("app");
   const t = await getTranslations("footer");
   const nav = await getTranslations("nav");
 
   return (
-    <footer className="bg-ink text-text-on-color">
-      {band && <AjrakBand />}
-      <div className="border-t border-border">
-        <Container className="flex flex-col gap-6 py-12 text-sm">
+    <footer className="bg-bg text-text-subtle">
+      <div className="bg-bg">
+        <Container className="flex flex-wrap items-center justify-between gap-4 pb-10 pt-12 text-sm font-semibold">
+          <p>{app ? appCopy("emergency") : t("notEmergency")}{" "}{t("copyright")}</p>
           <div className="flex flex-wrap items-center justify-between gap-6">
             <ul className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <li>
@@ -50,7 +48,6 @@ export async function Footer({ band = true, showPreferences = true, app = false 
               </div>
             )}
           </div>
-          <p>{app ? appCopy("emergency") : t("notEmergency")}{" "}{t("copyright")}</p>
         </Container>
       </div>
     </footer>

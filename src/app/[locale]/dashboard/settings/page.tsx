@@ -25,8 +25,8 @@ const mono = (chunks: ReactNode) => <span className="font-mono font-bold tabular
 
 function SettingsSection({ id, title, children, parent, danger }: { id: string; title: string; children: ReactNode; parent?: boolean; danger?: boolean }) {
   return (
-    <section aria-labelledby={id} className={cn("flex flex-col rule-block bg-surface", danger ? "border-alert" : "border-border-strong")}>
-      <h2 id={id} className={cn("px-7 pt-5 text-block", parent && "border-b-2 border-border-strong pb-5", danger && "text-alert-text")}>
+    <section aria-labelledby={id} className={cn("flex flex-col rule-block rounded-card bg-surface", danger ? "border-alert-text" : "border-border")}>
+      <h2 id={id} className={cn("px-7 pt-5 text-block", parent && "border-b-2 border-border pb-5", danger && "text-alert-text")}>
         {title}
       </h2>
       <div className="px-7 pb-6 pt-4">{children}</div>
@@ -76,7 +76,7 @@ async function SettingsContent({ locale }: { locale: string }) {
       {parents.map((parent) => (
         <SettingsSection key={parent.id} id={`settings-parent-${parent.id}`} title={parent.name} parent>
           <ParentForm parent={parent} submitLabel={parentForm("save")} />
-          <div className="mt-7 flex flex-col gap-4 border-t-2 border-border-strong pt-5">
+          <div className="mt-7 flex flex-col gap-4 border-t-2 border-border pt-5">
             <div className="flex flex-wrap justify-between gap-2">
               <h3 className="text-block">{t("contactsTitle")}</h3>
               <p className="text-sm">{t("contactsLimit", { max: limits.contacts })}</p>

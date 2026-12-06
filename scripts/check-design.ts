@@ -65,13 +65,13 @@ export const RULES: Rule[] = [
   },
   {
     id: "radius",
-    message: "Only square corners are allowed.",
-    pattern: /(?<![\w-])rounded(?:-(?!none\b|0\b)[\w-]+)?(?![\w-])|\bborder(?:-radius|-\w+-radius)\s*:\s*(?!0(?:px)?\s*(?:[;}]|$))[^;}]+|\bborderRadius\s*:\s*(?!0\s*(?:[,}]|$))[^,}]+/g,
+    message: "Use a Good Morning radius token.",
+    pattern: /(?<![\w-])rounded(?:-(?!(?:(?:ss|se|es|ee|s|e|t|b)-)?(?:none|tail|tile|input|control|button|badge|notification|card|block|band|full)(?![\w-]))[\w-]+)?(?![\w-])|\bborder(?:-radius|-\w+-radius)\s*:(?!\s*var\(--radius-)[^;}]+|\bborderRadius\s*:(?!\s*radius\.)/g,
   },
   {
     id: "shadow-or-blur",
-    message: "Use flat blocks and strong rules.",
-    pattern: /(?<![\w-])(?:shadow|drop-shadow|blur|backdrop-blur)(?:-[\w-]+)?(?![\w-])|\b(?:box-shadow|text-shadow|boxShadow|textShadow)\s*:|\bblur\(/g,
+    message: "Only the primary ledge and hero notification shadows are allowed.",
+    pattern: /(?<![\w-])(?:shadow(?!-(?:ledge|notification)(?![\w-]))|text-shadow|drop-shadow|blur|backdrop-blur)(?:-[\w-]+)?(?![\w-])|\b(?:box-shadow|text-shadow|boxShadow|textShadow)\s*:|\bblur\(/g,
   },
   {
     id: "italic",
@@ -104,8 +104,8 @@ export const RULES: Rule[] = [
   },
   {
     id: "banned-font",
-    message: "Use Anton, Public Sans, IBM Plex Mono and the locale script font.",
-    pattern: /\b(?:Schibsted_Grotesk|Schibsted Grotesk|Inter|Poppins|Montserrat|Fraunces|Playfair)\b|(?<![\w-])font-serif(?![\w-])/g,
+    message: "Use Nunito, Nunito Sans and the locale script font.",
+    pattern: /\b(?:Anton|Public[_ ]Sans|IBM[_ ]Plex[_ ]Mono|Schibsted_Grotesk|Schibsted Grotesk|Inter|Poppins|Montserrat|Fraunces|Playfair)\b|(?<![\w-])font-serif(?![\w-])/g,
   },
   {
     id: "banned-phrase",

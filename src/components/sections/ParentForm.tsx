@@ -126,7 +126,7 @@ export function ParentForm({ parent, submitLabel, backLabel, action }: ParentFor
           {PARENT_LANGUAGES.map((code) => (
             <label
               key={code}
-              className="flex min-h-control min-w-16 cursor-pointer items-center justify-center px-4 py-2 text-sm font-medium text-text-muted has-checked:bg-ink has-checked:text-text-on-color has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-current has-focus-visible:outline-solid"
+              className="flex min-h-control min-w-16 cursor-pointer items-center justify-center px-4 py-2 text-sm font-medium text-text-muted has-checked:bg-plum has-checked:text-on-plum has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-current has-focus-visible:outline-solid"
             >
               <input type="radio" name="language" value={code} defaultChecked={language === code} className="sr-only" />
               {t(`languages.${code}`)}

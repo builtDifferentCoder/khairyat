@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
-import { AjrakBand } from "@/components/ui/AjrakBand";
+import { ChatPreview } from "@/components/ui/ChatPreview";
+import { StepBadge } from "@/components/ui/StepBadge";
 import { StatusBlock } from "@/components/ui/StatusBlock";
 import { WeekGridTable } from "@/components/ui/WeekGridTable";
 import { Accordion } from "@/components/ui/Accordion";
@@ -30,27 +31,27 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/dev/ui">
 /** Static class names so Tailwind generates them. One per semantic colour token. */
 const SWATCHES = [
   ["bg", "bg-bg"],
-  ["bg-subtle", "bg-bg-subtle"],
+  ["bg-warm", "bg-bg-warm"],
   ["surface", "bg-surface"],
+  ["surface-soft", "bg-surface-soft"],
   ["text", "bg-text"],
   ["text-muted", "bg-text-muted"],
-  ["text-on-color", "bg-text-on-color"],
-  ["border-strong", "bg-border-strong"],
+  ["text-subtle", "bg-text-subtle"],
   ["border", "bg-border"],
-  ["ink", "bg-ink"],
-  ["brand", "bg-brand"],
-  ["brand-dot", "bg-brand-dot"],
-  ["indigo", "bg-indigo"],
+  ["coral", "bg-coral"],
+  ["coral-press", "bg-coral-press"],
+  ["coral-text", "bg-coral-text"],
+  ["sun", "bg-sun"],
+  ["on-bright", "bg-on-bright"],
+  ["plum", "bg-plum"],
+  ["plum-raised", "bg-plum-raised"],
   ["ok", "bg-ok"],
-  ["warn-bg", "bg-warn-bg"],
-  ["alert", "bg-alert"],
-  ["text-on-warning", "bg-text-on-warning"],
-  ["text-on-ok", "bg-text-on-ok"],
+  ["ok-soft", "bg-ok-soft"],
   ["ok-text", "bg-ok-text"],
+  ["warn-soft", "bg-warn-soft"],
+  ["warn-text", "bg-warn-text"],
+  ["alert-soft", "bg-alert-soft"],
   ["alert-text", "bg-alert-text"],
-  ["action-text", "bg-action-text"],
-  ["light-panel", "bg-light-panel"],
-  ["pattern-ink", "bg-pattern-ink"],
 ] as const satisfies ReadonlyArray<readonly [keyof typeof tokens.color, string]>;
 
 const TYPE = [
@@ -127,12 +128,12 @@ async function Panel({ theme }: { theme: "light" | "dark" }) {
         {SPACING.map(([name, cls]) => (
           <div key={name} className="flex items-center gap-3">
             <span className="w-8 font-mono text-xs text-text-muted">{name}</span>
-            <span aria-hidden="true" className={`h-3 bg-ink ${cls}`} />
+            <span aria-hidden="true" className={`h-3 bg-plum ${cls}`} />
             <span className="font-mono text-xs text-text-muted">{tokens.space[name]}</span>
           </div>
         ))}
-        <div className="flex gap-4">
-          {(["rounded-none"] as const).map((r) => (
+        <div className="flex flex-wrap gap-4">
+          {(["rounded-tile", "rounded-input", "rounded-button", "rounded-card", "rounded-block"] as const).map((r) => (
             <span key={r} className="flex flex-col items-center gap-1">
               <span aria-hidden="true" className={`size-12 border border-border-strong bg-surface ${r}`} />
               <span className="font-mono text-xs text-text-muted">{r.replace("rounded-", "")}</span>
@@ -144,12 +145,12 @@ async function Panel({ theme }: { theme: "light" | "dark" }) {
       <Block title={t("dev.buttons")}>
         <div className="flex flex-wrap gap-3">
           <Button>{t("hero.cta")}</Button>
-          <Button className="bg-indigo">{t("dev.hover")}</Button>
+          <Button variant="inverse">{t("dev.hover")}</Button>
           <Button disabled>{t("dev.disabled")}</Button>
         </div>
         <div className="flex flex-wrap gap-3">
           <Button variant="secondary">{t("hero.secondary")}</Button>
-          <Button variant="secondary" className="bg-bg-subtle">
+          <Button variant="secondary" className="bg-bg-warm">
             {t("dev.hover")}
           </Button>
           <ButtonLink href="#top" variant="secondary">
@@ -205,8 +206,8 @@ async function Panel({ theme }: { theme: "light" | "dark" }) {
           today: index === 6,
         }))}
       />
-      <AjrakBand />
-      <AjrakBand variant="indigo" height="small" />
+      <div className="flex gap-3"><StepBadge number={1} /><StepBadge number={2} /><StepBadge number={3} /></div>
+      <ChatPreview />
 
       <Block title={t("dev.menus")}>
         <SegmentedDemo />

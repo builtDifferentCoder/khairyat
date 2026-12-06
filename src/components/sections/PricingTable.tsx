@@ -13,21 +13,23 @@ export function PricingTable({ initialCurrency, showWaitlist = true }: { initial
   const t = useTranslations("pricing");
   const [currency, setCurrency] = useState<Currency>(initialCurrency);
   const helperId = useId();
+  const alternateCurrency = currency === "pkr" ? "usd" : "pkr";
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col items-center gap-4 text-center text-text-muted">
         <p id={helperId}>{t("helper")}</p>
         <SegmentedControl label={t("currency")} options={CURRENCY_OPTIONS} value={currency} onChange={setCurrency} describedBy={helperId} />
       </div>
-      <div aria-live="polite" className="grid gap-6 md:grid-cols-2">
+      <div aria-live="polite" className="flex flex-wrap justify-center gap-6">
         {PLAN_IDS.map((plan) => {
           const family = plan === "family";
           return (
-            <section key={plan} className={cn("flex flex-col items-start gap-4 rule-block border-border-strong p-7", family ? "bg-indigo text-text-on-color" : "bg-surface")}>
-              <h3 className="text-3xl">{t(plan)}</h3>
+            <section key={plan} className={cn("flex w-full max-w-plan-card flex-col gap-4 rounded-card p-space-34px", family ? "bg-coral text-on-bright" : "rule-block border-border bg-bg")}>
+              <h3 className="text-block font-extrabold">{t(plan)}</h3>
               <div>
-                <p><span data-testid={`${plan}-monthly`} className="font-mono text-3xl font-bold md:text-4xl">{PRICES.monthly[plan][currency]}</span>{" "}{t("period.monthly")}</p>
+                <p><span data-testid={`${plan}-monthly`} className="font-mono text-3xl font-heavy md:text-4xl">{PRICES.monthly[plan][currency]}</span>{" "}{t("period.monthlyDisplay")}</p>
+                <p className="text-small font-semibold">{t(`alternate.${alternateCurrency}`, { price: PRICES.monthly[plan][alternateCurrency] })}</p>
                 <p className="font-mono"><span data-testid={`${plan}-yearly`}>{PRICES.yearly[plan][currency]}</span>{t("period.yearly")}</p>
               </div>
               <ul className="grid gap-1">
@@ -45,7 +47,7 @@ export function PricingTable({ initialCurrency, showWaitlist = true }: { initial
                 )}
               </ul>
               {showWaitlist && (
-                <ButtonLink href="#waitlist" variant={family ? "inverse" : "primary"} aria-label={t("ctaPlan", { plan: t(plan) })}>
+                <ButtonLink href="#waitlist" variant={family ? "surface" : "secondary"} className="mt-auto w-full" aria-label={t("ctaPlan", { plan: t(plan) })}>
                   {t("cta")}
                 </ButtonLink>
               )}
@@ -53,7 +55,7 @@ export function PricingTable({ initialCurrency, showWaitlist = true }: { initial
           );
         })}
       </div>
-      <p className="text-sm">{t("footnote")}</p>
+      <p className="text-center text-small font-semibold text-text-subtle">{t("footnote")}</p>
     </div>
   );
 }

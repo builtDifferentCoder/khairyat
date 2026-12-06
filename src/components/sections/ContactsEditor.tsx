@@ -22,7 +22,7 @@ type ContactsEditorProps = {
 };
 
 const iconButton =
-  "inline-flex size-control items-center justify-center rule-grid border-border-strong text-text hover:bg-bg-subtle hover:text-text disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex size-control rounded-tile items-center justify-center rule-grid border-border text-text hover:bg-bg-warm hover:text-text disabled:cursor-not-allowed disabled:opacity-60";
 
 function IconAction({
   action,
@@ -50,7 +50,7 @@ function IconAction({
       <input type="hidden" name="contactId" value={contactId} />
       {direction && <input type="hidden" name="direction" value={direction} />}
       <button type="submit" aria-label={label} title={label} disabled={disabled} className={iconButton}>
-        <Icon aria-hidden="true" strokeWidth={1.5} className="size-5" />
+        <Icon aria-hidden="true" className="size-5" />
       </button>
     </form>
   );
@@ -66,7 +66,7 @@ export function ContactsEditor({ parentId, parentName, contacts, max, onboarding
   return (
     <div className="flex flex-col gap-8">
       {contacts.length > 0 && (
-        <ol aria-label={t("list", { name: parentName })} className="divide-y divide-border border-y-2 border-border-strong">
+        <ol aria-label={t("list", { name: parentName })} className="divide-y divide-border border-y-2 border-border">
           {contacts.map((c, i) => (
             <li key={c.id} className="py-4">
               {editing === c.id ? (
@@ -83,7 +83,7 @@ export function ContactsEditor({ parentId, parentName, contacts, max, onboarding
                     <span className="font-bold text-text">
                       {c.name}
                       {i === last && contacts.length > 1 && (
-                        <span className="ms-3 bg-indigo px-2 py-1 text-sm text-text-on-color">
+                        <span className="ms-3 bg-plum-raised px-2 py-1 text-sm text-on-plum">
                           {t("backup")}
                         </span>
                       )}
@@ -120,7 +120,7 @@ export function ContactsEditor({ parentId, parentName, contacts, max, onboarding
                         onClick={() => setEditing(c.id)}
                         className={iconButton}
                       >
-                        <Pencil aria-hidden="true" strokeWidth={1.5} className="size-5" />
+                        <Pencil aria-hidden="true" className="size-5" />
                       </button>
                       <IconAction action={removeContact} contactId={c.id} icon={Trash2} label={t("remove", { name: c.name })} />
                     </div>

@@ -52,7 +52,7 @@ async function DashboardContent({ locale, searchParams }: {
   return (
     <>
       {account.subscription_status === "trialing" && (
-        <div className="bg-indigo py-3 text-sm text-text-on-color">
+        <div className="rounded-b-band bg-warn-soft py-3 text-sm text-warn-text">
           <Container>{t.rich("trial", { date: account.trial_ends_at.slice(0, 10), mono })}</Container>
         </div>
       )}
@@ -68,7 +68,7 @@ async function DashboardContent({ locale, searchParams }: {
         />
       ))}
         {!whatsappLive() && (
-          <div className="rule-control border-dashed border-border-strong bg-surface p-5">
+          <div className="rule-control rounded-card border-border bg-surface p-5">
             <strong>{t("notLive.title")}</strong>{" "}{t("notLive.body")}
           </div>
         )}

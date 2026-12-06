@@ -43,8 +43,8 @@ export default async function PrivacyPage({ params }: PageProps<"/[locale]/priva
 
       <h2 id="processors">{t("processors.title")}</h2>
       <p>{t("processors.intro")}</p>
-      <div className="overflow-x-auto">
-        <table aria-labelledby="processors" className="w-full border-y-2 border-border-strong">
+      <div className="overflow-x-auto rounded-control border border-border">
+        <table aria-labelledby="processors" className="w-full border-y-2 border-border">
           <tbody className="divide-y divide-border">
             {(["meta", "supabase", "vercel", "resend", "lemon", "safepay"] as const).map((k) => (
               <tr key={k}><td className="py-3">{t.rich(`processors.${k}`, rich)}</td></tr>

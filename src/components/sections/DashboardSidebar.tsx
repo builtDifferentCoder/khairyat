@@ -22,7 +22,7 @@ export function DashboardSidebar({ preferences, profile }: { preferences: ReactN
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="bg-ink text-text-on-color">
+    <header className="rounded-b-band bg-bg-warm text-text">
       <Container className="flex min-h-header flex-wrap items-center gap-x-6 py-2">
         <Link href="/dashboard" className="me-auto md:me-0"><Logo /></Link>
         <button
@@ -46,7 +46,7 @@ export function DashboardSidebar({ preferences, profile }: { preferences: ReactN
               href={href}
               aria-current={active === key ? "page" : undefined}
               onClick={() => setOpen(false)}
-              className={cn("inline-flex min-h-control items-center border-b-4 text-sm font-bold hover:underline", active === key ? "border-brand" : "border-transparent")}
+              className={cn("inline-flex min-h-control items-center border-b-2 text-sm font-bold hover:underline", active === key ? "border-coral" : "border-transparent")}
             >
               {t(key)}
             </Link>

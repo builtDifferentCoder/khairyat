@@ -38,7 +38,7 @@ export function PlanStep({
   }, [returnToParent, router, state]);
 
   return (
-    <form action={formAction} className="flex flex-col gap-6 rule-block border-border-strong bg-surface p-6">
+    <form action={formAction} className="flex flex-col gap-6 rule-block rounded-card border-border bg-surface p-6">
       <h2 className="text-2xl">{t("title")}</h2>
       {state.status === "invalid" && <Notice tone="error">{errors("plan")}</Notice>}
       {state.status === "error" && <Notice tone="error">{errors("save")}</Notice>}
@@ -51,7 +51,7 @@ export function PlanStep({
             return (
               <label
                 key={plan}
-                className="flex cursor-pointer gap-4 rule-control border-border-strong bg-surface p-6 has-checked:bg-bg-subtle has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink has-focus-visible:outline-solid"
+                className="flex cursor-pointer gap-4 rule-control rounded-button border-border-strong bg-surface p-6 has-checked:bg-surface-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink has-focus-visible:outline-solid"
               >
                 <input
                   type="radio"

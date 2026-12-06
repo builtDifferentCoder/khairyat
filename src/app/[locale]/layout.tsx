@@ -4,7 +4,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { localeConfig, LOCALE_CODES } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
-import { display, mono, nastaliq, sans } from "@/lib/fonts";
+import { display, nastaliq, sans } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site-url";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { ThemeSync } from "@/components/ui/ThemeSync";
@@ -54,7 +54,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       data-theme="system"
       // The inline script below may change data-theme before React hydrates.
       suppressHydrationWarning
-      className={`${display.variable} ${sans.variable} ${mono.variable} ${scriptFont} antialiased`}
+      className={`${display.variable} ${sans.variable} ${scriptFont} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

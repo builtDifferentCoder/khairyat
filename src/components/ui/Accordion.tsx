@@ -28,7 +28,7 @@ export function Accordion({ items, defaultOpen = [], className }: AccordionProps
   }
 
   return (
-    <div className={cn("divide-y-2 divide-border-strong border-y-2 border-border-strong", className)}>
+    <div className={cn("divide-y divide-border rounded-card border border-border bg-surface", className)}>
       {items.map((item) => {
         const isOpen = open.has(item.id);
         const buttonId = `${baseId}-${item.id}-button`;
@@ -46,7 +46,7 @@ export function Accordion({ items, defaultOpen = [], className }: AccordionProps
                 className="flex w-full items-center justify-between gap-4 px-5 py-5 text-start text-text hover:text-action-text"
               >
                 {item.question}
-                <Icon aria-hidden="true" strokeWidth={1.5} className="size-5 shrink-0 text-action-text" />
+                <Icon aria-hidden="true" className="size-5 shrink-0 text-action-text" />
               </button>
             </h3>
             <div
