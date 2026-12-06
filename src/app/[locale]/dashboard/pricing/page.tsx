@@ -23,7 +23,7 @@ async function PricingContent({ locale }: { locale: string }) {
         <h1 className="text-page-mobile md:text-page">{t("pricing")}</h1>
         <TextLink href="/dashboard/settings#settings-plan">{t("currentPlan")}</TextLink>
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-card border border-border bg-surface">
         <PricingTable initialCurrency={defaultCurrency(country)} showWaitlist={false} />
       </div>
     </div>
