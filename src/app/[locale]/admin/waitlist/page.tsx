@@ -29,7 +29,7 @@ export default async function AdminWaitlist({ searchParams }: PageProps<"/[local
             </tr>
           ))}
         </AdminTable>
-      ) : <p className="text-text-muted">{t("noWaitlist")}</p>}
+      ) : <p className="rounded-card bg-surface-soft p-6 text-text-muted">{t("noWaitlist")}</p>}
       <AdminPagination page={page} more={rows.length > adminPageSize} href="/admin/waitlist" />
     </>
   );
