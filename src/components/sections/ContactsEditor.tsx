@@ -22,7 +22,7 @@ type ContactsEditorProps = {
 };
 
 const iconButton =
-  "inline-flex size-control items-center justify-center rule-grid border-border-strong text-text hover:bg-bg-subtle hover:text-text disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex size-control rounded-tile items-center justify-center rule-grid border-border text-text hover:bg-bg-subtle hover:text-text disabled:cursor-not-allowed disabled:opacity-60";
 
 function IconAction({
   action,
@@ -66,7 +66,7 @@ export function ContactsEditor({ parentId, parentName, contacts, max, onboarding
   return (
     <div className="flex flex-col gap-8">
       {contacts.length > 0 && (
-        <ol aria-label={t("list", { name: parentName })} className="divide-y divide-border border-y-2 border-border-strong">
+        <ol aria-label={t("list", { name: parentName })} className="divide-y divide-border border-y-2 border-border">
           {contacts.map((c, i) => (
             <li key={c.id} className="py-4">
               {editing === c.id ? (
