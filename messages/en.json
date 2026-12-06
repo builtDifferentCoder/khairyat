@@ -132,7 +132,7 @@
       "light": "Light",
       "dark": "Dark"
     },
-    "brand": "KHAIRYAT",
+    "brand": "khairyat",
     "languageNames": {
       "en": "English",
       "ur": "Urdu"
@@ -168,6 +168,8 @@
       }
     },
     "chat": {
+      "notification": "Mom is fine",
+      "notificationTime": "Replied at {time}",
       "header": "Khairyat",
       "incoming": "Good morning, Mom! How are you today? Tap a button below.",
       "ok": "I'm fine",

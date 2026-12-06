@@ -27,6 +27,19 @@
     stroke-width: 2.5;
   }
 }
+.pressable:not(:disabled):active {
+  transform: translateY(var(--spacing-1));
+  --ledge-depth: var(--spacing-pressed);
+}
+
+.phone-frame {
+  border-width: var(--spacing-phone-frame);
+  inset-inline-start: max(0, calc((100% - var(--spacing-hero-phone)) / 2));
+  @media (width >= theme(--breakpoint-lg)) {
+    inset-inline-start: auto;
+  }
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }

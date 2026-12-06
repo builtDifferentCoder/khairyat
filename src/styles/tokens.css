@@ -290,6 +290,8 @@
   --spacing-space-44px: 44px;
   --spacing-hero-art-mobile: 510px;
   --spacing-hero-sun-mobile: 330px;
+  --spacing-pressed: 2px;
+  --spacing-mark-inset: -3px;
   --radius-none: 0px;
   --radius-tail: 6px;
   --radius-tile: 12px;
@@ -302,7 +304,7 @@
   --radius-block: 40px;
   --radius-band: 48px;
   --radius-full: 9999px;
-  --shadow-ledge: 0 6px 0 var(--k-coral-press);
+  --shadow-ledge: 0 var(--ledge-depth, var(--spacing-sun-cut)) 0 var(--k-coral-press);
   --shadow-notification: 0 16px 40px var(--k-notification-shadow);
   --border-hairline: 1px;
   --border-divider: 2px;

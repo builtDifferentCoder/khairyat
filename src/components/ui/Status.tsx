@@ -4,11 +4,11 @@ import { cn } from "@/lib/cn";
 export type StatusKind = "ok" | "warn" | "alert" | "pending";
 
 export const STATUS_ICON = { ok: Check, warn: Clock, alert: X, pending: Minus };
-const STATUS_COLOUR = {
-  ok: "text-ok-text",
-  warn: "text-current",
-  alert: "text-alert-text",
-  pending: "text-current",
+export const STATUS_SURFACE: Record<StatusKind, string> = {
+  ok: "bg-ok-soft text-ok-text",
+  warn: "bg-warn-soft text-warn-text",
+  alert: "bg-alert-soft text-alert-text",
+  pending: "bg-surface-soft text-text",
 };
 
 type StatusProps = {
@@ -21,8 +21,8 @@ type StatusProps = {
 export function Status({ status, label, time, className }: StatusProps) {
   const Icon = STATUS_ICON[status];
   return (
-    <span className={cn("inline-flex items-center gap-2 text-sm font-bold", className)} data-status={status}>
-      <Icon aria-hidden="true" className={cn("size-4 shrink-0", STATUS_COLOUR[status])} />
+    <span className={cn("inline-flex items-center gap-2 rounded-tile px-3 py-1 text-sm font-bold", STATUS_SURFACE[status], className)} data-status={status}>
+      <Icon aria-hidden="true" className="size-4 shrink-0" />
       <span>{label}</span>
       {time && <span className="font-mono">{time}</span>}
     </span>

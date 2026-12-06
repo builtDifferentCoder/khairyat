@@ -30,6 +30,8 @@ This file is the source for `messages/en.json`. Use it word for word; don't inve
 
 ## 01 How it works
 
+- Phone notification: Mom is fine. Replied at 09:12.
+
 1. **Add your parent.** Their WhatsApp number, a time and a language. Two minutes.
 2. **They tap one button.** Each morning they get a short message. One tap: "I'm fine."
 3. **You get a green tick, or a heads-up.** If there's no reply, we remind them first, then alert you and your siblings.

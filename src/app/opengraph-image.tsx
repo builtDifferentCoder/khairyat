@@ -1,4 +1,4 @@
-import { ImageResponse } from "next/og";
+﻿import { ImageResponse } from "next/og";
 import en from "../../messages/en.json";
 import { loadGoogleFont } from "@/lib/og-font";
 import { tokens } from "@/styles/tokens";
@@ -7,101 +7,19 @@ export const alt = en.meta.ogAlt;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const { color } = tokens;
-const light = (name: keyof typeof color) => color[name].light;
-
-/** Axis 06:00–18:00 mapped onto the image width (minus the 80px margins). */
-const AXIS = { start: 80, width: 1040 };
-const at = (time: string) => {
-  const [h, m] = time.split(":").map(Number);
-  return AXIS.start + ((h * 60 + m - 360) / 720) * AXIS.width;
-};
-
-function Wordmark() {
-  return (
-    <div style={{ display: "flex", fontSize: 44, color: light("text-on-color") }}>
-      {"KHAIRYAT"}<span style={{ color: light("brand-dot") }}>{"."}</span>
-    </div>
-  );
-}
-
-/** Share image (English): white background, wordmark, headline, and the Today timeline. */
 export default async function OpengraphImage() {
-  const headline = en.hero.title.toUpperCase();
-  const [sans, mono] = await Promise.all([
-    loadGoogleFont("Anton", 400, `${headline}KHAIRYAT.`),
-    loadGoogleFont("IBM Plex Mono", 500, "0123456789:"),
-  ]);
-
+  const { color, radius } = tokens;
+  const font = await loadGoogleFont("Nunito", 900, en.nav.brand + en.hero.title);
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          padding: 80,
-          backgroundColor: light("brand"),
-          fontFamily: sans ? "Anton" : undefined,
-        }}
-      >
-        <Wordmark />
-        <div
-          style={{
-            display: "flex",
-            marginTop: 56,
-            maxWidth: 900,
-            fontSize: 64,
-            lineHeight: 1.1,
-            fontWeight: 400,
-            letterSpacing: "-0.02em",
-            color: light("text-on-color"),
-          }}
-        >
-          {headline}
-        </div>
-
-        {/* Today timeline: axis, 09:00 sent (hollow), 09:12 replied (ok), now line. */}
-        <div style={{ display: "flex", position: "absolute", left: 0, top: 470, width: 1200, height: 100 }}>
-          <div style={{ position: "absolute", left: AXIS.start, top: 40, width: AXIS.width, height: 1, backgroundColor: light("border-strong") }} />
-          <div
-            style={{
-              position: "absolute",
-              left: at("09:00") - 8,
-              top: 32,
-              width: 16,
-              height: 16,
-              border: `3px solid ${light("ink")}`,
-              backgroundColor: light("brand"),
-            }}
-          />
-          <div style={{ position: "absolute", left: at("09:12") + 6, top: 32, width: 16, height: 16, backgroundColor: light("ok") }} />
-          <div style={{ position: "absolute", left: at("12:00"), top: 8, width: 3, height: 64, backgroundColor: light("ink") }} />
-          {["06:00", "09:12", "12:00", "18:00"].map((time, i, all) => (
-            <div
-              key={time}
-              style={{
-                position: "absolute",
-                top: 60,
-                left: i === all.length - 1 ? at(time) - 64 : time === "09:12" ? at(time) : at(time) + (i === 0 ? 0 : 6),
-                fontSize: 22,
-                fontFamily: mono ? "IBM Plex Mono" : undefined,
-                color: time === "09:12" ? light("text-on-color") : light("text-on-color"),
-              }}
-            >
-              {time}
-            </div>
-          ))}
-        </div>
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: 80, backgroundColor: color["bg-warm"].light, color: color.text.light, fontFamily: font ? "Nunito" : undefined }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 40 }}>
+        <span style={{ width: 48, height: 48, borderRadius: radius.full, backgroundColor: color.sun.light }} />
+        {en.nav.brand}
       </div>
-    ),
-    {
-      ...size,
-      fonts: [
-        ...(sans ? [{ name: "Anton", data: sans, weight: 400 as const, style: "normal" as const }] : []),
-        ...(mono ? [{ name: "IBM Plex Mono", data: mono, weight: 500 as const, style: "normal" as const }] : []),
-      ],
-    },
+      <div style={{ display: "flex", marginTop: 48, maxWidth: 990, fontSize: 74, lineHeight: 1.08 }}>
+        {en.hero.title}
+      </div>
+    </div>,
+    { ...size, fonts: font ? [{ name: "Nunito", data: font, weight: 900, style: "normal" }] : undefined },
   );
 }
