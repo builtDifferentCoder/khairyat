@@ -3,7 +3,7 @@
 import { Check } from "lucide-react";
 import { useActionState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { AjrakBand } from "@/components/ui/AjrakBand";
+import { SunIllustration } from "@/components/ui/SunIllustration";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { AckHeader } from "./AckHeader";
@@ -32,12 +32,13 @@ export function AckForm({ token, name, checkin, reminder, backup, alertTime, nex
 
   if (state?.status === "confirmed") {
     return (
-      <div className="flex min-h-dvh flex-col bg-indigo text-text-on-color">
+      <div className="flex min-h-dvh flex-col bg-bg">
         <AckHeader />
         <main className="flex-1">
           <Container role="status" className="flex max-w-text flex-col gap-5 py-12">
-            <div className="grid size-18 place-items-center bg-ok text-text-on-ok">
-              <Check aria-hidden="true" className="size-10" />
+            <div className="relative grid size-24 place-items-center text-on-bright">
+              <SunIllustration className="absolute inset-0" />
+              <Check aria-hidden="true" className="relative size-10" />
             </div>
             <h1 className="text-page-mobile md:text-ack-done">{t("confirmedTitle")}</h1>
             <p>{t.rich("confirmedBody", { name, time: state.time, mono })}</p>
@@ -45,7 +46,7 @@ export function AckForm({ token, name, checkin, reminder, backup, alertTime, nex
             <ButtonLink variant="inverse" href="/dashboard" className="mt-3 py-4">{t("dashboard")}</ButtonLink>
           </Container>
         </main>
-        <AjrakBand height="small" />
+
       </div>
     );
   }
@@ -54,7 +55,7 @@ export function AckForm({ token, name, checkin, reminder, backup, alertTime, nex
     <div className="flex min-h-dvh flex-col">
       <AckHeader />
       <main className="flex-1">
-        <div className="bg-alert text-text-on-color">
+        <div className="rounded-b-band bg-alert-soft text-alert-text">
           <Container className="max-w-text space-y-3 py-8">
             <p className="font-mono text-sm">{alertTime ? t("eyebrow", { time: alertTime }) : t("alert")}</p>
             <h1 className="text-hero-mobile">{t(needsHelp ? "helpTitle" : today ? "title" : "earlierTitle", { name })}</h1>
@@ -64,10 +65,10 @@ export function AckForm({ token, name, checkin, reminder, backup, alertTime, nex
         <Container className="flex max-w-text flex-col gap-4 py-7">
           <p>{backup ? t.rich("instruction", { backup, mono }) : t("instructionSimple")}</p>
           <form action={submit}><Button type="submit" disabled={pending} className="w-full py-5">{t("confirm")}</Button></form>
-          <p className="rule-control border-border-strong p-4 text-sm">{t.rich("notice", { b: (text) => <strong>{text}</strong> })}</p>
+          <p className="rule-control rounded-card border-border bg-surface p-4 text-sm">{t.rich("notice", { b: (text) => <strong>{text}</strong> })}</p>
         </Container>
       </main>
-      <AjrakBand height="small" variant="indigo" />
+
     </div>
   );
 }

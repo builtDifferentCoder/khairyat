@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { AjrakBand } from "@/components/ui/AjrakBand";
+
 import { Container } from "@/components/ui/Container";
 import { AckHeader } from "./AckHeader";
 
@@ -14,7 +14,6 @@ export function AckUnavailable() {
           <p>{t("unavailableBody")}</p>
         </Container>
       </main>
-      <AjrakBand height="small" />
     </div>
   );
 }
