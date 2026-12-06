@@ -2,7 +2,7 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "reac
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 
-export type ButtonVariant = "primary" | "secondary" | "danger" | "brand" | "inverse";
+export type ButtonVariant = "primary" | "secondary" | "danger" | "brand" | "inverse" | "surface";
 
 const base =
   "inline-flex min-h-control items-center justify-center gap-2 rounded-button px-5 py-2 text-md font-bold no-underline transition-colors duration-fast ease-standard disabled:cursor-not-allowed disabled:opacity-60";
@@ -11,6 +11,7 @@ const variants: Record<ButtonVariant, string> = {
   primary: "pressable bg-coral text-on-bright shadow-ledge hover:brightness-95",
   brand: "rounded-control bg-coral text-on-bright hover:brightness-95",
   inverse: "bg-plum text-on-plum hover:underline",
+  surface: "bg-bg text-text hover:underline",
   secondary: "bg-surface-soft text-text hover:underline",
   /** Only for irreversible actions (Delete my account). */
   danger: "bg-alert-soft text-alert-text hover:underline",

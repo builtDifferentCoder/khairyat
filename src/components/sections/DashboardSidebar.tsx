@@ -46,7 +46,7 @@ export function DashboardSidebar({ preferences, profile }: { preferences: ReactN
               href={href}
               aria-current={active === key ? "page" : undefined}
               onClick={() => setOpen(false)}
-              className={cn("inline-flex min-h-control items-center border-b-2 text-sm font-bold hover:underline", active === key ? "border-brand" : "border-transparent")}
+              className={cn("inline-flex min-h-control items-center border-b-2 text-sm font-bold hover:underline", active === key ? "border-coral" : "border-transparent")}
             >
               {t(key)}
             </Link>

@@ -29,13 +29,13 @@ describe("lint:design", () => {
     expect(rules("a.tsx", `<div className="ms-2 me-4 ps-6 pe-2 start-0 end-4 text-start border-s" />`)).toEqual([]);
   });
 
-  it("flags dark: variants, non-square corners, shadows, italics and decorative animation", () => {
+  it("flags dark: variants, unapproved corners, shadows, italics and decorative animation", () => {
     expect(rules("a.tsx", `<p className="dark:bg-bg" />`)).toContain("dark-variant");
     expect(rules("a.tsx", `<p className="rounded-md" />`)).toContain("radius");
     expect(rules("a.tsx", `<p className="shadow-md" />`)).toContain("shadow-or-blur");
     expect(rules("a.tsx", `<h1 className="italic" />`)).toContain("italic");
     expect(rules("a.tsx", `<p className="animate-bounce" />`)).toContain("animation");
-    expect(rules("a.tsx", `<p className="uppercase tracking-wordmark" />`)).toEqual([]);
+    expect(rules("a.tsx", `<p className="rounded-card shadow-ledge shadow-notification" />`)).toEqual([]);
   });
 
   it("flags inline style colours, gradients, banned fonts and phrases (also in messages)", () => {

@@ -45,7 +45,7 @@ export function PricingTable({ initialCurrency, showWaitlist = true }: { initial
                 )}
               </ul>
               {showWaitlist && (
-                <ButtonLink href="#waitlist" variant="secondary" className={cn("mt-auto w-full rounded-control", family && "bg-bg text-text")} aria-label={t("ctaPlan", { plan: t(plan) })}>
+                <ButtonLink href="#waitlist" variant={family ? "surface" : "secondary"} className="mt-auto w-full" aria-label={t("ctaPlan", { plan: t(plan) })}>
                   {t("cta")}
                 </ButtonLink>
               )}

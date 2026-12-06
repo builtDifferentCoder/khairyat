@@ -108,7 +108,7 @@ export function MenuButton<T extends string>({
           aria-label={label}
           onKeyDown={onMenuKeyDown}
           className={cn(
-            "absolute z-10 flex min-w-28 flex-col rule-control border-border-strong bg-surface p-1",
+            "absolute z-10 flex min-w-28 flex-col rule-control rounded-control border-border bg-surface p-1",
             placement === "down" ? "end-0 top-full mt-1" : "bottom-full mb-1 max-md:start-0 md:end-0",
           )}
         >
@@ -131,12 +131,12 @@ export function MenuButton<T extends string>({
                   close();
                 }}
                 className={cn(
-                  "flex h-control items-center justify-between gap-4 px-3 text-start text-md text-text hover:bg-bg-subtle focus-visible:bg-bg-subtle",
+                  "flex h-control items-center justify-between gap-4 rounded-tile px-3 text-start text-md text-text hover:bg-bg-warm focus-visible:bg-bg-warm",
                   checked && "font-semibold",
                 )}
               >
                 {option.label}
-                {checked && <Check aria-hidden="true" strokeWidth={1.5} className="size-4 shrink-0 text-action-text" />}
+                {checked && <Check aria-hidden="true" className="size-4 shrink-0 text-action-text" />}
               </button>
             );
           })}

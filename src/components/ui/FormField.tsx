@@ -33,7 +33,7 @@ export function FormField({ label, hint, error, children }: FormFieldProps) {
       {children({ id, "aria-describedby": describedBy, ...(error ? { "aria-invalid": true as const } : {}) })}
       {error && (
         <p id={errorId} className="flex items-center gap-2 text-sm font-medium text-alert-text">
-          <X aria-hidden="true" strokeWidth={1.5} className="size-4 shrink-0" />
+          <X aria-hidden="true" className="size-4 shrink-0" />
           {error}
         </p>
       )}

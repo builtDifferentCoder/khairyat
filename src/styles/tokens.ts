@@ -117,54 +117,6 @@ export const tokens = {
     "notification-shadow": {
       "light": "#2B164040",
       "dark": "#00000080"
-    },
-    "bg-subtle": {
-      "light": "#FFF3EC",
-      "dark": "#22142F"
-    },
-    "text-on-color": {
-      "light": "#FFFFFF",
-      "dark": "#FFFFFF"
-    },
-    "ink": {
-      "light": "#2B1640",
-      "dark": "#2E1B42"
-    },
-    "brand": {
-      "light": "#FF6A3D",
-      "dark": "#FF6A3D"
-    },
-    "brand-dot": {
-      "light": "#FFC547",
-      "dark": "#FFC547"
-    },
-    "indigo": {
-      "light": "#3A2252",
-      "dark": "#432863"
-    },
-    "warn-bg": {
-      "light": "#FFF3D1",
-      "dark": "#3A2A0E"
-    },
-    "alert": {
-      "light": "#C2401A",
-      "dark": "#FF9C80"
-    },
-    "text-on-warning": {
-      "light": "#8A5A00",
-      "dark": "#FFD27A"
-    },
-    "text-on-ok": {
-      "light": "#2B1640",
-      "dark": "#2B1640"
-    },
-    "light-panel": {
-      "light": "#FFC547",
-      "dark": "#FFC547"
-    },
-    "pattern-ink": {
-      "light": "#2B1640",
-      "dark": "#0E0716"
     }
   },
   "font": {

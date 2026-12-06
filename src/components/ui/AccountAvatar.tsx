@@ -10,7 +10,7 @@ export function AccountAvatar({ name, photo }: { name: string; photo?: string })
   }, []);
 
   return (
-    <span aria-hidden="true" className="relative grid size-8 shrink-0 place-items-center overflow-hidden bg-ink text-sm font-semibold text-text-on-color">
+    <span aria-hidden="true" className="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-plum text-sm font-semibold text-on-plum">
       {!loaded && Array.from(name)[0]?.toUpperCase()}
       {photo && (
         // Account photos are loaded by the browser from their provider.

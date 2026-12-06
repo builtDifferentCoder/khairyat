@@ -126,13 +126,16 @@
     outline: var(--border-divider) solid currentColor;
     outline-offset: var(--border-divider);
   }
-  /* Urdu: Nastaliq for Urdu text, our sans for any Latin mixed in. */
+  :is(input, select):focus-visible {
+    outline: var(--border-block) solid var(--k-coral);
+  }
+  /* Urdu script uses Nastaliq; numeric values keep Latin digits. */
   [lang="ur"],
   :root[lang="ur"] body {
     font-family: var(--font-ur), var(--font-sans);
     line-height: var(--leading-nastaliq);
   }
-  [lang="ur"] :is(h1, h2, h3, .font-display) {
+  [lang="ur"] :is(h1, h2, h3, .font-display, .tracking-heading, .tracking-hero) {
     font-family: var(--font-ur), var(--font-sans);
     text-transform: none;
     line-height: var(--leading-nastaliq);

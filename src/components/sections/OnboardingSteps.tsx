@@ -23,7 +23,7 @@ export function OnboardingSteps({ current }: { current: 1 | 2 | 3 | 4 }) {
               active ? "bg-surface-soft font-bold text-text" : "bg-surface text-text",
             )}
           >
-            {done && <Check aria-hidden="true" strokeWidth={1.5} className="size-4" />}
+            {done && <Check aria-hidden="true" className="size-4" />}
             <StepBadge number={step} />
             <span>{t(key)}</span>
             {done && <span className="sr-only">{t("done")}</span>}

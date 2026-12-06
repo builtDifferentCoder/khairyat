@@ -31,7 +31,7 @@ export function LanguageMenu({ label, placement, compact = false }: { label: str
       }}
       trigger={
         <>
-          <Globe aria-hidden="true" strokeWidth={1.5} className="size-5" />
+          <Globe aria-hidden="true" className="size-5" />
           {!compact && <span className="font-mono text-sm">{localeConfig(locale).short}</span>}
         </>
       }

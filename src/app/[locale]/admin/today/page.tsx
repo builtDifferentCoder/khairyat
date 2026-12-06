@@ -59,7 +59,7 @@ export default async function AdminToday() {
                       <time dateTime={checkin.sent_at ?? checkin.scheduled_at} className="font-mono">{localTime(checkin.sent_at ?? checkin.scheduled_at, checkin.parent.timezone)}</time>
                     </td>
                     <td className="px-5 py-3">
-                      <Status status={STATUS_KIND[checkin.status]} label={t(`status.${checkin.status}`)} className={checkin.status === "reminded" ? "bg-warn-bg p-2 text-text-on-warning" : undefined} />
+                      <Status status={STATUS_KIND[checkin.status]} label={t(`status.${checkin.status}`)} className={checkin.status === "reminded" ? "bg-warn-soft p-2 text-warn-text" : undefined} />
                       {checkin.manual_no_reply_at && checkin.status !== "replied_ok" && checkin.status !== "needs_help" && <p className="mt-2 text-sm">{t("noReplyRecorded")}</p>}
                     </td>
                     <td className="px-5 py-3">

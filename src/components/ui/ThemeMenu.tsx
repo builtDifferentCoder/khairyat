@@ -34,7 +34,7 @@ export function ThemeMenu({ label, optionLabels, placement }: ThemeMenuProps) {
       value={theme}
       options={THEMES.map((value) => ({ value, label: optionLabels[value] }))}
       onSelect={applyTheme}
-      trigger={<Icon aria-hidden="true" strokeWidth={1.5} className="size-5" />}
+      trigger={<Icon aria-hidden="true" className="size-5" />}
     />
   );
 }

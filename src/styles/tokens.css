@@ -37,18 +37,6 @@
   --k-border-strong: #B39EBE;
   --k-action-text: #943619;
   --k-notification-shadow: #2B164040;
-  --k-bg-subtle: #FFF3EC;
-  --k-text-on-color: #FFFFFF;
-  --k-ink: #2B1640;
-  --k-brand: #FF6A3D;
-  --k-brand-dot: #FFC547;
-  --k-indigo: #3A2252;
-  --k-warn-bg: #FFF3D1;
-  --k-alert: #C2401A;
-  --k-text-on-warning: #8A5A00;
-  --k-text-on-ok: #2B1640;
-  --k-light-panel: #FFC547;
-  --k-pattern-ink: #2B1640;
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -81,18 +69,6 @@
   --k-border-strong: #89769D;
   --k-action-text: #FF9C80;
   --k-notification-shadow: #00000080;
-  --k-bg-subtle: #22142F;
-  --k-text-on-color: #FFFFFF;
-  --k-ink: #2E1B42;
-  --k-brand: #FF6A3D;
-  --k-brand-dot: #FFC547;
-  --k-indigo: #432863;
-  --k-warn-bg: #3A2A0E;
-  --k-alert: #FF9C80;
-  --k-text-on-warning: #FFD27A;
-  --k-text-on-ok: #2B1640;
-  --k-light-panel: #FFC547;
-  --k-pattern-ink: #0E0716;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
@@ -126,18 +102,6 @@
     --k-border-strong: #89769D;
     --k-action-text: #FF9C80;
     --k-notification-shadow: #00000080;
-    --k-bg-subtle: #22142F;
-    --k-text-on-color: #FFFFFF;
-    --k-ink: #2E1B42;
-    --k-brand: #FF6A3D;
-    --k-brand-dot: #FFC547;
-    --k-indigo: #432863;
-    --k-warn-bg: #3A2A0E;
-    --k-alert: #FF9C80;
-    --k-text-on-warning: #FFD27A;
-    --k-text-on-ok: #2B1640;
-    --k-light-panel: #FFC547;
-    --k-pattern-ink: #0E0716;
   }
 }
 
@@ -173,18 +137,6 @@
   --color-border-strong: var(--k-border-strong);
   --color-action-text: var(--k-action-text);
   --color-notification-shadow: var(--k-notification-shadow);
-  --color-bg-subtle: var(--k-bg-subtle);
-  --color-text-on-color: var(--k-text-on-color);
-  --color-ink: var(--k-ink);
-  --color-brand: var(--k-brand);
-  --color-brand-dot: var(--k-brand-dot);
-  --color-indigo: var(--k-indigo);
-  --color-warn-bg: var(--k-warn-bg);
-  --color-alert: var(--k-alert);
-  --color-text-on-warning: var(--k-text-on-warning);
-  --color-text-on-ok: var(--k-text-on-ok);
-  --color-light-panel: var(--k-light-panel);
-  --color-pattern-ink: var(--k-pattern-ink);
 }
 @theme static {
   --font-sans: var(--font-nunito-sans), system-ui, sans-serif;
@@ -249,17 +201,12 @@
   --spacing-24: 96px;
   --spacing-28: 112px;
   --spacing-control: 48px;
-  --spacing-band-small: 40px;
-  --spacing-band: 48px;
-  --spacing-band-large: 72px;
   --spacing-header: 68px;
   --spacing-manual-time: 120px;
   --spacing-table: 780px;
   --spacing-week: 672px;
-  --spacing-hero-band: 300px;
   --spacing-hero-copy: 520px;
   --spacing-closing: 760px;
-  --spacing-login-band: 160px;
   --spacing-login-form: 440px;
   --spacing-step: 60px;
   --spacing-hero-art: 560px;

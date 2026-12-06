@@ -11,7 +11,6 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
       </select>
       <ChevronDown
         aria-hidden="true"
-        strokeWidth={1.5}
         className="pointer-events-none absolute end-3 top-3 size-5 text-text-muted"
       />
     </div>

@@ -5,7 +5,7 @@ import { ThemeMenu } from "@/components/ui/ThemeMenu";
 import { Link } from "@/i18n/navigation";
 import { CONTACT_EMAIL } from "@/lib/site";
 
-export async function Footer({ showPreferences = true, app = false }: { band?: boolean; showPreferences?: boolean; app?: boolean }) {
+export async function Footer({ showPreferences = true, app = false }: { showPreferences?: boolean; app?: boolean }) {
   const appCopy = await getTranslations("app");
   const t = await getTranslations("footer");
   const nav = await getTranslations("nav");

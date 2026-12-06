@@ -128,7 +128,7 @@ async function Panel({ theme }: { theme: "light" | "dark" }) {
         {SPACING.map(([name, cls]) => (
           <div key={name} className="flex items-center gap-3">
             <span className="w-8 font-mono text-xs text-text-muted">{name}</span>
-            <span aria-hidden="true" className={`h-3 bg-ink ${cls}`} />
+            <span aria-hidden="true" className={`h-3 bg-plum ${cls}`} />
             <span className="font-mono text-xs text-text-muted">{tokens.space[name]}</span>
           </div>
         ))}
@@ -150,7 +150,7 @@ async function Panel({ theme }: { theme: "light" | "dark" }) {
         </div>
         <div className="flex flex-wrap gap-3">
           <Button variant="secondary">{t("hero.secondary")}</Button>
-          <Button variant="secondary" className="bg-bg-subtle">
+          <Button variant="secondary" className="bg-bg-warm">
             {t("dev.hover")}
           </Button>
           <ButtonLink href="#top" variant="secondary">
