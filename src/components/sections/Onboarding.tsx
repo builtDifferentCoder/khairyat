@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { ChatPreview } from "./ChatPreview";
+import { ChatPreview } from "@/components/ui/ChatPreview";
 import { ButtonLink } from "@/components/ui/Button";
 import { planLimits } from "@/lib/dashboard/limits";
 import type { Account, ParentWithContacts } from "@/lib/dashboard/types";

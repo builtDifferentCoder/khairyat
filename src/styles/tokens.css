@@ -137,6 +137,8 @@
   --color-border-strong: var(--k-border-strong);
   --color-action-text: var(--k-action-text);
   --color-notification-shadow: var(--k-notification-shadow);
+  --shadow-ledge: 0 var(--ledge-depth, var(--spacing-sun-cut)) 0 var(--k-coral-press);
+  --shadow-notification: 0 16px 40px var(--k-notification-shadow);
 }
 @theme static {
   --font-sans: var(--font-nunito-sans), system-ui, sans-serif;
@@ -251,8 +253,6 @@
   --radius-block: 40px;
   --radius-band: 48px;
   --radius-full: 9999px;
-  --shadow-ledge: 0 var(--ledge-depth, var(--spacing-sun-cut)) 0 var(--k-coral-press);
-  --shadow-notification: 0 16px 40px var(--k-notification-shadow);
   --border-hairline: 1px;
   --border-divider: 2px;
   --border-strong: 2px;
