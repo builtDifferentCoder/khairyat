@@ -19,12 +19,12 @@ export async function LegalPage({ title, current, children }: { title: string; c
     <>
       <Nav />
       <main id="main">
-        <header className="bg-indigo pt-12 pb-10 text-text-on-color md:pt-18 md:pb-14">
+        <header className="rounded-b-band bg-bg-warm pt-12 pb-10 text-text md:pt-18 md:pb-14">
           <Container className="space-y-6">
-            <div className="flex w-fit rule-control border-current">
+            <div className="flex w-fit gap-1 rounded-control bg-surface-soft p-1">
               {LINKS.map((href) => (
                 <Link key={href} href={href} aria-current={href === current ? "page" : undefined}
-                  className={cn("px-5 py-2 font-bold hover:underline", href === current && "bg-light-panel text-text-on-warning")}
+                  className={cn("rounded-tile px-5 py-2 font-bold hover:underline", href === current && "bg-sun text-on-bright")}
                 >
                   {footer(href === "/privacy" ? "privacy" : "terms")}
                 </Link>
@@ -35,7 +35,7 @@ export async function LegalPage({ title, current, children }: { title: string; c
           </Container>
         </header>
         <Container className="grid gap-8 py-12 md:grid-cols-4 md:gap-14 md:pb-24 md:pt-14">
-          <nav aria-label={t("contents")} className="self-start border-t-4 border-border-strong pt-3">
+          <nav aria-label={t("contents")} className="self-start rounded-card bg-surface-soft p-5">
             <p className="font-bold">{t("contents")}</p>
             <ol className="mt-3 divide-y divide-border border-b border-border">
               {sections.map(({ props }, i) => (
@@ -47,8 +47,8 @@ export async function LegalPage({ title, current, children }: { title: string; c
               ))}
             </ol>
           </nav>
-          <article className="legal-prose min-w-0 max-w-text md:col-span-3">
-            {current === "/privacy" && <div className="bg-brand p-6 font-bold text-text-on-color">{app("emergency")}</div>}
+          <article className="legal-prose min-w-0 max-w-text rounded-card border border-border bg-surface p-6 md:col-span-3">
+            {current === "/privacy" && <div className="rounded-control bg-alert-soft p-6 font-bold text-alert-text">{app("emergency")}</div>}
             {Children.map(children, (child) => {
               if (!isValidElement<{ id: string; children: ReactNode }>(child) || child.type !== "h2") return child;
               const number = sections.findIndex(({ props }) => props.id === child.props.id) + 1;
@@ -57,7 +57,7 @@ export async function LegalPage({ title, current, children }: { title: string; c
           </article>
         </Container>
       </main>
-      <Footer band={false} />
+      <Footer />
     </>
   );
 }
