@@ -23,7 +23,7 @@
 }
 @layer base {
   .lucide {
-    stroke-linecap: square;
+    stroke-linecap: round;
     stroke-width: 2.5;
   }
 }
@@ -98,10 +98,8 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: var(--font-weight-regular);
-    text-transform: uppercase;
+    font-weight: var(--font-weight-heavy);
     line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-heading);
   }
   :focus-visible {
     outline: var(--border-divider) solid currentColor;
@@ -126,6 +124,6 @@
     unicode-bidi: isolate;
   }
   [lang="ur"] .font-mono {
-    font-family: var(--font-ibm-plex-mono), var(--font-noto-nastaliq-urdu), ui-monospace, monospace;
+    font-family: var(--font-noto-nastaliq-urdu), var(--font-nunito), sans-serif;
   }
 }

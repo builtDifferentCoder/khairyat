@@ -11,7 +11,7 @@ The owner is non-technical and does not review code. **You are expected to work 
 | File | What it controls |
 | --- | --- |
 | `design/tokens.json` | Every colour, font, size, space, radius, shadow and motion value. |
-| `design/DESIGN.md` and `design/v3/mockups/` | How the tokens are used, the components, the approved reference markup for each page, and what is banned. The guide takes precedence when it differs from a mockup. |
+| `design/DESIGN.md` and `design/v4/mockups/` (`design/v3/mockups/` for non-home layouts) | How the tokens are used, the components, the approved reference markup for each page, and what is banned. The guide takes precedence when it differs from a mockup. |
 | `docs/content.md` | All website copy. Use it word for word. |
 | `docs/SPEC.md` | Product behaviour and data model. |
 | `docs/PROMPTS.md` | The feature list and the order to build it in. |
@@ -20,7 +20,7 @@ The owner is non-technical and does not review code. **You are expected to work 
 
 - Next.js (App Router) + TypeScript (strict), React Server Components by default.
 - Tailwind CSS v4, theme generated from tokens.
-- Fonts via `next/font/google`: Anton for display, Public Sans for body copy, and IBM Plex Mono for times and numbers. Noto Nastaliq Urdu is loaded only for Urdu.
+- Fonts via `next/font/google`: Nunito for headings and tabular figures and Nunito Sans for body copy. Noto Nastaliq Urdu is loaded only for Urdu.
 - i18n: `next-intl` (App Router, `localePrefix: 'as-needed'` so English lives at `/` and others at `/ur`, …).
 - Theming: semantic CSS variables with `data-theme` on `<html>`; no theme library unless it's needed to avoid a flash (if so, `next-themes`).
 - Icons: `lucide-react` only. Validation: `zod`.
@@ -31,7 +31,7 @@ The owner is non-technical and does not review code. **You are expected to work 
 ## Design rules (non-negotiable)
 
 1. **Tokens only.** `src/styles/tokens.css` is generated from `design/tokens.json` by `scripts/build-tokens.ts` (`npm run tokens`). It writes primitives, then the semantic tokens: light values under `:root`, dark values under `[data-theme="dark"]` and under `@media (prefers-color-scheme: dark) { :root[data-theme="system"] }`. Never edit it by hand.
-2. In the generated Tailwind v4 `@theme`, **reset the default palette, fonts, radii, shadows and spacing**, then map only the **semantic** tokens (`bg-bg`, `text-text`, `text-text-muted`, `border-border-strong`, `bg-brand`, `bg-indigo`, `bg-ok`…). Components never use primitive tokens or the `dark:` variant; the dark theme comes only from token swaps. `bg-blue-500` must not exist.
+2. In the generated Tailwind v4 `@theme`, **reset the default palette, fonts, radii, shadows and spacing**, then map only the **semantic** tokens (`bg-bg`, `text-text`, `text-text-muted`, `border-border-strong`, `bg-coral`, `bg-plum`, `bg-ok`…). Components never use primitive tokens or the `dark:` variant; the dark theme comes only from token swaps. `bg-blue-500` must not exist.
 3. **No arbitrary values:** no `bg-[#...]`, `text-[17px]` and no inline style colours. `npm run lint:design` must fail if any are found outside `design/` and `src/styles/tokens.css`.
 4. Follow the banned list in `design/DESIGN.md`.
 5. Mobile-first; check 390px, 768px and 1440px.
