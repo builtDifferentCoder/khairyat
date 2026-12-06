@@ -19,7 +19,7 @@ export default async function AdminAccounts({ searchParams }: PageProps<"/[local
           {rows.slice(0, adminPageSize).map((row) => (
             <tr key={row.id}>
               <th scope="row" className="px-5 py-3 text-start">
-                <Link className="wrap-anywhere hover:underline" href={`/admin/accounts/${row.id}`}>{row.name || row.email}</Link>
+                <Link className="wrap-anywhere font-bold text-action-text hover:underline" href={`/admin/accounts/${row.id}`}>{row.name || row.email}</Link>
                 {row.name && <p className="wrap-anywhere text-sm font-regular text-text-muted">{row.email}</p>}
               </th>
               <td className="px-5 py-3">{t(`subscription.${row.subscription_status}`)}</td>
