@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { StepBadge } from "@/components/ui/StepBadge";
 import { cn } from "@/lib/cn";
 
 const STEPS = ["plan", "parent", "contacts", "done"] as const;
@@ -8,7 +9,7 @@ const STEPS = ["plan", "parent", "contacts", "done"] as const;
 export function OnboardingSteps({ current }: { current: 1 | 2 | 3 | 4 }) {
   const t = useTranslations("onboarding.steps");
   return (
-    <ol aria-label={t("label")} className="grid grid-cols-2 rule-grid border-border-strong bg-surface md:grid-cols-4">
+    <ol aria-label={t("label")} className="grid grid-cols-2 gap-2 md:grid-cols-4">
       {STEPS.map((key, i) => {
         const step = i + 1;
         const done = step < current;
@@ -18,12 +19,12 @@ export function OnboardingSteps({ current }: { current: 1 | 2 | 3 | 4 }) {
             key={key}
             aria-current={active ? "step" : undefined}
             className={cn(
-              "flex items-center gap-2 border-e-2 border-b-2 border-border-strong p-4 text-sm last:border-e-0 md:border-b-0",
-              active ? "bg-brand font-bold text-text-on-color" : done ? "bg-ink text-text-on-color" : "text-text",
+              "flex flex-wrap items-center gap-2 rounded-badge p-3 text-sm",
+              active ? "bg-surface-soft font-bold text-text" : "bg-surface text-text",
             )}
           >
             {done && <Check aria-hidden="true" strokeWidth={1.5} className="size-4" />}
-            <span className="font-mono tabular">{step}</span>
+            <StepBadge number={step} />
             <span>{t(key)}</span>
             {done && <span className="sr-only">{t("done")}</span>}
           </li>
