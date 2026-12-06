@@ -5,7 +5,7 @@ import { getPageSession } from "@/lib/auth/session";
 
 export function SignInLink({ label }: { label: string }) {
   return (
-    <Link href="/login" className="inline-flex min-h-control items-center px-2 text-sm font-medium hover:underline">
+    <Link href="/login" className="inline-flex min-h-control items-center px-2 text-md font-semibold hover:underline">
       {label}
     </Link>
   );

@@ -13,6 +13,7 @@ export function PricingTable({ initialCurrency, showWaitlist = true }: { initial
   const t = useTranslations("pricing");
   const [currency, setCurrency] = useState<Currency>(initialCurrency);
   const helperId = useId();
+  const alternateCurrency = currency === "pkr" ? "usd" : "pkr";
 
   return (
     <div className="flex flex-col gap-6">
@@ -27,7 +28,8 @@ export function PricingTable({ initialCurrency, showWaitlist = true }: { initial
             <section key={plan} className={cn("flex w-full max-w-plan-card flex-col gap-4 rounded-card p-space-34px", family ? "bg-coral text-on-bright" : "rule-block border-border bg-bg")}>
               <h3 className="text-block font-extrabold">{t(plan)}</h3>
               <div>
-                <p><span data-testid={`${plan}-monthly`} className="font-mono text-3xl font-heavy md:text-4xl">{PRICES.monthly[plan][currency]}</span>{" "}{t("period.monthly")}</p>
+                <p><span data-testid={`${plan}-monthly`} className="font-mono text-3xl font-heavy md:text-4xl">{PRICES.monthly[plan][currency]}</span>{" "}{t("period.monthlyDisplay")}</p>
+                <p className="text-small font-semibold">{t(`alternate.${alternateCurrency}`, { price: PRICES.monthly[plan][alternateCurrency] })}</p>
                 <p className="font-mono"><span data-testid={`${plan}-yearly`}>{PRICES.yearly[plan][currency]}</span>{t("period.yearly")}</p>
               </div>
               <ul className="grid gap-1">

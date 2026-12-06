@@ -37,6 +37,7 @@
   --k-border-strong: #B39EBE;
   --k-action-text: #943619;
   --k-notification-shadow: #2B164040;
+  --k-notification-border: transparent;
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -69,6 +70,7 @@
   --k-border-strong: #89769D;
   --k-action-text: #FF9C80;
   --k-notification-shadow: #00000080;
+  --k-notification-border: #3A2752;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
@@ -102,6 +104,7 @@
     --k-border-strong: #89769D;
     --k-action-text: #FF9C80;
     --k-notification-shadow: #00000080;
+    --k-notification-border: #3A2752;
   }
 }
 
@@ -137,6 +140,7 @@
   --color-border-strong: var(--k-border-strong);
   --color-action-text: var(--k-action-text);
   --color-notification-shadow: var(--k-notification-shadow);
+  --color-notification-border: var(--k-notification-border);
   --shadow-ledge: 0 var(--ledge-depth, var(--spacing-sun-cut)) 0 var(--k-coral-press);
   --shadow-notification: 0 16px 40px var(--k-notification-shadow);
 }
@@ -180,6 +184,7 @@
   --leading-normal: 1.6;
   --leading-nastaliq: 1.8;
   --leading-poster: 1.02;
+  --leading-preview: 1.4;
   --tracking-heading: -1px;
   --tracking-normal: 0;
   --tracking-wordmark: 0;
@@ -215,7 +220,7 @@
   --spacing-hero-sun: 440px;
   --spacing-hero-phone: 300px;
   --spacing-hero-phone-height: 470px;
-  --spacing-hero-notification: 290px;
+  --spacing-hero-notification: 326px;
   --spacing-sun-mark: 30px;
   --spacing-sun-cut: 6px;
   --spacing-hero-notification-icon: 42px;
@@ -224,7 +229,6 @@
   --spacing-hero-text-column: 520px;
   --spacing-hero-art-column: 460px;
   --spacing-phone-frame: 10px;
-  --spacing-chat-measure: 90%;
   --spacing-hero-phone-top: 60px;
   --spacing-hero-phone-end: 70px;
   --spacing-hero-sun-end: 10px;

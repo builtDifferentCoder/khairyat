@@ -32,7 +32,9 @@ describe("lint:design", () => {
   it("flags dark: variants, unapproved corners, shadows, italics and decorative animation", () => {
     expect(rules("a.tsx", `<p className="dark:bg-bg" />`)).toContain("dark-variant");
     expect(rules("a.tsx", `<p className="rounded-md" />`)).toContain("radius");
-    expect(rules("a.tsx", `<p className="shadow-md" />`)).toContain("shadow-or-blur");
+    for (const shadow of ["shadow-md", "text-shadow-md", "drop-shadow-md", "shadow-ledge-extra"]) {
+      expect(rules("a.tsx", `<p className="${shadow}" />`)).toContain("shadow-or-blur");
+    }
     expect(rules("a.tsx", `<h1 className="italic" />`)).toContain("italic");
     expect(rules("a.tsx", `<p className="animate-bounce" />`)).toContain("animation");
     expect(rules("a.tsx", `<p className="rounded-card shadow-ledge shadow-notification" />`)).toEqual([]);

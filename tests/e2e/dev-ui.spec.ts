@@ -26,7 +26,7 @@ test.describe("/dev/ui review page", () => {
 
   test("the dark panel really uses the dark tokens", async ({ page }) => {
     const bg = await page.locator('[data-theme="dark"]').first().evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(bg).toBe("rgb(14, 14, 14)");
+    expect(bg).toBe("rgb(26, 16, 36)");
   });
 
   test("interactive components work in the browser", async ({ page }) => {

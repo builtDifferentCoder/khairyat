@@ -208,6 +208,10 @@
     "small": "You choose every one of these times."
   },
   "pricing": {
+    "alternate": {
+      "usd": "or {price} if you pay from abroad",
+      "pkr": "or {price} if you pay from Pakistan"
+    },
     "label": "Pricing",
     "title": "Less than a cup of tea a week.",
     "currency": "Currency",
@@ -232,6 +236,7 @@
     "ctaPlan": "Join the waitlist for {plan}",
     "footnote": "7-day free trial. Cancel anytime. In Pakistan, pay by card, JazzCash or Easypaisa.",
     "period": {
+      "monthlyDisplay": "a month",
       "monthly": "/month",
       "yearly": "/year (2 months free)"
     },

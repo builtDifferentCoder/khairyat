@@ -66,12 +66,12 @@ export const RULES: Rule[] = [
   {
     id: "radius",
     message: "Use a Good Morning radius token.",
-    pattern: /(?<![\w-])rounded(?:-(?!(?:(?:ss|se|es|ee|s|e|t|b)-)?(?:none|tail|tile|input|control|button|badge|notification|card|block|band|full)\b)[\w-]+)?(?![\w-])|\bborder(?:-radius|-\w+-radius)\s*:(?!\s*var\(--radius-)[^;}]+|\bborderRadius\s*:(?!\s*radius\.)/g,
+    pattern: /(?<![\w-])rounded(?:-(?!(?:(?:ss|se|es|ee|s|e|t|b)-)?(?:none|tail|tile|input|control|button|badge|notification|card|block|band|full)(?![\w-]))[\w-]+)?(?![\w-])|\bborder(?:-radius|-\w+-radius)\s*:(?!\s*var\(--radius-)[^;}]+|\bborderRadius\s*:(?!\s*radius\.)/g,
   },
   {
     id: "shadow-or-blur",
     message: "Only the primary ledge and hero notification shadows are allowed.",
-    pattern: /(?<![\w-])(?:shadow(?!-(?:ledge|notification)\b)|drop-shadow|blur|backdrop-blur)(?:-[\w-]+)?(?![\w-])|\b(?:box-shadow|text-shadow|boxShadow|textShadow)\s*:|\bblur\(/g,
+    pattern: /(?<![\w-])(?:shadow(?!-(?:ledge|notification)(?![\w-]))|text-shadow|drop-shadow|blur|backdrop-blur)(?:-[\w-]+)?(?![\w-])|\b(?:box-shadow|text-shadow|boxShadow|textShadow)\s*:|\bblur\(/g,
   },
   {
     id: "italic",

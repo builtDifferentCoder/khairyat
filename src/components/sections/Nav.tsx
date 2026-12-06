@@ -29,8 +29,8 @@ export async function Nav({ onHome = false }: { onHome?: boolean }) {
         <Link href="/" className="no-underline">
           <Logo className="text-2xl" />
         </Link>
-        <nav aria-label={t("main")} className="flex min-w-0 flex-wrap items-center gap-2 md:gap-4">
-          {onHome && <ul className="me-2 hidden items-center gap-7 lg:flex">
+        <nav aria-label={t("main")} className="flex min-w-0 flex-wrap items-center gap-2 lg:gap-5">
+          {onHome && <ul className="hidden items-center gap-7 lg:flex">
             {LINKS.map(({ hash, key }) => (
               <li key={key}>
                 <a href={href(hash)} className="text-md font-semibold hover:underline">

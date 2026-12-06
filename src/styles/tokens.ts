@@ -117,6 +117,10 @@ export const tokens = {
     "notification-shadow": {
       "light": "#2B164040",
       "dark": "#00000080"
+    },
+    "notification-border": {
+      "light": "transparent",
+      "dark": "#3A2752"
     }
   },
   "font": {
@@ -165,7 +169,8 @@ export const tokens = {
       "tight": 1.1,
       "normal": 1.6,
       "nastaliq": 1.8,
-      "poster": 1.02
+      "poster": 1.02,
+      "preview": 1.4
     },
     "tracking": {
       "heading": "-1px",

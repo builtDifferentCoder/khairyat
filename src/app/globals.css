@@ -45,6 +45,7 @@
 }
 
 @media (width >= theme(--breakpoint-lg)) {
+  .hero-layout { grid-template-columns: minmax(0, calc((100% - var(--spacing-12)) / 2 + var(--spacing-space-30px))) minmax(0, 1fr); }
   .escalation-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 }
 
@@ -69,6 +70,7 @@
 :root[lang="ur"] {
   --font-display: var(--font-ur), var(--font-nunito), sans-serif;
   --font-sans: var(--font-ur), var(--font-nunito-sans), sans-serif;
+  --leading-poster: var(--leading-nastaliq);
   --tracking-hero: var(--tracking-normal);
   --tracking-heading: var(--tracking-normal);
 }
