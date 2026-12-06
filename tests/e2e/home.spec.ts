@@ -4,15 +4,13 @@ import ur from "../../messages/ur.json";
 import { expectNoSeriousA11yViolations, settle, THEMES, useTheme } from "./helpers";
 
 test.describe("landing page", () => {
-  test("shows the Ajrak Bold sections in order with copy from content.md", async ({ page }) => {
+  test("shows the Good Morning sections in order with copy from content.md", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(en.meta.title);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.hero.title);
     const h2s = await page.locator("main h2").allTextContents();
     expect(h2s).toEqual([
-      en.hero.timeline.axis,
       en.how.label,
-      en.week.title,
       en.noReply.title,
       en.pricing.title,
       en.faq.label,
@@ -22,21 +20,19 @@ test.describe("landing page", () => {
     await expect(page.getByText(en.footer.notEmergency)).toBeVisible();
   });
 
-  test("the hero visual is the Today timeline, not a phone mockup", async ({ page }) => {
+  test("the hero phone previews the check-in and its reply", async ({ page }) => {
     await page.goto("/");
-    const timeline = page.locator("figure").filter({ hasText: en.hero.timeline.caption });
-    await expect(timeline).toBeVisible();
-    await expect(timeline.getByText(en.hero.timeline.sent).filter({ visible: true })).toBeVisible();
-    await expect(timeline.getByText(en.hero.timeline.replied).filter({ visible: true })).toBeVisible();
-    await expect(timeline.getByText("09:12").filter({ visible: true }).first()).toBeVisible();
-    await expect(timeline.locator("ol")).toBeVisible();
+    const phone = page.locator("figure").filter({ hasText: en.how.chat.incoming });
+    await expect(phone).toBeVisible();
+    await expect(phone.getByText(en.how.chat.notification, { exact: true })).toBeVisible();
+    await expect(phone.getByText(en.how.chat.notificationTime.replace("{time}", "09:12"))).toBeVisible();
   });
 
   test("the chat preview follows the site language", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("#how-it-works").getByText(en.how.chat.incoming)).toBeVisible();
+    await expect(page.locator("figure").getByText(en.how.chat.incoming)).toBeVisible();
     await page.goto("/ur");
-    await expect(page.locator("#how-it-works").getByText(ur.how.chat.incoming)).toBeVisible();
+    await expect(page.locator("figure").getByText(ur.how.chat.incoming)).toBeVisible();
   });
 
   test("nav links scroll to their sections", async ({ page, isMobile }) => {
@@ -53,8 +49,7 @@ test.describe("landing page", () => {
     }
   });
 
-  test("the nav button goes to the waitlist form", async ({ page, isMobile }) => {
-    test.skip(isMobile, "On phones the nav button is hidden; the hero button is right below.");
+  test("the nav button goes to the waitlist form", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("navigation", { name: en.nav.main }).getByRole("link", { name: en.nav.cta }).click();
     await expect(page.locator("#waitlist")).toBeInViewport();

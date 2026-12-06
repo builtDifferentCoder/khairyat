@@ -9,7 +9,6 @@ import { Nav } from "@/components/sections/Nav";
 import { NoReplyTimeline } from "@/components/sections/NoReplyTimeline";
 import { Pricing } from "@/components/sections/Pricing";
 import { WaitlistForm } from "@/components/sections/WaitlistForm";
-import { WeekGrid } from "@/components/sections/WeekGrid";
 import { pageAlternates } from "@/lib/site-url";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
@@ -28,7 +27,6 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       <main id="main">
         <Hero />
         <HowItWorks />
-        <WeekGrid />
         <NoReplyTimeline />
         <Pricing />
         <Faq />

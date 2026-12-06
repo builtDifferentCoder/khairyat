@@ -40,6 +40,14 @@
   }
 }
 
+@utility content-shell {
+  max-width: calc(var(--container-content) + 2 * var(--spacing-6));
+}
+
+@media (width >= theme(--breakpoint-lg)) {
+  .escalation-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }

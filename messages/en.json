@@ -139,6 +139,7 @@
     }
   },
   "hero": {
+    "heading": "Know your parents are okay, <accent>every morning.</accent>",
     "title": "Know your parents are okay, every morning.",
     "lead": "Your parent gets one WhatsApp message a day. One tap says they're fine. If they don't reply, you'll know within hours, not days.",
     "cta": "Join the waitlist",
@@ -163,7 +164,7 @@
         "body": "Each morning they get a short message. One tap: \"I'm fine.\""
       },
       "tick": {
-        "title": "You get a green tick, or a heads-up.",
+        "title": "A green tick, or a heads-up.",
         "body": "If there's no reply, we remind them first, then alert you and your siblings."
       }
     },
@@ -198,7 +199,7 @@
     "label": "When there's no reply",
     "title": "Silence doesn't go unnoticed.",
     "steps": {
-      "sent": "Check-in sent.",
+      "sent": "Check-in sent",
       "reminder": "No reply. A gentle reminder goes to your parent.",
       "alert": "Still nothing. You and your siblings get a WhatsApp alert and an email.",
       "backup": "No one has confirmed. Your backup contact, a neighbour or relative nearby, is alerted."

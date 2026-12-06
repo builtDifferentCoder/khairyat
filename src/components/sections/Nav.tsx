@@ -18,22 +18,22 @@ export async function Nav({ onHome = false }: { onHome?: boolean }) {
   const href = (hash: string) => (onHome ? hash : `/${hash}`);
 
   return (
-    <header className="bg-ink text-text-on-color">
+    <header className="bg-bg">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-20 focus:bg-surface focus:p-3 focus:text-text"
       >
         {t("skip")}
       </a>
-      <Container className="flex min-h-16 items-center justify-between gap-2">
+      <Container className="flex min-h-16 flex-wrap items-center justify-between gap-4 py-5">
         <Link href="/" className="no-underline">
           <Logo className="text-2xl" />
         </Link>
-        <nav aria-label={t("main")} className="flex min-w-0 items-center gap-1 md:gap-2">
-          {onHome && <ul className="me-4 hidden items-center gap-6 lg:flex">
+        <nav aria-label={t("main")} className="flex min-w-0 flex-wrap items-center gap-2 md:gap-4">
+          {onHome && <ul className="me-2 hidden items-center gap-7 lg:flex">
             {LINKS.map(({ hash, key }) => (
               <li key={key}>
-                <a href={href(hash)} className="text-md font-medium hover:underline">
+                <a href={href(hash)} className="text-md font-semibold hover:underline">
                   {t(key)}
                 </a>
               </li>
@@ -44,7 +44,7 @@ export async function Nav({ onHome = false }: { onHome?: boolean }) {
               <AccountNav signInLabel={t("signIn")} />
             </Suspense>
           )}
-          <div className={onHome ? "hidden md:block" : undefined}>
+          <div>
             <ButtonLink href={href("#waitlist")} variant="brand">{t("cta")}</ButtonLink>
           </div>
         </nav>

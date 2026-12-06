@@ -1,27 +1,34 @@
-import { useTranslations } from "next-intl";
+﻿import { useTranslations } from "next-intl";
+import { Container } from "@/components/ui/Container";
 import { cn } from "@/lib/cn";
-import { Section } from "./Section";
 
 const STEPS = [
-  { time: "09:00", key: "sent", className: "bg-ink text-text-on-color" },
-  { time: "11:00", key: "reminder", className: "bg-indigo text-text-on-color" },
-  { time: "13:00", key: "alert", className: "bg-alert text-text-on-color" },
-  { time: "14:00", key: "backup", className: "bg-light-panel text-text-on-warning" },
+  { time: "09:00", key: "sent", tint: "bg-plum-raised" },
+  { time: "11:00", key: "reminder", tint: "bg-plum-raised" },
+  { time: "13:00", key: "alert", tint: "bg-sun font-semibold text-on-bright" },
+  { time: "14:00", key: "backup", tint: "bg-coral font-semibold text-on-bright" },
 ] as const;
 
 export function NoReplyTimeline() {
   const t = useTranslations("noReply");
   return (
-    <Section id="no-reply" title={t("title")}>
-      <ol className="grid rule-block border-border-strong md:grid-cols-2 lg:grid-cols-4">
-        {STEPS.map(({ time, key, className }) => (
-          <li key={time} className={cn("flex flex-col gap-4 p-6", className)}>
-            <span className={cn("font-mono text-3xl font-bold", key === "backup" && "text-brand")}>{time}</span>
-            <p>{t(`steps.${key}`)}</p>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-6"><strong>{t("note")}</strong>{" "}{t("small")}</p>
-    </Section>
+    <section id="no-reply" aria-labelledby="no-reply-heading" className="bg-bg-warm pb-16 md:pb-24">
+      <Container>
+        <div className="escalation-layout grid gap-8 rounded-block bg-plum p-6 text-on-plum lg:gap-12 lg:p-14">
+          <div>
+            <h2 id="no-reply-heading" className="text-3xl lg:text-feature-title">{t("title")}</h2>
+            <p className="mt-space-18px text-lg text-on-plum-muted">{t("note")}{" "}{t("small")}</p>
+          </div>
+          <ol className="flex flex-col gap-space-10px">
+            {STEPS.map(({ time, key, tint }) => (
+              <li key={time} className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 rounded-badge px-5 py-4 text-md md:flex-nowrap", tint)}>
+                <time className="min-w-timeline-time font-mono text-xl font-heavy">{time}</time>
+                <p>{t(`steps.${key}`)}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Container>
+    </section>
   );
 }
