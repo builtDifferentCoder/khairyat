@@ -27,7 +27,7 @@ export default async function TermsPage({ params }: PageProps<"/[locale]/terms">
       <div
         role="note"
         aria-labelledby="not-emergency"
-        className="bg-brand p-6 text-text-on-color"
+        className="rounded-control bg-alert-soft p-6 text-alert-text"
       >
         <div>
           <p id="not-emergency" className="font-semibold">
