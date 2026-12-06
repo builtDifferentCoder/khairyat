@@ -9,7 +9,7 @@ export function DashboardView({ children, contained = true }: { children: ReactN
       <main className="flex-1">
         {contained ? <Container className="py-8 md:py-12">{children}</Container> : children}
       </main>
-      <Footer band={false} showPreferences={false} app />
+      <Footer showPreferences={false} app />
     </Suspense>
   );
 }

@@ -30,8 +30,8 @@ export function ParentBlock({ parent, checkins, alerts, now }: ParentBlockProps)
   const headingId = `parent-${parent.id}`;
 
   return (
-    <section aria-labelledby={headingId} className="min-w-0 rule-block border-border-strong bg-surface">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-border-strong px-7 py-6">
+    <section aria-labelledby={headingId} className="min-w-0 rule-block rounded-card border-border bg-surface">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-border px-7 py-6">
         <div>
           <h2 id={headingId} className="text-3xl">{parent.name}</h2>
           <p className="mt-1 text-sm">
