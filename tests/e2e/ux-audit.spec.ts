@@ -8,7 +8,7 @@ const appRoutes = [
   "/people", "/people/add", "/settings", "/settings?review=phone",
 ];
 const alertRoutes = ["/invite/review", "/alert/review", "/alert/review-no-phone", "/unsubscribe/review", "/connect"];
-const defaultRoutes = ["/", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes, ...alertRoutes];
+const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes, ...alertRoutes];
 const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
 const controls = 'a[href],button,[role="button"],[role="switch"],[role="tab"],[role="radio"],summary,label[for],select,input:not([type="hidden"]),[onclick],[data-interactive]';
 const hoverables = 'a[href],button:not(:disabled),summary,[data-interactive]';

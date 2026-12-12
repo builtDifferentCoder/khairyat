@@ -154,3 +154,37 @@ details:not([open]) > :not(summary) {
 .pause-switch[aria-checked="true"]::after {
   inset-inline-start: calc(100% - var(--spacing-6) - var(--spacing-1));
 }
+
+.website-hero-art {
+  min-block-size: min(var(--spacing-hero-art-mobile), 125vw);
+}
+.website-hero-sun {
+  inline-size: min(100%, var(--spacing-hero-sun-mobile));
+  inset-inline-end: 0;
+  inset-block-start: var(--spacing-5);
+}
+.website-hero-phone {
+  inline-size: min(78%, var(--spacing-hero-phone));
+  min-block-size: min(var(--spacing-hero-phone-height), 106vw);
+  border: var(--spacing-phone-frame) solid var(--k-plum);
+}
+.website-phone-sun {
+  inline-size: min(100%, var(--spacing-manual-time));
+}
+.website-phone-yep {
+  inline-size: 75%;
+}
+.website-hero-notification {
+  inline-size: min(100%, var(--spacing-hero-notification));
+  inset-inline-start: 0;
+  inset-block-end: var(--spacing-3);
+}
+@media (width >= theme(--breakpoint-lg)) {
+  .website-hero-art { min-block-size: var(--spacing-hero-art); }
+  .website-hero-sun {
+    inline-size: min(100%, var(--spacing-hero-sun));
+    inset-inline-end: var(--spacing-hero-sun-end);
+  }
+  .website-hero-phone { inset-inline-start: var(--spacing-6); }
+  .website-hero-notification { inset-block-end: var(--spacing-5); }
+}

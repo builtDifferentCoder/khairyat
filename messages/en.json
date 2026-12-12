@@ -208,6 +208,77 @@
       "retry": "Try again"
     }
   },
+  "website": {
+    "navigation": "Website",
+    "hero": {
+      "headline": "Live alone? Someone should know <accent>you're okay.</accent>",
+      "lead": "Every day we ask \"Still alive?\" One tap says yes. Miss it, and your people get a heads-up.",
+      "details": "See how it works",
+      "previewName": "Ali",
+      "previewTime": "11:00",
+      "previewPeople": "Sara and Bilal"
+    },
+    "steps": {
+      "title": "How it works",
+      "pick": { "title": "Pick your time", "body": "Choose when we should ask and who should hear from us if you miss it." },
+      "tap": { "title": "Tap \"Yep\" each day", "body": "One tap in the app or from a supported notification tells us you're okay." },
+      "missed": { "title": "Miss it, and your people hear from us", "body": "If you miss the deadline, the people who accepted your invite get a heads-up." }
+    },
+    "people": {
+      "title": "Who it's for",
+      "students": "Students abroad",
+      "work": "People who moved for work",
+      "travellers": "Solo travellers",
+      "solo": "Anyone living alone"
+    },
+    "timeline": {
+      "title": "Silence doesn't go unnoticed.",
+      "intro": "Choose the time we ask, when we remind you, and when your people hear from us.",
+      "askTime": "09:00",
+      "ask": "\"Still alive?\"",
+      "reminderTime": "10:15",
+      "reminder": "One reminder if you haven't tapped Yep.",
+      "alertTime": "11:00",
+      "alert": "Your people get a heads-up.",
+      "reached": "\"I've reached him\"",
+      "resolved": "Once someone confirms, the rest get an update."
+    },
+    "free": {
+      "nav": "Free",
+      "title": "Free. Actually free.",
+      "body": "No ads, no fees, no selling your data. Khairyat runs on donations.",
+      "donate": "Donate"
+    },
+    "faq": {
+      "title": "FAQ",
+      "free": { "question": "Is it really free?", "answer": "Yes. Donations keep Khairyat running." },
+      "emergency": { "question": "Is it an emergency service?", "answer": "No. If you're in danger, call your local emergency number." },
+      "away": { "question": "What if I'm on holiday?", "answer": "Pause your check-ins in Settings until you're ready to start again." },
+      "alerts": { "question": "What do my people get?", "answer": "If you miss a check-in, they get a heads-up by notification or email. They can tell the others if they reach you." },
+      "delete": { "question": "Can I delete everything?", "answer": "Yes. Open Settings, choose Delete my account, and confirm with your email address." }
+    },
+    "closing": { "title": "Tomorrow at 09:00, we'll ask.", "button": "Get started" },
+    "footer": { "label": "Legal and contact", "privacy": "Privacy", "terms": "Terms" }
+  },
+  "legal": {
+    "privacy": {
+      "title": "Privacy",
+      "intro": "Khairyat uses the information you give us to run daily check-ins and tell your people if you miss one.",
+      "data": { "title": "What we store", "body": "We store your email, name, timezone, check-in and reminder settings, check-in history, and browser push subscriptions. We store the names and emails of the people you invite and their responses. If you choose to share your phone number, your accepted contacts can see it on a missed check-in alert." },
+      "use": { "title": "How we use it", "body": "We use this information to sign you in, send your daily notifications, invite the people you choose, and send updates about missed or resolved check-ins. We do not sell your data." },
+      "providers": { "title": "Services we use", "body": "Supabase handles sign-in and data storage. Vercel hosts Khairyat. Resend delivers email invitations and alerts. Sentry helps us diagnose errors." },
+      "control": { "title": "Your choices", "body": "You can change your settings, remove a person, or delete your account at any time in Settings. People who receive alerts can opt out from the link in each email." }
+    },
+    "terms": {
+      "title": "Terms",
+      "intro": "Khairyat is a free daily check-in for people who live alone.",
+      "checkins": { "title": "Daily check-ins", "body": "You choose when you want Khairyat to ask if you're okay. Tap Yep to check in. If you miss your deadline, Khairyat sends a heads-up to the people who accepted your invitation." },
+      "contacts": { "title": "Your people", "body": "Choose people you want to hear about a missed check-in. They choose whether to accept your invitation, and they can opt out any time. They can tell the other people when they have reached you." },
+      "control": { "title": "Your account", "body": "You can change your schedule, pause check-ins, or delete your account in Settings." },
+      "emergency": { "title": "Emergencies", "body": "Khairyat is not an emergency service. If you're in danger, call your local emergency number." }
+    },
+    "contact": "Questions? Email us at"
+  },
   "alerts": {
     "unavailable": "This link has expired or was already used.",
     "invite": {
