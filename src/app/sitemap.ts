@@ -4,9 +4,9 @@ import { localizedPath, siteUrl } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
-  return LOCALE_CODES.map((locale) => ({
-    url: new URL(localizedPath(locale, "/"), base).toString(),
-    changeFrequency: "weekly",
-    priority: 1,
-  }));
+  return LOCALE_CODES.flatMap((locale) => ["/", "/privacy", "/terms"].map((path) => ({
+    url: new URL(localizedPath(locale, path), base).toString(),
+    changeFrequency: path === "/" ? "weekly" : "yearly",
+    priority: path === "/" ? 1 : 0.3,
+  })));
 }

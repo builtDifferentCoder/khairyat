@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import sitemap from "@/app/sitemap";
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 import { localizedPath, pageAlternates, siteUrl } from "@/lib/site-url";
 
@@ -32,5 +33,14 @@ describe("site URL and brand", () => {
       canonical: "/ur/privacy",
       languages: { en: "/privacy", "x-default": "/privacy" },
     });
+  });
+
+  it("lists the public website and legal pages at the configured origin", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://staging.khairyat.com");
+    expect(sitemap().map(({ url }) => url)).toEqual([
+      "https://staging.khairyat.com/",
+      "https://staging.khairyat.com/privacy",
+      "https://staging.khairyat.com/terms",
+    ]);
   });
 });
