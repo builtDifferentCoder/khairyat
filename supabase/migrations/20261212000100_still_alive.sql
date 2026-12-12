@@ -1,4 +1,6 @@
 begin;
+create extension if not exists pg_cron with schema pg_catalog;
+create extension if not exists pg_net with schema extensions;
 
 create table public.profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
@@ -127,6 +129,8 @@ create policy own_alerts on public.alerts for select to authenticated using (
 );
 create policy own_subscriptions on public.push_subscriptions for select to authenticated using ((select auth.uid()) = user_id);
 
+-- Remove the old WhatsApp-era job if it was ever created, then schedule the new one.
+select cron.unschedule(jobname) from cron.job where jobname in ('khairyat-whatsapp-tick');
 select cron.schedule('khairyat-tick', '* * * * *', $$
   select net.http_post(
     url := configuration.url,
