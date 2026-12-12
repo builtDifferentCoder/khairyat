@@ -100,3 +100,53 @@
   transform: translateY(var(--spacing-1));
   --ledge-depth: var(--spacing-pressed);
 }
+
+.welcome-illustration {
+  min-block-size: min(var(--spacing-welcome-art), 85vw);
+}
+.welcome-sun {
+  inline-size: min(100%, var(--spacing-welcome-sun));
+}
+.welcome-notification {
+  inline-size: min(100%, var(--spacing-welcome-notification));
+  inset-block-start: 37%;
+}
+.welcome-response {
+  inset-block-end: min(var(--spacing-welcome-reply-bottom), 14vw);
+  inset-inline-end: max(var(--spacing-2), calc((100% - var(--spacing-welcome-sun)) / 2));
+}
+.yep-button {
+  --ledge-depth: var(--spacing-yep-ledge);
+}
+.donate-button {
+  background-color: var(--k-sun);
+}
+.pause-switch {
+  position: relative;
+  inline-size: var(--spacing-switch-width);
+  padding: 0;
+  background-color: transparent;
+}
+.pause-switch::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  block-size: var(--spacing-switch-track);
+  border-radius: var(--radius-full);
+  background-color: var(--k-border-strong);
+}
+.pause-switch::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: var(--spacing-1);
+  inline-size: var(--spacing-6);
+  block-size: var(--spacing-6);
+  border-radius: var(--radius-full);
+  background-color: var(--k-on-plum);
+}
+.pause-switch[aria-checked="true"]::before {
+  background-color: var(--k-coral-press);
+}
+.pause-switch[aria-checked="true"]::after {
+  inset-inline-start: calc(100% - var(--spacing-6) - var(--spacing-1));
+}

@@ -18,6 +18,8 @@ test("validates a magic-link email, then shows the sent state", async ({ page })
 test("Google sign-in, then sign-out", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("link", { name: "Continue with Google" }).click();
+  await expect(page).toHaveURL(/\/setup\/time$/);
+  await page.goto("/");
   await expect(page.getByText(/Signed in as/)).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();

@@ -1,0 +1,57 @@
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
+import { AppSkeleton } from "@/components/checkin/AppSkeleton";
+import { Plus } from "lucide-react";
+import { AppFrame } from "@/components/checkin/AppFrame";
+import { PeopleActions } from "@/components/checkin/PeopleActions";
+import { Badge } from "@/components/ui/Badge";
+import { ButtonLink } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { requireProfile } from "@/lib/checkin/session";
+
+async function Content() {
+  const [app, t] = await Promise.all([requireProfile(), getTranslations()]);
+  const people = await app.store.people();
+  const pending = people.find((person) => person.status === "invited");
+  const hasRoom = people.filter(({ status }) => status === "invited" || status === "accepted").length < 5;
+  return (
+    <AppFrame active="people">
+      <div>
+        <h1 className="text-app-heading">{t("tabs.people")}</h1>
+        <p className="mt-2 text-text-muted">{t("checkin.people.intro")}</p>
+      </div>
+      {people.length ? (
+        <ul className="flex flex-col gap-3">
+          {people.map((person) => (
+            <li key={person.id}>
+              <PeopleActions id={person.id} name={person.name} resend={person.status !== "accepted"}>
+                <span className="flex w-full min-w-0 items-center gap-3">
+                  <span className="grid size-control shrink-0 place-items-center rounded-control bg-sun font-display text-xl font-heavy text-on-bright" aria-hidden="true">
+                    {Array.from(person.name)[0]?.toUpperCase()}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <strong className="block text-md">{person.name}</strong>
+                    <span className="block text-sm text-text-muted">
+                      {[person.relationship, person.contact_user_id ? t("checkin.people.push") : t("checkin.people.viaEmail")].filter(Boolean).join(" · ")}
+                    </span>
+                  </span>
+                  <Badge tone={person.status === "accepted" ? "success" : person.status === "declined" ? "error" : "warning"}>
+                    {t(`checkin.people.${person.status}`)}
+                  </Badge>
+                </span>
+              </PeopleActions>
+            </li>
+          ))}
+        </ul>
+      ) : <Card><p>{t("checkin.people.empty")}</p></Card>}
+      {hasRoom && <ButtonLink variant="secondary" href="/people/add"><Plus className="size-5" aria-hidden="true" />{t("checkin.people.add")}</ButtonLink>}
+      {pending && <p className="mt-auto rounded-notification bg-bg-warm p-4 text-sm">{t("checkin.people.pending", { name: pending.name })}</p>}
+    </AppFrame>
+  );
+}
+
+export default function Page() {
+  setRequestLocale(DEFAULT_LOCALE);
+  return <Suspense fallback={<AppSkeleton />}><Content /></Suspense>;
+}

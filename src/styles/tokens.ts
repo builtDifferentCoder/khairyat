@@ -167,7 +167,10 @@ export const tokens = {
       "caption": "13px",
       "step": "28px",
       "feature-title": "46px",
-      "app-title": "46px"
+      "app-title": "46px",
+      "app-welcome": "38px",
+      "app-heading": "34px",
+      "time-preview": "54px"
     },
     "lineHeight": {
       "tight": 1.1,
@@ -200,7 +203,8 @@ export const tokens = {
     "20": "80px",
     "22": "88px",
     "24": "96px",
-    "28": "112px"
+    "28": "112px",
+    "yep-ledge": "10px"
   },
   "radius": {
     "none": "0px",
