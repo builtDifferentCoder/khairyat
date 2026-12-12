@@ -26,10 +26,12 @@ test("explains the check-in and links to the public legal pages", async ({ page 
   await expect(page.getByText("Pause your check-ins in Settings until you're ready to start again.")).toBeVisible();
   await page.getByRole("link", { name: "Privacy", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Privacy", exact: true })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/privacy$/);
   await expect(page.getByText(/Supabase handles sign-in/)).toBeVisible();
   await expectNoSeriousA11yViolations(page);
   await page.getByRole("link", { name: "Terms", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Terms", exact: true })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/terms$/);
   await expect(page.getByRole("heading", { name: "Emergencies", exact: true })).toBeVisible();
   await expectNoSeriousA11yViolations(page);
 });
