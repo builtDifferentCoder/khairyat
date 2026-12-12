@@ -23,12 +23,12 @@ export type LocaleConfig = {
 
 export const LOCALES = [
   { code: "en", name: "English", short: "EN", dir: "ltr", font: null, enabled: true, needsReview: false },
-  { code: "ur", name: "اردو", short: "UR", dir: "rtl", font: "ur", enabled: true, needsReview: true },
+  { code: "ur", name: "اردو", short: "UR", dir: "rtl", font: "ur", enabled: false, needsReview: true },
 ] as const satisfies ReadonlyArray<LocaleConfig>;
 
 export const DEFAULT_LOCALE = "en";
 
-export const ENABLED_LOCALES = LOCALES.filter((l) => l.enabled);
+export const ENABLED_LOCALES = LOCALES.filter((locale): locale is Extract<(typeof LOCALES)[number], { enabled: true }> => locale.enabled);
 export const LOCALE_CODES = ENABLED_LOCALES.map((l) => l.code);
 export type Locale = (typeof LOCALE_CODES)[number];
 

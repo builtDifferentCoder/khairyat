@@ -30,7 +30,7 @@ describe("site URL and brand", () => {
   it("gives each page a canonical URL in its own language plus hreflang alternates", () => {
     expect(pageAlternates("ur", "/privacy")).toEqual({
       canonical: "/ur/privacy",
-      languages: { en: "/privacy", ur: "/ur/privacy", "x-default": "/privacy" },
+      languages: { en: "/privacy", "x-default": "/privacy" },
     });
   });
 });

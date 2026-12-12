@@ -121,13 +121,16 @@ export const tokens = {
     "notification-border": {
       "light": "transparent",
       "dark": "#3A2752"
+    },
+    "active-tab": {
+      "light": "#B84120",
+      "dark": "#FF7A52"
     }
   },
   "font": {
     "family": {
       "sans": "'Nunito Sans', system-ui, sans-serif",
       "mono": "'Nunito', system-ui, sans-serif",
-      "ur": "'Noto Nastaliq Urdu', serif",
       "hi": "'Noto Sans Devanagari', sans-serif",
       "ar": "'Noto Naskh Arabic', serif",
       "display": "'Nunito', system-ui, sans-serif"
@@ -153,7 +156,7 @@ export const tokens = {
       "page-mobile": "44px",
       "page": "52px",
       "hero": "74px",
-      "hero-mobile": "44px",
+      "hero-mobile": "42px",
       "ack-done": "46px",
       "block": "25px",
       "status": "34px",
@@ -163,12 +166,12 @@ export const tokens = {
       "small": "15px",
       "caption": "13px",
       "step": "28px",
-      "feature-title": "46px"
+      "feature-title": "46px",
+      "app-title": "46px"
     },
     "lineHeight": {
       "tight": 1.1,
       "normal": 1.6,
-      "nastaliq": 1.8,
       "poster": 1.02,
       "preview": 1.4
     },
@@ -208,9 +211,9 @@ export const tokens = {
     "button": "18px",
     "badge": "20px",
     "notification": "22px",
-    "card": "32px",
+    "card": "24px",
     "block": "40px",
     "band": "48px",
-    "full": "9999px"
+    "full": "999px"
   }
 } as const;

@@ -1,7 +1,7 @@
 # Khairyat
 
-Khairyat checks in with parents on WhatsApp and alerts family when a parent needs help or misses a check-in. This Next.js app includes a waitlist, family dashboard, WhatsApp simulator, and pilot admin tools. Supabase provides sign-in and storage.
+Khairyat is a free daily check-in for people who live alone. See the [build spec](design/still-alive/BUILD.md) and [design guide](design/still-alive/DESIGN.md).
 
-Use Node.js 24 to match CI. Run `npm ci` and `npm run dev`, then open [localhost:3000](http://localhost:3000). See [.env.example](.env.example) for configuration and the [WhatsApp setup guide](docs/whatsapp-setup.md) for simulator and live setup.
+Use Node.js 24. Run `npm ci` and `npm run dev`, then open [localhost:3000](http://localhost:3000). See [.env.example](.env.example) for configuration and [Supabase migration steps](docs/foundation-migration.md) before changing a database.
 
-Run `npm run check` for lint, translations, type checking, unit tests, and build. Install Chromium with `npx playwright install chromium`, then run `npm run test:e2e` and `npm run test:e2e:whatsapp`.
+Install Chromium with `npx playwright install chromium`. Use the [targeted local checks](AGENTS.md) for each PR. The full suite runs in CI.

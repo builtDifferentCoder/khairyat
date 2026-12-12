@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { localeConfig, LOCALE_CODES } from "@/i18n/locales";
-import { routing } from "@/i18n/routing";
-import { display, nastaliq, sans } from "@/lib/fonts";
+import { NextIntlClientProvider } from "next-intl";
+import { DEFAULT_LOCALE, localeConfig, LOCALE_CODES } from "@/i18n/locales";
+import { display, sans } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site-url";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { ThemeSync } from "@/components/ui/ThemeSync";
@@ -14,8 +12,8 @@ export function generateStaticParams() {
   return LOCALE_CODES.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
-  const { locale } = await params;
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = DEFAULT_LOCALE;
   const t = await getTranslations({ locale, namespace: "meta" });
   const title = t("title");
   const description = t("description");
@@ -37,15 +35,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   };
 }
 
-/** Script fonts are attached only in their own locale, so English pages never download them. */
-const SCRIPT_FONTS = { ur: nastaliq.variable, hi: "", ar: "" } as const;
-
-export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
-  const { locale } = await params;
-  if (!hasLocale(routing.locales, locale)) notFound();
+export default function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
+  const locale = DEFAULT_LOCALE;
   setRequestLocale(locale);
   const config = localeConfig(locale);
-  const scriptFont = config.font ? SCRIPT_FONTS[config.font] : "";
 
   return (
     <html
@@ -54,7 +47,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       data-theme="system"
       // The inline script below may change data-theme before React hydrates.
       suppressHydrationWarning
-      className={`${display.variable} ${sans.variable} ${scriptFont} antialiased`}
+      className={`${display.variable} ${sans.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

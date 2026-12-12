@@ -5,8 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "@/i18n/navigation";
 import { getSession } from "@/lib/auth/session";
 import { testAuthEnabled } from "@/lib/auth/test-mode";
-import type { LoginState } from "@/lib/dashboard/form-state";
-import { loginSchema } from "@/lib/dashboard/schemas";
+import { loginSchema, type LoginState } from "@/lib/auth/credentials";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 function origin(h: Headers): string {
