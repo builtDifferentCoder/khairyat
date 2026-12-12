@@ -1,5 +1,4 @@
-import webpush from "web-push";
-import type { PushSubscription } from "web-push";
+import { sendNotification, type PushSubscription } from "web-push";
 import type { Notification, NotificationChannel } from "./channel";
 import messages from "../../../messages/en.json";
 
@@ -25,7 +24,7 @@ export function pushChannel(settings: PushSettings): NotificationChannel<PushRec
     kind: "push",
     async send(recipient, notification: Notification) {
       if (!trustedPushEndpoint(recipient.subscription.endpoint)) throw new Error("Invalid push subscription endpoint");
-      await webpush.sendNotification(recipient.subscription, JSON.stringify({
+      await sendNotification(recipient.subscription, JSON.stringify({
         title: notification.title, body: notification.body, tag: notification.idempotencyKey,
         token: recipient.checkinToken, actionTitle: messages.checkin.push.action,
       }), {
