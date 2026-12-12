@@ -1,4 +1,6 @@
 import { getTranslations } from "next-intl/server";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { FoundationHeader } from "@/components/sections/FoundationHeader";
 import { WebsiteFooter } from "@/components/sections/WebsiteFooter";
 import { Container } from "@/components/ui/Container";
@@ -9,6 +11,11 @@ const sections = {
   privacy: ["data", "use", "providers", "control"],
   terms: ["checkins", "contacts", "control", "emergency"],
 } as const;
+
+async function RequestBoundary() {
+  await connection();
+  return null;
+}
 
 export async function LegalPage({ kind }: { kind: keyof typeof sections }) {
   const t = await getTranslations("legal");
@@ -31,6 +38,7 @@ export async function LegalPage({ kind }: { kind: keyof typeof sections }) {
         </Container>
       </main>
       <WebsiteFooter />
+      <Suspense fallback={null}><RequestBoundary /></Suspense>
     </>
   );
 }
