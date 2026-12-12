@@ -10,11 +10,11 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/pwa-
   const { size } = await params;
   if (size !== "192" && size !== "512") return new Response(null, { status: 404 });
   const dimension = Number(size);
-  const colors = tokens.color;
+  const { color, radius } = tokens;
   return new ImageResponse(
-    createElement("div", { style: { display: "flex", width: "100%", height: "100%", alignItems: "center", justifyContent: "center", background: colors.plum.light } },
-      createElement("div", { style: { display: "flex", width: "57%", height: "57%", borderRadius: tokens.radius.full, background: colors["sun-shade"].light } },
-        createElement("div", { style: { width: "84%", height: "84%", borderRadius: tokens.radius.full, background: colors.sun.light } }))),
+    createElement("div", { style: { display: "flex", width: "100%", height: "100%", alignItems: "center", justifyContent: "center", background: color.plum.light } },
+      createElement("div", { style: { display: "flex", width: "57%", height: "57%", borderRadius: radius.full, background: color["sun-shade"].light } },
+        createElement("div", { style: { width: "84%", height: "84%", borderRadius: radius.full, background: color.sun.light } }))),
     { width: dimension, height: dimension },
   );
 }
