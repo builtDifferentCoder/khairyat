@@ -11,7 +11,7 @@ The owner is non-technical and does not review code. **You are expected to work 
 | File | What it controls |
 | --- | --- |
 | `design/tokens.json` | Every colour, font, size, space, radius, shadow and motion value. |
-| `design/DESIGN.md` and `design/v4/mockups/` (`design/v3/mockups/` for non-home layouts) | How the tokens are used, the components, the approved reference markup for each page, and what is banned. The guide takes precedence when it differs from a mockup. |
+| `design/DESIGN.md` | How the tokens are used, how components and pages are laid out, and what is banned. |
 | `docs/content.md` | All website copy. Use it word for word. |
 | `docs/SPEC.md` | Product behaviour and data model. |
 | `docs/PROMPTS.md` | The feature list and the order to build it in. |

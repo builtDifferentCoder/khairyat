@@ -2,7 +2,7 @@
 
 Replaces v3 "Ajrak Bold" (rejected by the owner and Reddit users on 6 Dec 2026 as harsh and unpleasant). Approved: direction G.
 
-**Source of truth:** `design/v4/mockups/Home-light.html` and `design/v4/mockups/Home-dark.html` (the home page in both themes). They are reference markup from a design tool (ignore `<x-dc>`, `support.js`); read them for exact values and rebuild with our components and tokens. Only the home page was drawn. For every other page keep its current structure and content (see `design/v3/mockups/` for the layouts) and restyle it with the rules below so it looks like it belongs to the home page. Where this guide and the mockups disagree, this guide wins.
+Use `design/tokens.json` for exact values and this guide for layout and styling rules. Refer to the existing pages for structure and content.
 
 ## Feel
 
@@ -45,7 +45,7 @@ Dark mode: plum-black page, dark purple cards; coral, sun and green stay bright 
 
 - Radius: buttons 16–18px, inputs 14px, chips/badges 12–20px, cards 32px, big blocks 40px, warm bands 48px top corners, chat bubbles 18px with one 6px corner. Phone mockup 40px with a 10px plum frame.
 - Shadows: only the primary button ledge (`0 6px 0 coral-press`) and the floating notification card in the hero. No other shadows, no gradients, no glassmorphism.
-- Logo: lowercase "khairyat" in Nunito 900 with a small sun (sun circle with a coral inner shadow), as in the mockup.
+- Logo: lowercase "khairyat" in Nunito 900 with a small sun (sun circle with a coral inner shadow).
 
 ## Components
 
@@ -55,7 +55,7 @@ Dark mode: plum-black page, dark purple cards; coral, sun and green stay bright 
 - **Week grid:** 7 rounded tiles (12px), green for replied, alert-soft for missed with "No reply", warn-soft for reminded; day label above, time inside.
 - **Step badges:** 60px rounded squares in sun / coral / ok with the number in Nunito 900.
 - **Escalation:** plum block (40px radius) with 4 rows: 09:00 and 11:00 on plum-raised, 13:00 on sun, 14:00 on coral (all row text readable, `on-bright` on sun/coral).
-- **Chat preview:** the phone frame + bubbles from the mockup (English: Mom; Urdu: امی, fully Urdu). No emoji.
+- **Chat preview:** a phone frame with message bubbles (English: Mom; Urdu: امی, fully Urdu). No emoji.
 - **Cards:** `surface` with 3px `border` outline (Basic) or a solid colour fill (Family = coral).
 - App pages (dashboard, settings, onboarding, login, ack, admin, legal, 404): white/`bg` page, `bg-warm` header band with rounded bottom, content in 32px-radius cards, the same buttons and pills. Sign-in: split layout with the sun + phone illustration on one side. 404 and ack confirmation: big sun circle illustration.
 - Icons: lucide-react, 2.5px stroke, round caps. No emoji anywhere.
