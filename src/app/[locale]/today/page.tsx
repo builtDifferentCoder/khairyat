@@ -55,6 +55,9 @@ async function Content() {
   const names = new Intl.ListFormat("en").format(people.filter(({ status }) => status === "accepted").map(({ name }) => name));
   const done = Boolean(today.checked_in_at);
   const paused = today.status === "paused";
+  const deliveries = today.status === "missed" ? await app.store.alertedPeople(today.id) : [];
+  const deliveredIds = new Set(deliveries.map(({ person_id }) => person_id));
+  const alerted = new Intl.ListFormat("en").format(people.filter(({ id }) => deliveredIds.has(id)).map(({ name }) => name));
   const at = displayTime(today.alert_at, app.profile.timezone);
   const tomorrow = scheduleForDay(dayShift(today.local_date, 1), app.profile);
   const zone = app.profile.timezone.split("/").at(-1)?.replaceAll("_", " ") ?? app.profile.timezone;
@@ -96,7 +99,9 @@ async function Content() {
             </div>
             <p className="text-xs text-text-subtle">{zone}</p>
             {today.status === "missed" ? (
-              <p className="text-alert-text">{names ? t("today.missed", { names, time: at }) : t("today.missedNoPeople")}</p>
+              <p className="text-alert-text">{alerted && deliveries[0]
+                ? t("today.missed", { names: alerted, time: displayTime(deliveries[0].sent_at, app.profile.timezone) })
+                : t("today.missedNoPeople")}</p>
             ) : names ? <p className="text-sm text-text-muted">{t("today.notify", { names })}</p>
               : <TextLink href="/people/add">{t("today.noPeople")}</TextLink>}
           </Card>

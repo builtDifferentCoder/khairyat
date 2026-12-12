@@ -6,7 +6,7 @@ self.addEventListener("push", (event) => {
     body: data.body,
     tag: data.tag,
     icon: "/api/pwa-icon/192",
-    data: { token: data.token },
+    data: { token: data.token, url: data.url },
     actions: data.token && data.actionTitle ? [{ action: "check-in", title: data.actionTitle }] : [],
   }));
 });
@@ -22,12 +22,14 @@ self.addEventListener("notificationclick", (event) => {
       if (response?.ok) return;
     }
     const windows = await clients.matchAll({ type: "window", includeUncontrolled: true });
-    const today = new URL("/today", self.location.origin);
-    const existing = windows.find((client) => new URL(client.url).origin === today.origin);
+    const link = event.notification.data?.url;
+    const target = new URL(typeof link === "string" && /^\/(?!\/)/.test(link) ? link : "/today", self.location.origin);
+    const destinationUrl = target.origin === self.location.origin ? target.href : new URL("/today", self.location.origin).href;
+    const existing = windows.find((client) => new URL(client.url).origin === self.location.origin);
     if (existing) {
-      const destination = await existing.navigate(today.href);
+      const destination = await existing.navigate(destinationUrl);
       if (destination) { await destination.focus(); return; }
     }
-    await clients.openWindow(today.href);
+    await clients.openWindow(destinationUrl);
   })());
 });

@@ -1,0 +1,116 @@
+// @vitest-environment node
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { runNotificationTick } from "@/lib/notifications/deliver";
+import { readLink } from "@/lib/notifications/links";
+
+const { push, email } = vi.hoisted(() => ({ push: vi.fn(), email: vi.fn() }));
+vi.mock("@/lib/notifications/push", () => ({ pushChannel: () => ({ send: push }) }));
+vi.mock("@/lib/notifications/email", () => ({ resendChannel: () => ({ send: email }) }));
+
+const owner = "575ba7d6-a309-4400-ae2d-451fcb726a62";
+const contact = "475ba7d6-a309-4400-ae2d-451fcb726a62";
+const checkin = "b9257d23-d77c-4861-82d5-0601aa372d8a";
+const now = new Date("2026-10-25T11:00:00Z");
+const secret = "test-alert-signing-secret";
+const alert = {
+  id: 1, kind: "missed", delivery_key: `missed:${checkin}:${contact}`,
+  owner_id: owner, person_id: contact, checkin_id: checkin, invite_version: null, created_at: now.toISOString(),
+};
+
+function fixture({ paused = false, status = "missed", kind = "missed" } = {}) {
+  const profile = { user_id: owner, display_name: "Ali", timezone: "Europe/London", paused_until: paused ? "2026-10-25" : null };
+  const job: Record<string, unknown> = { ...alert, kind, mail_payload: null };
+  const tables: Record<string, object> = {
+    profiles: profile,
+    people: { id: contact, email: "sara@example.test", status: "accepted", contact_user_id: "test-device" },
+    checkins: { id: checkin, status, alert_at: "2026-10-25T11:00:00Z", resolved_at: null },
+    push_subscriptions: [{ id: "browser", endpoint: "https://fcm.googleapis.com/abc", auth: "auth", p256dh: "key", failed_count: 0 }],
+    notification_jobs: job,
+  };
+  const updates = vi.fn();
+  const rpc = vi.fn<(method: string, params: Record<string, unknown>) => Promise<{ data: object[] | null; error: null }>>()
+    .mockImplementation(async (method) => ({
+      data: method === "khairyat_claim_notifications" ? [job] : null, error: null,
+    }));
+  const db = {
+    rpc,
+    from(table: string) {
+      const result = { data: tables[table], error: null };
+      const chain = {
+        select: () => chain, eq: () => chain, is: () => chain, order: () => chain,
+        maybeSingle: async () => result, limit: async () => result,
+        update(value: object) {
+          updates(table, value);
+          if (table === "notification_jobs") Object.assign(job, value);
+          return chain;
+        },
+        delete() { return chain; },
+      };
+      return chain;
+    },
+  } as unknown as SupabaseClient;
+  return { db, rpc, updates, profile };
+}
+
+describe("notification tick", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    vi.stubEnv("ALERT_SIGNING_SECRET", secret);
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://khairyat.example.test");
+    vi.stubEnv("RESEND_API_KEY", "fake");
+    vi.stubEnv("VAPID_PUBLIC_KEY", "fake");
+    vi.stubEnv("VAPID_PRIVATE_KEY", "fake");
+    vi.stubEnv("VAPID_SUBJECT", "mailto:hello@example.test");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("uses a common time and lease, prefers push, and links to the signed alert", async () => {
+    const { db, rpc } = fixture();
+    expect(await runNotificationTick(db, now)).toEqual({ sent: 1, failed: 0, skipped: 0 });
+    expect(rpc).toHaveBeenCalledWith("khairyat_tick", { p_now: now.toISOString() });
+    const request = rpc.mock.calls.find(([method]) => method === "khairyat_claim_notifications");
+    expect(request?.[1]).toEqual({ p_limit: 12, p_lease: expect.any(String) });
+    expect(push).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ idempotencyKey: alert.delivery_key }));
+    const url = String(push.mock.calls[0][1].url);
+    expect(readLink(url.replace("/alert/", ""), "alert", secret, now.getTime())).toMatchObject({ person: contact, checkin });
+    expect(email).not.toHaveBeenCalled();
+    expect(rpc).toHaveBeenCalledWith("khairyat_finish_notification",
+      expect.objectContaining({ p_id: alert.id, p_channel: "push", p_result: "sent", p_retry: false }));
+  });
+
+  it("uses email when push fails, with a safety line and opt-out link", async () => {
+    push.mockRejectedValueOnce(new Error("push unavailable"));
+    const { db, updates } = fixture();
+    expect((await runNotificationTick(db, now)).sent).toBe(1);
+    expect(updates).toHaveBeenCalledWith("push_subscriptions", { failed_count: 1 });
+    expect(email).toHaveBeenCalledWith("sara@example.test", expect.objectContaining({
+      idempotencyKey: alert.delivery_key, body: expect.stringContaining("Khairyat is not an emergency service."),
+      html: expect.stringContaining("/unsubscribe/"),
+    }));
+  });
+
+  it("skips paused or already resolved work and releases the lease without communicating", async () => {
+    for (const input of [{ paused: true }, { status: "checked_in" }]) {
+      const { db, rpc } = fixture(input);
+      expect((await runNotificationTick(db, now)).skipped).toBe(1);
+      expect(rpc).toHaveBeenCalledWith("khairyat_finish_notification", expect.objectContaining({ p_result: "skipped", p_retry: false }));
+    }
+    expect(push).not.toHaveBeenCalled();
+    expect(email).not.toHaveBeenCalled();
+  });
+
+  it("keeps a failed email eligible for a retry with the same delivery key", async () => {
+    push.mockRejectedValue(new Error("offline"));
+    email.mockRejectedValueOnce(new Error("temporary outage"));
+    const { db, rpc, profile } = fixture();
+    expect((await runNotificationTick(db, now)).failed).toBe(1);
+    expect(rpc).toHaveBeenCalledWith("khairyat_finish_notification",
+      expect.objectContaining({ p_result: "failed", p_retry: true, p_channel: "email" }));
+    profile.display_name = "Alex";
+    expect((await runNotificationTick(db, now)).sent).toBe(1);
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(email.mock.calls.map(([, mail]) => mail.idempotencyKey)).toEqual([alert.delivery_key, alert.delivery_key]);
+    expect(email.mock.calls[0][1]).toEqual(email.mock.calls[1][1]);
+  });
+});

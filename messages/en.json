@@ -192,7 +192,9 @@
       "minutesValue": "{minutes} min",
       "hoursValue": "{hours, plural, one {# hour} other {# hours}}",
       "zoneValue": "{city} ({zone})",
-      "alertHint": "So at {time} if I haven't tapped"
+      "alertHint": "So at {time} if I haven't tapped",
+      "phone": "Share a phone number",
+      "phoneHint": "Include your country code. Your people can see it when they get a missed check-in alert. Leave it blank to keep it private."
     },
     "forms": {
       "invalid": "Check the details and try again.",
@@ -204,6 +206,52 @@
       "working": "Saving…",
       "cancel": "Cancel",
       "retry": "Try again"
+    }
+  },
+  "alerts": {
+    "unavailable": "This link has expired or was already used.",
+    "invite": {
+      "title": "{name} wants you as one of their people.",
+      "body": "{name} checks in with Khairyat every day. If they ever miss a check-in, we'll let you know so you can call them or go round.",
+      "agreement": "What you're agreeing to",
+      "onlyOnMiss": "An alert only if {name} goes quiet",
+      "noOtherMessages": "No other messages, ever",
+      "canLeave": "You can leave any time",
+      "accept": "Accept",
+      "decline": "Not right now",
+      "declined": "You declined the invitation.",
+      "faster": "Want faster alerts?",
+      "getApp": "Get the app",
+      "connect": "Get alerts as notifications",
+      "accepted": "You're one of {name}'s people.",
+      "emailComing": "We'll send alerts by email until you turn on notifications.",
+      "matchEmail": "Sign in with the email address that received the invitation.",
+      "confirm": "Link this account",
+      "skip": "Continue with email"
+    },
+    "missed": {
+      "badge": "Missed check-in · {time}",
+      "title": "{name} hasn't checked in today.",
+      "body": "{name} usually taps by {time} {zone} time. They might just be busy, but it's worth a quick call or a knock on their door.",
+      "call": "Call {name}",
+      "reached": "I've reached him, he's fine",
+      "hint": "Tapping this tells their other people too, so nobody panics.",
+      "closed": "{name} is okay.",
+      "contactConfirmed": "One of their people has reached them.",
+      "userConfirmed": "{name} just checked in. All good."
+    },
+    "email": {
+      "invited": "You're invited to be one of {name}'s people.",
+      "alert": "See the check-in alert",
+      "reached": "One of {name}'s people reached them. All good.",
+      "stop": "Stop being this person's contact",
+      "unsubscribe": "Stop being one of {name}'s people?",
+      "stopped": "You won't get check-in alerts for {name}."
+    },
+    "push": {
+      "reminder": "Still alive? A quick tap lets your people know.",
+      "headsUp": "{name} hasn't checked in.",
+      "okay": "{name} is okay."
     }
   }
 }

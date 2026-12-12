@@ -35,6 +35,14 @@ export async function signIn(context: BrowserContext, baseURL: string | undefine
   ]);
 }
 
+export async function seedLinkReview(context: BrowserContext, baseURL: string | undefined, id: string, accepted = false) {
+  const url = baseURL ?? "http://localhost:3100";
+  await context.addCookies([
+    { name: "khairyat-e2e-links", value: accepted ? `accepted-${id}` : id, url },
+    ...(accepted ? [{ name: "khairyat-connect", value: "review", url }] : []),
+  ]);
+}
+
 /** A fresh email per test (and per browser size), so parallel tests never share data. */
 export function freshEmail(testInfo: { project: { name: string }; title: string }, prefix = "e2e") {
   const slug = testInfo.title.replace(/\W+/g, "-").slice(0, 40);

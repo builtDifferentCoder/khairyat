@@ -10,6 +10,7 @@ import { localDay, scheduleForDay } from "./schedule";
 import type { Checkin, Person, Profile, ProfileChanges } from "./types";
 
 type NewPerson = Pick<Person, "email" | "name" | "relationship">;
+type Delivery = { person_id: string; sent_at: string };
 export type Subscription = { endpoint: string; keys: { p256dh: string; auth: string }; userAgent?: string };
 type Store = {
   profile(): Promise<Profile | null>;
@@ -17,11 +18,13 @@ type Store = {
   today(): Promise<Checkin>;
   history(limit: number): Promise<Checkin[]>;
   checkIn(id: string): Promise<Checkin | null>;
+  alertedPeople(id: string): Promise<Delivery[]>;
   people(): Promise<Person[]>;
   addPerson(person: NewPerson): Promise<void>;
   changeInvite(id: string, operation: "resend" | "remove"): Promise<boolean>;
   hasPush(): Promise<boolean>;
   subscribe(subscription: Subscription): Promise<void>;
+  sharePhone(phone: string | null): Promise<void>;
   deleteAccount(): Promise<void>;
 };
 
@@ -51,6 +54,11 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
     async checkIn(id) {
       const row = queryData(await db.rpc("khairyat_check_in", { p_user: user, p_id: id, p_now: nowIso }));
       return row?.id ? row : null;
+    },
+    async alertedPeople(id) {
+      return queryData(await db.from("alerts").select("person_id,sent_at,checkins!inner(user_id)")
+        .eq("checkin_id", id).eq("checkins.user_id", user).eq("delivery_status", "sent")
+        .not("sent_at", "is", null).order("sent_at")) ?? [];
     },
     async people() {
       return queryData(await db.from("people").select(personColumns).eq("owner_id", user)
@@ -85,6 +93,10 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
     async deleteAccount() {
       const { error } = await db.auth.admin.deleteUser(user);
       if (error) throw error;
+    },
+    async sharePhone(phone) {
+      queryData(await db.from("profiles").update({ shared_phone: phone }).eq("user_id", user).is("deleted_at", null)
+        .select("user_id").single());
     },
   };
 }
@@ -173,6 +185,11 @@ function memoryStore(id: string, now: Date): Store {
       row.status = "checked_in";
       return row;
     },
+    async alertedPeople(checkinId) {
+      const row = data.checkins.find(({ id }) => id === checkinId);
+      return row?.status === "missed" ? data.people.filter(({ status }) => status === "accepted")
+        .map(({ id }) => ({ person_id: id, sent_at: row.alert_at })) : [];
+    },
     async people() { return data.people.filter((person) => person.status !== "removed"); },
     async addPerson(person) {
       const active = data.people.filter(({ status }) => status === "accepted" || status === "invited");
@@ -192,6 +209,7 @@ function memoryStore(id: string, now: Date): Store {
     },
     async hasPush() { return data.hasPush; },
     async subscribe() { data.hasPush = true; },
+    async sharePhone(phone) { if (data.profile) data.profile.shared_phone = phone; },
     async deleteAccount() { map.delete(id); },
   };
 }

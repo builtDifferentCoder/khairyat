@@ -2,6 +2,7 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/auth/callback/route";
+import { CONNECT_COOKIE, signLink } from "@/lib/notifications/links";
 
 const { exchangeCodeForSession, verifyOtp } = vi.hoisted(() => ({
   exchangeCodeForSession: vi.fn(),
@@ -43,5 +44,15 @@ describe("sign-in callback", () => {
     exchangeCodeForSession.mockResolvedValue({ error: { message: "Expired" } });
     const response = await GET(new NextRequest(`${origin}/auth/callback?code=expired`));
     expect(response.headers.get("location")).toBe(`${origin}/login?error=link`);
+  });
+
+  it("continues a confirmed contact's opt-in flow after sign-in", async () => {
+    vi.stubEnv("ALERT_SIGNING_SECRET", "test-link-secret");
+    exchangeCodeForSession.mockResolvedValue(authenticated);
+    const invite = signLink({
+      purpose: "connect", person: "475ba7d6-a309-4400-ae2d-451fcb726a62", expires: Date.now() + 60_000,
+    }, "test-link-secret");
+    const request = new NextRequest(`${origin}/auth/callback?code=valid`, { headers: { cookie: `${CONNECT_COOKIE}=${invite}` } });
+    expect((await GET(request)).headers.get("location")).toBe(`${origin}/connect`);
   });
 });

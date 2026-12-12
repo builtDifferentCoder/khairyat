@@ -23,7 +23,7 @@ async function Content() {
       <h1 className="text-app-heading">{t("tabs.settings")}</h1>
       <SettingsSchedule profile={app.profile} zone={zone}
         alertTime={displayTime(schedule.alert_at, timezone)} reminderTime={displayTime(schedule.remind_at, timezone)} />
-      <AccountControls email={app.session.user.email} pausedUntil={app.profile.paused_until} today={day} />
+      <AccountControls email={app.session.user.email} pausedUntil={app.profile.paused_until} today={day} phone={app.profile.shared_phone} />
       <DonateCard />
       <p className="mt-auto pt-3 text-sm text-text-subtle">{t("foundation.safety")}</p>
     </AppFrame>

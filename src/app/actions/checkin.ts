@@ -89,6 +89,22 @@ export async function changePause(_state: Result, data: FormData): Promise<Resul
   return { status: "saved" };
 }
 
+export async function sharePhone(_state: Result, data: FormData): Promise<Result> {
+  const value = data.get("phone");
+  if (typeof value !== "string" || value.length > 32) return { status: "invalid" };
+  const phone = value.trim().replace(/[()\s-]/g, "");
+  if (phone && !/^\+[1-9][0-9]{7,14}$/.test(phone)) return { status: "invalid" };
+  try {
+    const app = await getAppContext();
+    if (!app) return { status: "unavailable" };
+    await app.store.sharePhone(phone || null);
+  } catch {
+    return { status: "unavailable" };
+  }
+  refresh();
+  return { status: "saved" };
+}
+
 export async function deleteMyAccount(_state: Result, data: FormData): Promise<Result> {
   try {
     const app = await getAppContext();

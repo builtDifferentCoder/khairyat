@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { sendNotification, type PushSubscription } from "web-push";
 import type { Notification, NotificationChannel } from "./channel";
 import messages from "../../../messages/en.json";
@@ -26,9 +27,10 @@ export function pushChannel(settings: PushSettings): NotificationChannel<PushRec
       if (!trustedPushEndpoint(recipient.subscription.endpoint)) throw new Error("Invalid push subscription endpoint");
       await sendNotification(recipient.subscription, JSON.stringify({
         title: notification.title, body: notification.body, tag: notification.idempotencyKey,
-        token: recipient.checkinToken, actionTitle: messages.checkin.push.action,
+        token: recipient.checkinToken, actionTitle: messages.checkin.push.action, url: notification.url,
       }), {
         vapidDetails: settings, TTL: 3600, timeout: 8000,
+        topic: createHash("sha256").update(notification.idempotencyKey).digest("base64url").slice(0, 32),
       });
       return { id: notification.idempotencyKey };
     },

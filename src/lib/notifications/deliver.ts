@@ -1,0 +1,177 @@
+import { randomUUID } from "node:crypto";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { WebPushError } from "web-push";
+import { localDay, displayTime } from "@/lib/checkin/schedule";
+import type { Checkin, Person, Profile } from "@/lib/checkin/types";
+import { SITE_NAME } from "@/lib/site";
+import { siteUrl } from "@/lib/site-url";
+import type { Notification, NotificationChannelKind } from "./channel";
+import { deliveryText as t, emailNotice } from "./delivery-copy";
+import { resendChannel } from "./email";
+import { DAY_MS, hashLink, INVITE_DAYS, signLink } from "./links";
+import { pushChannel } from "./push";
+import { signPushCheckin } from "./push-token";
+
+type PreparedMail = { recipient: string; notice: Notification };
+type Job = {
+  id: number;
+  delivery_key: string;
+  kind: "invite" | "ask" | "reminder" | "missed" | "reached" | "checked-in";
+  owner_id: string;
+  person_id: string | null;
+  checkin_id: string | null;
+  invite_version: string | null;
+  created_at: string;
+  mail_payload: PreparedMail | null;
+};
+
+type Subscription = { id: string; endpoint: string; auth: string; p256dh: string; failed_count: number };
+type Item = Checkin & { resolved_at: string | null };
+type Outcome = { result: "sent" | "failed" | "skipped"; channel: NotificationChannelKind | null; retry: boolean };
+
+const skipped: Outcome = { result: "skipped", channel: null, retry: false };
+const sent = (channel: NotificationChannelKind): Outcome => ({ result: "sent", channel, retry: false });
+const failed = (channel: NotificationChannelKind | null): Outcome => ({ result: "failed", channel, retry: true });
+const limit = 12;
+
+function dataOrThrow<T>({ data, error }: { data: T; error: unknown }) {
+  if (error) throw error;
+  return data;
+}
+
+function vapidChannel() {
+  const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey, VAPID_SUBJECT: subject } = process.env;
+  return publicKey && privateKey && subject ? pushChannel({ publicKey, privateKey, subject }) : null;
+}
+
+async function notifyDevices(db: SupabaseClient, user: string, notification: {
+  body: string; url?: string; idempotencyKey: string; checkinToken?: string;
+}) {
+  const channel = vapidChannel();
+  if (!channel) return false;
+  const subscriptions = dataOrThrow(await db.from("push_subscriptions")
+    .select("id,endpoint,auth,p256dh,failed_count").eq("user_id", user)
+    .order("last_success_at", { ascending: false, nullsFirst: false }).limit(8)) as Subscription[];
+  const results = await Promise.all(subscriptions.map(async ({ id, endpoint, auth, p256dh, failed_count }) => {
+    try {
+      await channel.send({ subscription: { endpoint, keys: { p256dh, auth } }, checkinToken: notification.checkinToken },
+        { ...notification, title: SITE_NAME });
+    } catch (error) {
+      const code = (error as Partial<WebPushError>)?.statusCode;
+      if (code === 404 || code === 410) {
+        await db.from("push_subscriptions").delete().eq("id", id);
+      } else {
+        await db.from("push_subscriptions").update({ failed_count: failed_count + 1 }).eq("id", id).eq("failed_count", failed_count);
+      }
+      return false;
+    }
+    await db.from("push_subscriptions").update({ failed_count: 0, last_success_at: new Date().toISOString() }).eq("id", id);
+    return true;
+  }));
+  return results.some(Boolean);
+}
+
+async function sendMail(mail: PreparedMail) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return failed("email");
+  try {
+    await resendChannel(apiKey).send(mail.recipient, mail.notice);
+    return sent("email");
+  } catch {
+    return failed("email");
+  }
+}
+
+async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): Promise<Outcome> {
+  const [profile, person, checkin] = await Promise.all([
+    db.from("profiles").select("*").eq("user_id", job.owner_id).is("deleted_at", null).maybeSingle(),
+    job.person_id ? db.from("people").select("id,name,email,status,invited_at,contact_user_id").eq("id", job.person_id)
+      .eq("owner_id", job.owner_id).maybeSingle() : null,
+    job.checkin_id ? db.from("checkins").select("*").eq("id", job.checkin_id).eq("user_id", job.owner_id).maybeSingle() : null,
+  ]);
+  const owner = dataOrThrow(profile) as Profile | null;
+  const contact = person ? dataOrThrow(person) as Person | null : null;
+  const row = checkin ? dataOrThrow(checkin) as Item | null : null;
+  if (!owner) return skipped;
+
+  const signingSecret = process.env.ALERT_SIGNING_SECRET ?? "";
+  const nowMs = now.getTime();
+  const key = job.delivery_key;
+  const name = owner.display_name;
+  const zone = owner.timezone.split("/").at(-1)?.replaceAll("_", " ") || owner.timezone;
+  const paused = Boolean(owner.paused_until && owner.paused_until >= localDay(now, owner.timezone));
+  if (job.kind === "ask" || job.kind === "reminder") {
+    if (!row || row.status !== "pending" || paused || Date.parse(row.alert_at) <= nowMs) return skipped;
+    if (!signingSecret) return failed(null);
+    const body = job.kind === "ask" ? t("checkin.push.message") : t("alerts.push.reminder");
+    return await notifyDevices(db, owner.user_id, {
+      body, idempotencyKey: key, checkinToken: signPushCheckin(owner.user_id, row.id, signingSecret, nowMs),
+    }) ? sent("push") : failed("push");
+  }
+
+  if (!contact || !job.invite_version && !row) return skipped;
+  if (job.kind === "invite") {
+    if (!job.invite_version || contact.status !== "invited" ||
+        Date.parse(contact.invited_at ?? "") !== Date.parse(job.invite_version) ||
+        Date.parse(job.invite_version) + INVITE_DAYS * DAY_MS <= nowMs) return skipped;
+  } else if (contact.status !== "accepted" || !row) {
+    return skipped;
+  } else if (job.kind === "missed" && (row.status !== "missed" || row.resolved_at || paused)) {
+    return skipped;
+  }
+
+  // Keep the exact same request when a provider may have accepted an earlier attempt.
+  if (job.mail_payload) return sendMail(job.mail_payload);
+  if (!signingSecret) return failed(null);
+  const unsubscribe = new URL("/unsubscribe/" + signLink({ purpose: "unsubscribe", person: contact.id }, signingSecret), siteUrl()).href;
+  let title: string;
+  let body: string;
+  let cta: { label: string; url: string } | undefined;
+  if (job.kind === "invite" && job.invite_version) {
+    const expires = Date.parse(job.invite_version) + INVITE_DAYS * DAY_MS;
+    const token = signLink({ purpose: "invite", person: contact.id, version: job.invite_version, expires }, signingSecret);
+    const prepared = dataOrThrow(await db.from("people").update({ invite_token_hash: hashLink(token) }).eq("id", contact.id)
+      .eq("status", "invited").eq("invited_at", job.invite_version).select("id").maybeSingle());
+    if (!prepared) return skipped;
+    title = t("alerts.email.invited", { name });
+    body = t("alerts.invite.body", { name });
+    cta = { label: t("alerts.invite.accept"), url: new URL("/invite/" + token, siteUrl()).href };
+  } else if (job.kind === "missed" && row) {
+    const token = signLink({
+      purpose: "alert", person: contact.id, checkin: row.id, expires: Date.parse(job.created_at) + 7 * DAY_MS,
+    }, signingSecret);
+    title = t("alerts.push.headsUp", { name });
+    body = t("alerts.missed.body", { name, time: displayTime(row.alert_at, owner.timezone), zone });
+    cta = { label: t("alerts.email.alert"), url: new URL("/alert/" + token, siteUrl()).href };
+    if (contact.contact_user_id && await notifyDevices(db, contact.contact_user_id, {
+      body: title, idempotencyKey: key, url: new URL(cta.url).pathname,
+    })) return sent("push");
+  } else {
+    title = t("alerts.push.okay", { name });
+    body = job.kind === "reached" ? t("alerts.email.reached", { name }) : t("alerts.missed.userConfirmed", { name });
+    if (contact.contact_user_id && await notifyDevices(db, contact.contact_user_id, { body, idempotencyKey: key })) return sent("push");
+  }
+
+  const email = emailNotice(body, unsubscribe, cta);
+  const mail = { recipient: contact.email, notice: { idempotencyKey: key, title, body: email.text, html: email.html } };
+  const prepared = dataOrThrow(await db.from("notification_jobs").update({ mail_payload: mail })
+    .eq("id", job.id).eq("lease_id", lease).select("id").maybeSingle());
+  return prepared ? sendMail(mail) : skipped;
+}
+
+export async function runNotificationTick(db: SupabaseClient, now: Date) {
+  dataOrThrow(await db.rpc("khairyat_tick", { p_now: now.toISOString() }));
+  const lease = randomUUID();
+  const jobs = dataOrThrow(await db.rpc("khairyat_claim_notifications", { p_lease: lease, p_limit: limit })) as Job[];
+  const counts = { sent: 0, failed: 0, skipped: 0 };
+  for (let offset = 0; offset < jobs.length; offset += 6) {
+    await Promise.all(jobs.slice(offset, offset + 6).map(async (job) => {
+      const outcome = await deliver(db, job, now, lease).catch(() => failed(null));
+      dataOrThrow(await db.rpc("khairyat_finish_notification", {
+        p_id: job.id, p_lease: lease, p_result: outcome.result, p_channel: outcome.channel, p_retry: outcome.retry,
+      }));
+      counts[outcome.result] += 1;
+    }));
+  }
+  return counts;
+}
