@@ -17,12 +17,15 @@ type LoginFormProps = {
   /** Injectable for unit tests; defaults to the server action. */
   action?: LoginAction;
   notices?: ReactNode;
+  title?: string;
+  lead?: string;
+  googleHref?: string;
 };
 
 const mono = (chunks: ReactNode) => <span className="wrap-anywhere">{chunks}</span>;
 
 /** "Continue with Google" first, then the email magic link (DESIGN.md Dashboard, /login). */
-export function LoginForm({ action = sendMagicLink, notices }: LoginFormProps) {
+export function LoginForm({ action = sendMagicLink, notices, title, lead, googleHref = "/auth/google" }: LoginFormProps) {
   const t = useTranslations("login");
   const [result, formAction, pending] = useActionState(action, { status: "idle" });
   const [clientInvalid, setClientInvalid] = useState(false);
@@ -57,13 +60,12 @@ export function LoginForm({ action = sendMagicLink, notices }: LoginFormProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-page-mobile md:text-app-title">{t("title")}</h1>
-      <p>{t("lead")}</p>
+      <h1 className="text-page-mobile md:text-app-title">{title ?? t("title")}</h1>
+      <p>{lead ?? t("lead")}</p>
       {notices}
       {/* A plain link (not <Link>): it works before JavaScript loads, and must never be prefetched,
           because visiting /auth/google starts the Google sign-in. */}
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a href="/auth/google" className={buttonClasses("secondary", "w-full py-4 text-lg")}>
+      <a href={googleHref} className={buttonClasses("secondary", "w-full py-4 text-lg")}>
         <Image src="/google.svg" alt="" width={20} height={20} unoptimized />
         {t("google")}
       </a>

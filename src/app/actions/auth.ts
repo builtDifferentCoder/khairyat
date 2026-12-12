@@ -1,12 +1,13 @@
 "use server";
 
 import { getLocale } from "next-intl/server";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "@/i18n/navigation";
 import { getSession } from "@/lib/auth/session";
 import { testAuthEnabled } from "@/lib/auth/test-mode";
 import { loginSchema, type LoginState } from "@/lib/auth/credentials";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { ADMIN_INTENT_COOKIE } from "@/lib/auth/admin";
 
 function origin(h: Headers): string {
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
@@ -15,7 +16,7 @@ function origin(h: Headers): string {
 }
 
 /** Emails a one-time sign-in link. New emails get an account on first sign-in. */
-export async function sendMagicLink(_prev: LoginState, formData: FormData): Promise<LoginState> {
+async function requestMagicLink(formData: FormData, forAdmin: boolean): Promise<LoginState> {
   const raw = String(formData.get("email") ?? "");
   const parsed = loginSchema.safeParse({ email: raw });
   if (!parsed.success) return { status: "invalid", email: raw };
@@ -38,7 +39,21 @@ export async function sendMagicLink(_prev: LoginState, formData: FormData): Prom
     console.error("[auth] Magic link failed:", error.status, error.message);
     return { status: "error", problem: "send", email };
   }
+  const cookieStore = await cookies();
+  if (forAdmin) {
+    cookieStore.set(ADMIN_INTENT_COOKIE, "1", { httpOnly: true, sameSite: "lax", secure: origin(h).startsWith("https:"), maxAge: 3600, path: "/" });
+  } else if (cookieStore.has(ADMIN_INTENT_COOKIE)) {
+    cookieStore.delete(ADMIN_INTENT_COOKIE);
+  }
   return { status: "sent", email };
+}
+
+export async function sendMagicLink(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  return requestMagicLink(formData, false);
+}
+
+export async function sendAdminMagicLink(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  return requestMagicLink(formData, true);
 }
 
 export async function signOut(): Promise<"error"> {

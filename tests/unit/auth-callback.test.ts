@@ -2,6 +2,7 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/auth/callback/route";
+import { ADMIN_INTENT_COOKIE } from "@/lib/auth/admin";
 import { CONNECT_COOKIE, signLink } from "@/lib/notifications/links";
 
 const { exchangeCodeForSession, verifyOtp } = vi.hoisted(() => ({
@@ -44,6 +45,16 @@ describe("sign-in callback", () => {
     exchangeCodeForSession.mockResolvedValue({ error: { message: "Expired" } });
     const response = await GET(new NextRequest(`${origin}/auth/callback?code=expired`));
     expect(response.headers.get("location")).toBe(`${origin}/login?error=link`);
+  });
+
+  it("returns an admin magic-link sign-in to the admin entry and clears the intent", async () => {
+    verifyOtp.mockResolvedValue(authenticated);
+    const request = new NextRequest(`${origin}/auth/callback?token_hash=valid&type=magiclink`, {
+      headers: { cookie: `${ADMIN_INTENT_COOKIE}=1` },
+    });
+    const response = await GET(request);
+    expect(response.headers.get("location")).toBe(`${origin}/admin`);
+    expect(response.cookies.get(ADMIN_INTENT_COOKIE)?.value).toBe("");
   });
 
   it("continues a confirmed contact's opt-in flow after sign-in", async () => {
