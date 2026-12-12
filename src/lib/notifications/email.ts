@@ -16,6 +16,7 @@ export function resendChannel(key: string, request = fetch): NotificationChannel
           to: [recipient],
           subject: notification.title,
           text: notification.body,
+          html: notification.html,
         }),
         signal: AbortSignal.timeout(8_000),
       });

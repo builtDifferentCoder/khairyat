@@ -1,13 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectNoSeriousA11yViolations, settle, signIn, THEMES, useTheme } from "./helpers";
+import { expectNoSeriousA11yViolations, seedLinkReview, settle, signIn, THEMES, useTheme } from "./helpers";
 
 const viewportWidths = [320, 375, 390, 768, 1024, 1440];
 const appRoutes = [
   "/setup/time", "/setup/notifications", "/setup/person", "/today",
   "/today?review=done", "/today?review=paused", "/today?review=missed",
-  "/people", "/people/add", "/settings",
+  "/people", "/people/add", "/settings", "/settings?review=phone",
 ];
-const defaultRoutes = ["/", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes];
+const alertRoutes = ["/invite/review", "/alert/review", "/alert/review-no-phone", "/unsubscribe/review", "/connect"];
+const defaultRoutes = ["/", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes, ...alertRoutes];
 const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
 const controls = 'a[href],button,[role="button"],[role="switch"],[role="tab"],[role="radio"],summary,label[for],select,input:not([type="hidden"]),[onclick],[data-interactive]';
 const hoverables = 'a[href],button:not(:disabled),summary,[data-interactive]';
@@ -126,6 +127,9 @@ for (const route of routes) for (const theme of THEMES) for (const width of view
       await signIn(context, baseURL, `audit${seed.replaceAll("/", "-")}-${theme}-${width}@example.test`);
       if (route === "/today?review=done") await context.grantPermissions(["notifications"]);
     }
+    if (alertRoutes.includes(route)) {
+      await seedLinkReview(context, baseURL, `${route.slice(1).replaceAll("/", "-")}-${theme}-${width}`, route === "/connect");
+    }
     const faults: string[] = [];
     page.on("pageerror", (error) => faults.push(error.message));
     page.on("console", (event) => {
@@ -141,6 +145,7 @@ for (const route of routes) for (const theme of THEMES) for (const width of view
     const navigation = await page.goto(route);
     expect(navigation?.status()).toBe(route === "/retired-route" ? 404 : 200);
     await settle(page);
+    if (route === "/settings?review=phone") await page.getByText("Account and email", { exact: true }).click();
     expect(faults).toEqual([]);
     await auditLayout(page, width);
     await expectNoSeriousA11yViolations(page);
@@ -150,6 +155,10 @@ for (const route of routes) for (const theme of THEMES) for (const width of view
     await auditHover(page);
     await page.reload();
     await settle(page);
+    if (route === "/settings?review=phone") {
+      await page.getByText("Account and email", { exact: true }).click();
+      await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
+    }
     await auditFocus(page);
   });
 }

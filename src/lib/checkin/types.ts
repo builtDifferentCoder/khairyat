@@ -6,6 +6,7 @@ export type Profile = {
   reminder_after_minutes: number;
   alert_after_minutes: number;
   paused_until: string | null;
+  shared_phone?: string | null;
 };
 
 export type Person = {

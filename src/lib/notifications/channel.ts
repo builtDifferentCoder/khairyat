@@ -4,6 +4,8 @@ export type Notification = {
   idempotencyKey: string;
   title: string;
   body: string;
+  html?: string;
+  url?: string;
 };
 
 export interface NotificationChannel<Recipient, Kind extends NotificationChannelKind = NotificationChannelKind> {

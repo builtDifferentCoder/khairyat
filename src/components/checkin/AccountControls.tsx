@@ -2,17 +2,20 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
-import { changePause, deleteMyAccount, type Result } from "@/app/actions/checkin";
+import { changePause, deleteMyAccount, sharePhone, type Result } from "@/app/actions/checkin";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { SignOutForm } from "@/components/sections/SignOutForm";
 import { ActionNotice } from "./ActionNotice";
 
-export function AccountControls({ email, pausedUntil, today }: { email: string; pausedUntil: string | null; today: string }) {
+export function AccountControls({ email, pausedUntil, today, phone }: {
+  email: string; pausedUntil: string | null; today: string; phone?: string | null;
+}) {
   const t = useTranslations("checkin");
   const [pauseStatus, pauseAction, pausePending] = useActionState<Result, FormData>(changePause, { status: "idle" });
   const [deleteStatus, deleteAction, deletePending] = useActionState<Result, FormData>(deleteMyAccount, { status: "idle" });
+  const [phoneStatus, phoneAction, phonePending] = useActionState<Result, FormData>(sharePhone, { status: "idle" });
   const paused = Boolean(pausedUntil && pausedUntil >= today);
   const [editing, setEditing] = useState(false);
   return (
@@ -43,6 +46,13 @@ export function AccountControls({ email, pausedUntil, today }: { email: string; 
         <summary className="min-h-control py-3 font-bold">{t("settings.account")}</summary>
         <div className="flex flex-col gap-3 pb-4">
           <p className="text-text-muted">{email}</p>
+          <form action={phoneAction} className="flex flex-col gap-3">
+            <FormField label={t("settings.phone")} hint={t("settings.phoneHint")}>
+              {(field) => <Input {...field} name="phone" type="tel" autoComplete="tel" maxLength={32} defaultValue={phone ?? ""} />}
+            </FormField>
+            <ActionNotice status={phoneStatus.status} />
+            <Button type="submit" disabled={phonePending}>{t("settings.save")}</Button>
+          </form>
           <SignOutForm outlined />
         </div>
       </details>

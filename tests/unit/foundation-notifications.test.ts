@@ -4,8 +4,8 @@ import { POST } from "@/app/api/cron/tick/route";
 import { resendChannel } from "@/lib/notifications/email";
 import { healthResponse } from "@/lib/monitoring/health";
 
-const { insert, from } = vi.hoisted(() => ({ insert: vi.fn(), from: vi.fn() }));
-vi.mock("@/lib/supabase/server", () => ({ createSupabaseAdminClient: () => ({ from }) }));
+const { insert, from, rpc } = vi.hoisted(() => ({ insert: vi.fn(), from: vi.fn(), rpc: vi.fn() }));
+vi.mock("@/lib/supabase/server", () => ({ createSupabaseAdminClient: () => ({ from, rpc }) }));
 
 afterEach(() => { vi.resetAllMocks(); vi.unstubAllEnvs(); });
 
@@ -14,11 +14,14 @@ describe("scheduler and notifications", () => {
     vi.stubEnv("CRON_SECRET", "test-secret");
     expect((await POST(new Request("https://example.test"))).status).toBe(401);
     expect(from).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalled();
     from.mockReturnValue({ insert });
     insert.mockResolvedValue({ error: null });
+    rpc.mockResolvedValue({ data: [], error: null });
     const request = new Request("https://example.test", { headers: { "x-cron-secret": "test-secret" } });
     expect((await POST(request)).status).toBe(200);
     expect(from).toHaveBeenCalledWith("heartbeats");
+    expect(rpc).toHaveBeenCalledWith("khairyat_tick", { p_now: expect.any(String) });
   });
 
   it("reports stale scheduler heartbeats", async () => {

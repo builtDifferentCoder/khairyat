@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { chosenLocale, pageUrl } from "@/lib/auth/redirects";
 import { TEST_USER_COOKIE, testAuthEnabled, testUserFromCookie } from "@/lib/auth/test-mode";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { CONNECT_COOKIE, readLink } from "@/lib/notifications/links";
 
 const OTP_TYPES: ReadonlyArray<EmailOtpType> = ["email", "magiclink", "signup"];
 
@@ -10,9 +11,13 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const locale = chosenLocale(request.cookies);
   const toLogin = (error: string) => NextResponse.redirect(pageUrl(origin, locale, "/login", { error }));
-  const toLanding = () => NextResponse.redirect(pageUrl(origin, locale, "/today"));
+  const isTest = testAuthEnabled(process.env, request.headers.get("host"));
+  const connect = request.cookies.get(CONNECT_COOKIE)?.value;
+  const pendingContact = connect && ((isTest && connect === "review") ||
+    readLink(connect, "connect", process.env.ALERT_SIGNING_SECRET ?? "", Date.now()));
+  const toLanding = () => NextResponse.redirect(pageUrl(origin, locale, pendingContact ? "/connect" : "/today"));
 
-  if (testAuthEnabled(process.env, request.headers.get("host"))) {
+  if (isTest) {
     return testUserFromCookie(request.cookies.get(TEST_USER_COOKIE)?.value) ? toLanding() : toLogin("link");
   }
 
