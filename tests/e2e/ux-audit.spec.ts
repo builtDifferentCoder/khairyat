@@ -3,7 +3,9 @@ import { expectNoSeriousA11yViolations, settle, signIn, THEMES, useTheme } from 
 
 const viewportWidths = [320, 375, 390, 768, 1024, 1440];
 const appRoutes = [
-  "/setup/time", "/setup/notifications", "/setup/person", "/today", "/people", "/people/add", "/settings",
+  "/setup/time", "/setup/notifications", "/setup/person", "/today",
+  "/today?review=done", "/today?review=paused", "/today?review=missed",
+  "/people", "/people/add", "/settings",
 ];
 const defaultRoutes = ["/", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes];
 const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
@@ -120,8 +122,9 @@ for (const route of routes) for (const theme of THEMES) for (const width of view
     await page.setViewportSize({ width, height: width <= 768 ? 844 : 900 });
     await useTheme(context, baseURL, theme);
     if (appRoutes.includes(route)) {
-      const seed = route === "/people/add" ? "/add" : route;
+      const seed = route === "/people/add" ? "/add" : route.replace("?review=", "-");
       await signIn(context, baseURL, `audit${seed.replaceAll("/", "-")}-${theme}-${width}@example.test`);
+      if (route === "/today?review=done") await context.grantPermissions(["notifications"]);
     }
     const faults: string[] = [];
     page.on("pageerror", (error) => faults.push(error.message));

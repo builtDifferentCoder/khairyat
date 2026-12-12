@@ -12,7 +12,7 @@ export function PeopleActions({ id, name, resend, children }: { id: string; name
   const [confirm, setConfirm] = useState(false);
   return (
     <details className="rule-control rounded-notification border-border bg-surface">
-      <summary aria-label={t("people.manage", { name })} className="flex w-full min-w-0 rounded-notification p-3">{children}</summary>
+      <summary className="flex w-full min-w-0 rounded-notification p-3">{children}</summary>
       <form action={action} className="flex flex-wrap gap-2 px-3 pb-3">
         <input type="hidden" name="id" value={id} />
         {resend && <Button type="submit" variant="secondary" name="operation" value="resend" disabled={pending}>{t("people.resend")}</Button>}

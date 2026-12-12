@@ -21,7 +21,7 @@ export default async function WelcomePage() {
       </div>
       <h1 className="text-app-welcome tracking-heading">{t("welcome.title")}</h1>
       <p className="text-lg text-text-muted">{t("welcome.body")}</p>
-      <div className="mt-auto flex flex-col gap-3 pt-3">
+      <div className="mt-auto flex flex-col gap-3 pt-3 md:mt-4">
         <ButtonLink href="/login" className="py-4">{t("welcome.start")}</ButtonLink>
         <ButtonLink href="/login" variant="secondary" className="py-4">{t("welcome.signIn")}</ButtonLink>
       </div>

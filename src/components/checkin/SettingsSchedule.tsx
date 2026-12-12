@@ -6,21 +6,21 @@ import { Card } from "@/components/ui/Card";
 import type { Profile } from "@/lib/checkin/types";
 import { ScheduleForm } from "./ScheduleForm";
 
-function timeAfter(time: string, minutes: number) {
-  const [hour, minute] = time.split(":").map(Number);
-  const total = (hour * 60 + minute + minutes) % 1440;
-  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
-}
-
-export function SettingsSchedule({ profile }: { profile: Profile }) {
+export function SettingsSchedule({ profile, zone, alertTime, reminderTime }: {
+  profile: Profile; zone: string; alertTime: string; reminderTime: string;
+}) {
   const t = useTranslations("checkin");
   const [open, setOpen] = useState(false);
-  const zone = profile.timezone.split("/").at(-1)?.replaceAll("_", " ") || profile.timezone;
+  const minutes = profile.alert_after_minutes;
   const rows = [
     { label: t("setup.zone"), hint: t("setup.zoneHint"), value: zone },
     { label: t("setup.ask"), value: profile.checkin_time.slice(0, 5) },
-    { label: t("setup.alert"), value: t("settings.minutesValue", { minutes: profile.alert_after_minutes }) },
-    { label: t("settings.remindAt"), value: timeAfter(profile.checkin_time, profile.reminder_after_minutes) },
+    {
+      label: t("setup.alert"),
+      hint: t("settings.alertHint", { time: alertTime }),
+      value: minutes % 60 === 0 ? t("settings.hoursValue", { hours: minutes / 60 }) : t("settings.minutesValue", { minutes }),
+    },
+    { label: t("settings.remindAt"), value: reminderTime },
   ];
   return (
     <Card className="divide-y divide-border px-4 py-1">

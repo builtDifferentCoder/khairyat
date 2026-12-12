@@ -1,12 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { expectNoSeriousA11yViolations, signIn, settle, THEMES, useTheme } from "./helpers";
-
-test.beforeEach(async ({ page }) => {
-  if (!process.env.CI) await page.routeWebSocket(/\/_next\/hmr(?:\?|$)/, () => {});
-});
+import { expectNoSeriousA11yViolations, freshEmail, signIn, settle, THEMES, useTheme } from "./helpers";
 
 test("signs in, sets the schedule, adds their first person and checks in", async ({ page }) => {
   test.setTimeout(60_000);
+  if (!process.env.CI) await page.routeWebSocket(/\/_next\/hmr(?:\?|$)/, () => {});
   await page.goto("/welcome");
   await settle(page);
   await page.getByRole("link", { name: "Get started, it's free" }).click();
@@ -34,8 +31,8 @@ test("signs in, sets the schedule, adds their first person and checks in", async
   await expect(page.getByText("Waiting", { exact: true })).toBeVisible();
 });
 
-test("pauses and resumes a check-in without creating a second row", async ({ page, context, baseURL }) => {
-  await signIn(context, baseURL, "audit-pause-settings@example.test");
+test("pauses and resumes a check-in without creating a second row", async ({ page, context, baseURL }, info) => {
+  await signIn(context, baseURL, freshEmail(info, "audit-pause-settings"));
   await page.goto("/settings");
   await settle(page);
   await page.getByRole("switch", { name: "Pause check-ins" }).click();
@@ -54,15 +51,14 @@ test("gives people a recovery path when browser notifications are blocked", asyn
   await page.addInitScript(() => Object.defineProperty(Notification, "permission", { value: "denied" }));
   await page.goto("/setup/notifications?from=today");
   await settle(page);
-  await expect(page.getByRole("button", { name: "Turn on notifications" })).toBeEnabled({ timeout: 15_000 });
-  await expect(page.getByRole("heading", { name: "Notifications are off." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Notifications are off." })).toBeVisible({ timeout: 15_000 });
   await page.getByRole("link", { name: "Continue for now" }).click();
   await expect(page).toHaveURL(/\/today$/);
   await expect(page.getByRole("link", { name: /Notifications are off/ })).toBeVisible();
 });
 
 for (const theme of THEMES) {
-  test(`Today is accessible and matches its ${theme} snapshot`, async ({ page, context, baseURL }, info) => {
+  test(`Today is accessible and matches its ${theme} snapshots`, async ({ page, context, baseURL }, info) => {
     await useTheme(context, baseURL, theme);
     await signIn(context, baseURL, `audit-today-${theme}-${info.project.name}@example.test`);
     await page.goto("/today");
@@ -70,5 +66,13 @@ for (const theme of THEMES) {
     await settle(page);
     await expectNoSeriousA11yViolations(page);
     await expect(page).toHaveScreenshot(`today-${theme}.png`, { fullPage: true, maxDiffPixelRatio: 0.01 });
+
+    await context.grantPermissions(["notifications"]);
+    await signIn(context, baseURL, `audit-today-done-${theme}-${info.project.name}@example.test`);
+    await page.goto("/today");
+    await expect(page.getByRole("heading", { name: "Nice. You're alive." })).toBeVisible();
+    await settle(page);
+    await expectNoSeriousA11yViolations(page);
+    await expect(page).toHaveScreenshot(`today-done-${theme}.png`, { fullPage: true, maxDiffPixelRatio: 0.01 });
   });
 }

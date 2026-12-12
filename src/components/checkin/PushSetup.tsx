@@ -81,7 +81,7 @@ export function PushSetup({ publicKey, next, hasPush }: { publicKey?: string; ne
       {showInstructions && browser === "unsupported" && <Notice tone="info">{t("push.unsupported")}</Notice>}
       {(status === "error" || (showInstructions && browser === "available" && !publicKey)) &&
         <Notice tone="error">{t("forms.unavailable")}</Notice>}
-      <Button onClick={enable} disabled={status === "working" || browser === "loading"}>
+      <Button onClick={enable} disabled={status === "working"}>
         {status === "working" ? t("forms.working") : t("push.enable")}
       </Button>
       <p className="text-center text-sm text-text-subtle">{t("push.hint")}</p>

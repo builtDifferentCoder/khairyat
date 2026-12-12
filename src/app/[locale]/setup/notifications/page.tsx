@@ -18,7 +18,7 @@ async function Content({ manage }: { manage: boolean }) {
         <p className="text-center font-display text-time-preview font-heavy tabular">{app.profile.checkin_time.slice(0, 5)}</p>
         <NotificationPreview />
       </div>
-      <div className="mt-auto pt-4">
+      <div className="mt-auto pt-4 md:mt-4">
         <PushSetup publicKey={process.env.VAPID_PUBLIC_KEY} hasPush={await app.store.hasPush()} next={manage ? "/today" : "/setup/person"} />
       </div>
     </main>

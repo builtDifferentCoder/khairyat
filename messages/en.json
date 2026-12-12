@@ -171,7 +171,6 @@
       "viaEmail": "email",
       "resend": "Resend invite",
       "remove": "Remove",
-      "manage": "Manage {name}",
       "removeConfirm": "Remove {name}?",
       "empty": "You haven't added anyone yet.",
       "pending": "{name} hasn't accepted yet. Until they do, they won't get alerts."
@@ -190,7 +189,10 @@
       "donation": "No ads, no fees. Just donations.",
       "donate": "Donate",
       "remindAt": "Remind me at",
-      "minutesValue": "{minutes} min"
+      "minutesValue": "{minutes} min",
+      "hoursValue": "{hours, plural, one {# hour} other {# hours}}",
+      "zoneValue": "{city} ({zone})",
+      "alertHint": "So at {time} if I haven't tapped"
     },
     "forms": {
       "invalid": "Check the details and try again.",

@@ -92,7 +92,7 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
 type Memory = { profile: Profile | null; checkins: Checkin[]; people: Person[]; hasPush: boolean };
 const fixtureGlobal = globalThis as typeof globalThis & { khairyatCheckinTests?: Map<string, Memory> };
 
-function fixture(id: string): Memory {
+function fixture(id: string, now: Date): Memory {
   const data: Memory = { profile: null, checkins: [], people: [], hasPush: false };
   if (!id.startsWith("test-audit-")) return data;
   data.profile = {
@@ -105,12 +105,30 @@ function fixture(id: string): Memory {
   }));
   if (id.startsWith("test-audit-setup-") || id.startsWith("test-audit-add-")) data.people = [];
   if (id.startsWith("test-audit-setup-time-")) data.profile = null;
+  if (data.profile && id.startsWith("test-audit-today-")) {
+    const day = localDay(now, data.profile.timezone);
+    if (id.startsWith("test-audit-today-paused-")) data.profile.paused_until = day;
+    if (id.startsWith("test-audit-today-done-")) {
+      data.hasPush = true;
+      data.checkins.push({
+        ...scheduleForDay(day, data.profile), id: randomUUID(), asked_at: null, reminded_at: null,
+        status: "checked_in", checked_in_at: now.toISOString(),
+      });
+    }
+    if (id.startsWith("test-audit-today-missed-")) {
+      const schedule = scheduleForDay(day, { ...data.profile, checkin_time: "06:00" });
+      data.checkins.push({
+        ...schedule, id: randomUUID(), asked_at: schedule.ask_at, reminded_at: schedule.remind_at,
+        status: "missed", checked_in_at: null,
+      });
+    }
+  }
   return data;
 }
 
 function memoryStore(id: string, now: Date): Store {
   const map = (fixtureGlobal.khairyatCheckinTests ??= new Map<string, Memory>());
-  if (!map.has(id)) map.set(id, fixture(id));
+  if (!map.has(id)) map.set(id, fixture(id, now));
   const data = map.get(id)!;
 
   function ensureToday() {

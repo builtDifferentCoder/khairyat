@@ -35,14 +35,14 @@ export function PersonForm({ setup = false }: { setup?: boolean }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-1 flex-col gap-4 md:flex-none">
       {showPicker && (
         <>
           <Button variant="secondary" onClick={pickContact}><ContactRound className="size-5" aria-hidden="true" />{t("people.pick")}</Button>
           <p className="text-center text-sm text-text-subtle">{t("people.type")}</p>
         </>
       )}
-      <form action={action} className="flex flex-col gap-4"
+      <form action={action} className="flex flex-1 flex-col gap-4 md:flex-none"
         onSubmit={(event) => {
           const valid = personFields.safeParse(Object.fromEntries(new FormData(event.currentTarget))).success;
           setInvalid(!valid);
@@ -60,7 +60,7 @@ export function PersonForm({ setup = false }: { setup?: boolean }) {
         </FormField>
         <p className="text-sm text-text-muted">{name.trim() ? t("people.inviteHint", { name: name.trim() }) : t("people.genericInviteHint")}</p>
         <ActionNotice status={invalid ? "invalid" : state.status} />
-        <Button type="submit" disabled={pending}>{pending ? t("forms.working") : t("people.send")}</Button>
+        <Button type="submit" className="mt-auto md:mt-0" disabled={pending}>{pending ? t("forms.working") : t("people.send")}</Button>
       </form>
     </div>
   );

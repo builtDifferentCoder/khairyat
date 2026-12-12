@@ -96,6 +96,10 @@
   }
 }
 
+details:not([open]) > :not(summary) {
+  display: none;
+}
+
 .pressable:not(:disabled):active {
   transform: translateY(var(--spacing-1));
   --ledge-depth: var(--spacing-pressed);
