@@ -1,0 +1,144 @@
+import { expect, test, type Page } from "@playwright/test";
+import { expectNoSeriousA11yViolations, settle, THEMES, useTheme } from "./helpers";
+
+const viewportWidths = [320, 375, 390, 768, 1024, 1440];
+const defaultRoutes = ["/", "/login", "/dev/ui", "/retired-route"];
+const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
+const controls = 'a[href],button,[role="button"],[role="switch"],[role="tab"],[role="radio"],summary,label[for],select,input:not([type="hidden"]),[onclick],[data-interactive]';
+const hoverables = 'a[href],button:not(:disabled),summary,[data-interactive]';
+
+async function auditLayout(page: Page, width: number) {
+  const findings = await page.evaluate(({ controls, width }) => {
+    const failures: string[] = [];
+    const show = (node: HTMLElement) => {
+      const style = getComputedStyle(node);
+      const box = node.getBoundingClientRect();
+      return style.visibility === "visible" && box.width > 1 && box.height > 1 && !node.closest("[inert]");
+    };
+    const describe = (node: HTMLElement) => (node.getAttribute("aria-label") || node.innerText || node.tagName).trim().slice(0, 70);
+    if (document.documentElement.scrollWidth > innerWidth) failures.push("Document scrolls horizontally");
+    const root = document.querySelector("main") ?? document.body;
+    const textNodes = [...document.querySelectorAll<HTMLElement>("header *, main *, footer *"), root as HTMLElement];
+    for (const node of new Set(textNodes)) {
+      if (!show(node) || !Array.from(node.childNodes).some((child) => child.nodeType === Node.TEXT_NODE && child.textContent?.trim())) continue;
+      const style = getComputedStyle(node);
+      if (style.textOverflow === "ellipsis" || Number.parseInt(style.webkitLineClamp, 10) > 0 || !node.clientWidth) continue;
+      if (node.scrollWidth - node.clientWidth > 1) failures.push(`Clipped: ${describe(node)}`);
+    }
+    const visible = [...document.querySelectorAll<HTMLElement>("body *")]
+      .filter((node) => (node.matches(controls) || typeof node.onclick === "function") && show(node));
+    for (const [index, node] of visible.entries()) {
+      const label = describe(node);
+      const box = node.getBoundingClientRect();
+      const disabled = node.matches(':disabled, [aria-disabled="true"], label:has(+ :disabled)');
+      const textInput = node.matches('input:not([type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"])');
+      const expectedCursor = disabled ? "not-allowed" : textInput ? null : "pointer";
+      if (expectedCursor && getComputedStyle(node).cursor !== expectedCursor) failures.push(`Expected ${expectedCursor} cursor: ${label}`);
+      if (width <= 768 && (box.width < 44 || box.height < 44)) failures.push(`Small target: ${label} (${box.width}×${box.height})`);
+      if (box.left < -1 || box.right > innerWidth + 1) failures.push(`Off-screen horizontally: ${label}`);
+      for (const other of visible.slice(index + 1)) {
+        if (node.contains(other) || other.contains(node)) continue;
+        const next = other.getBoundingClientRect();
+        if (Math.min(box.right, next.right) - Math.max(box.left, next.left) > 1 &&
+            Math.min(box.bottom, next.bottom) - Math.max(box.top, next.top) > 1) {
+          failures.push(`Overlapping controls: ${label} and ${describe(other)}`);
+        }
+      }
+    }
+    return failures;
+  }, { controls, width });
+  expect(findings).toEqual([]);
+}
+
+async function auditFocus(page: Page) {
+  const unfocused = await page.evaluate(() => {
+    const styles = new Map<Element, string>();
+    const describe = (element: Element) => {
+      const css = getComputedStyle(element);
+      return [css.outlineStyle, css.outlineWidth, css.outlineColor, css.getPropertyValue("box-shadow")].join("|");
+    };
+    for (const item of document.querySelectorAll("body *")) styles.set(item, describe(item));
+    Object.assign(window, { auditFocusStyles: styles, auditFocusDescribe: describe });
+    return document.querySelectorAll("a[href],button,input,select,textarea,summary,[tabindex]").length + 2;
+  });
+  const seen = new Set<number>();
+  for (let step = 0; step < unfocused; step += 1) {
+    await page.keyboard.press("Tab");
+    const focus = await page.evaluate(() => {
+      const element = document.activeElement;
+      if (!element || element === document.body) return null;
+      const css = getComputedStyle(element);
+      const audit = window as Window & {
+        auditFocusStyles?: Map<Element, string>;
+        auditFocusDescribe?: (item: Element) => string;
+      };
+      const id = [...document.querySelectorAll("body *")].indexOf(element);
+      const ring = ((css.outlineStyle !== "none" && Number.parseFloat(css.outlineWidth) > 0) ||
+        css.getPropertyValue("box-shadow") !== "none") &&
+        Boolean(audit.auditFocusStyles && audit.auditFocusDescribe &&
+          audit.auditFocusStyles.get(element) !== audit.auditFocusDescribe(element));
+      return { id, ring, name: element.getAttribute("aria-label") || element.textContent?.trim().slice(0, 80) || element.tagName };
+    });
+    if (!focus || seen.has(focus.id)) break;
+    seen.add(focus.id);
+    expect(focus.ring, `Missing keyboard focus ring on ${focus.name}`).toBe(true);
+  }
+  expect(seen.size).toBeGreaterThan(0);
+}
+
+async function auditHover(page: Page) {
+  const candidates = await page.locator(hoverables).all();
+  for (const target of candidates) {
+    const box = await target.boundingBox();
+    if (!box || box.width <= 1 || box.height <= 1) continue;
+    const styles = () => target.evaluate((node) => {
+      const c = getComputedStyle(node);
+      return [c.color, c.backgroundColor, c.borderColor, c.filter, c.textDecorationLine, c.transform, c.opacity];
+    });
+    await page.mouse.move(0, 0);
+    const before = await styles();
+    await target.hover();
+    expect(await styles(), `Missing hover treatment on ${(await target.innerText()).slice(0, 80)}`).not.toEqual(before);
+    const hovered = await styles();
+    await page.mouse.down();
+    try {
+      expect(await styles(), "Missing active treatment").not.toEqual(hovered);
+    } finally {
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    }
+  }
+}
+
+for (const route of routes) for (const theme of THEMES) for (const width of viewportWidths) {
+  test(`${route} ${theme} ${width}`, async ({ page, context, baseURL }, info) => {
+    // The dev server can refresh a page while the audit inspects it. CI serves a production build.
+    if (!process.env.CI) await page.routeWebSocket(/\/_next\/hmr(?:\?|$)/, () => {});
+    await page.setViewportSize({ width, height: width <= 768 ? 844 : 900 });
+    await useTheme(context, baseURL, theme);
+    const faults: string[] = [];
+    page.on("pageerror", (error) => faults.push(error.message));
+    page.on("console", (event) => {
+      const expectedNotFound = route === "/retired-route" &&
+        event.text().startsWith("Failed to load resource: the server responded with a status of 404") &&
+        event.location().url === new URL(route, baseURL).href;
+      if (event.type() === "error" && !expectedNotFound) faults.push(event.text());
+    });
+    page.on("requestfailed", (request) => faults.push(`${request.method()} ${request.url()} ${request.failure()?.errorText}`));
+    page.on("response", (response) => {
+      if (response.status() >= 400 && response.request().resourceType() !== "document") faults.push(`${response.status()} ${response.url()}`);
+    });
+    const navigation = await page.goto(route);
+    expect(navigation?.status()).toBe(route === "/retired-route" ? 404 : 200);
+    await settle(page);
+    expect(faults).toEqual([]);
+    await auditLayout(page, width);
+    await expectNoSeriousA11yViolations(page);
+    if (width === 390 || width === 1440) {
+      await page.screenshot({ path: info.outputPath("review.png"), fullPage: true, animations: "disabled" });
+    }
+    await auditHover(page);
+    await page.reload();
+    await auditFocus(page);
+  });
+}

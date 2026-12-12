@@ -38,6 +38,7 @@
   --k-action-text: #943619;
   --k-notification-shadow: #2B164040;
   --k-notification-border: transparent;
+  --k-active-tab: #B84120;
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -71,6 +72,7 @@
   --k-action-text: #FF9C80;
   --k-notification-shadow: #00000080;
   --k-notification-border: #3A2752;
+  --k-active-tab: #FF7A52;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
@@ -105,6 +107,7 @@
     --k-action-text: #FF9C80;
     --k-notification-shadow: #00000080;
     --k-notification-border: #3A2752;
+    --k-active-tab: #FF7A52;
   }
 }
 
@@ -141,13 +144,13 @@
   --color-action-text: var(--k-action-text);
   --color-notification-shadow: var(--k-notification-shadow);
   --color-notification-border: var(--k-notification-border);
+  --color-active-tab: var(--k-active-tab);
   --shadow-ledge: 0 var(--ledge-depth, var(--spacing-sun-cut)) 0 var(--k-coral-press);
   --shadow-notification: 0 16px 40px var(--k-notification-shadow);
 }
 @theme static {
   --font-sans: var(--font-nunito-sans), system-ui, sans-serif;
   --font-mono: var(--font-nunito), system-ui, sans-serif;
-  --font-ur: var(--font-noto-nastaliq-urdu), serif;
   --font-hi: var(--font-noto-sans-devanagari), sans-serif;
   --font-ar: var(--font-noto-naskh-arabic), serif;
   --font-display: var(--font-nunito), system-ui, sans-serif;
@@ -169,7 +172,7 @@
   --text-page-mobile: 44px;
   --text-page: 52px;
   --text-hero: 74px;
-  --text-hero-mobile: 44px;
+  --text-hero-mobile: 42px;
   --text-ack-done: 46px;
   --text-block: 25px;
   --text-status: 34px;
@@ -180,9 +183,9 @@
   --text-caption: 13px;
   --text-step: 28px;
   --text-feature-title: 46px;
+  --text-app-title: 46px;
   --leading-tight: 1.1;
   --leading-normal: 1.6;
-  --leading-nastaliq: 1.8;
   --leading-poster: 1.02;
   --leading-preview: 1.4;
   --tracking-heading: -1px;
@@ -245,6 +248,8 @@
   --spacing-hero-sun-mobile: 330px;
   --spacing-pressed: 2px;
   --spacing-mark-inset: -3px;
+  --spacing-app: 560px;
+  --spacing-touch: 44px;
   --radius-none: 0px;
   --radius-tail: 6px;
   --radius-tile: 12px;
@@ -253,10 +258,10 @@
   --radius-button: 18px;
   --radius-badge: 20px;
   --radius-notification: 22px;
-  --radius-card: 32px;
+  --radius-card: 24px;
   --radius-block: 40px;
   --radius-band: 48px;
-  --radius-full: 9999px;
+  --radius-full: 999px;
   --border-hairline: 1px;
   --border-divider: 2px;
   --border-strong: 2px;

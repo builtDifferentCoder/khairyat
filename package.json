@@ -13,16 +13,15 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:e2e:whatsapp": "playwright test --config playwright.whatsapp.config.ts",
-    "test:e2e:update": "playwright test --update-snapshots",
     "check": "npm run lint && npm run lint:design && npm run i18n:check && npm run typecheck && npm run test && npm run build",
-    "i18n:check": "tsx scripts/check-i18n.ts"
+    "i18n:check": "tsx scripts/check-i18n.ts",
+    "ux:audit": "tsx scripts/ux-audit.ts",
+    "vapid:generate": "tsx scripts/generate-vapid.ts"
   },
   "dependencies": {
     "@sentry/nextjs": "^11.23.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
-    "libphonenumber-js": "^1.13.17",
     "lucide-react": "^1.85.0",
     "next": "16.4.6",
     "next-intl": "^4.16.2",

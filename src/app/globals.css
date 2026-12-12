@@ -1,11 +1,6 @@
-@import "tailwindcss";
-/* tokens.css is generated from design/tokens.json (`npm run tokens`). It defines
-   the primitives, the semantic light/dark colours, and the Tailwind @theme:
-   `--*: initial` resets every Tailwind default (palette, fonts, radii, shadows,
-   spacing), then only semantic colours and our scales are mapped. */
+@import "tailwindcss" source("../");
 @import "../styles/tokens.css";
 
-/* Token-based utilities Tailwind has no theme namespace for. */
 @utility duration-fast {
   transition-duration: var(--motion-fast);
 }
@@ -18,42 +13,12 @@
 @utility rule-block {
   border-width: var(--border-block);
 }
-@utility rule-grid {
-  border-width: var(--border-divider);
-}
-@layer base {
-  .lucide {
-    stroke-linecap: round;
-    stroke-width: 2.5;
-  }
-}
-.pressable:not(:disabled):active {
-  transform: translateY(var(--spacing-1));
-  --ledge-depth: var(--spacing-pressed);
-}
-
-.phone-frame {
-  border-width: var(--spacing-phone-frame);
-  inset-inline-start: max(0, calc((100% - var(--spacing-hero-phone)) / 2));
-  @media (width >= theme(--breakpoint-lg)) {
-    inset-inline-start: auto;
-  }
-}
-
 @utility content-shell {
   max-width: calc(var(--container-content) + 2 * var(--spacing-6));
 }
-
-@media (width >= theme(--breakpoint-lg)) {
-  .hero-layout { grid-template-columns: minmax(0, calc((100% - var(--spacing-12)) / 2 + var(--spacing-space-30px))) minmax(0, 1fr); }
-  .escalation-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
-}
-
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
-
-/* Accordion panel: animates open/closed height without measuring. */
 @utility accordion-panel {
   display: grid;
   grid-template-rows: 0fr;
@@ -63,100 +28,75 @@
   }
 }
 
-@utility dashboard-profile-panel {
-  min-inline-size: var(--spacing-28);
-}
-
-:root[lang="ur"] {
-  --font-display: var(--font-ur), var(--font-nunito), sans-serif;
-  --font-sans: var(--font-ur), var(--font-nunito-sans), sans-serif;
-  --leading-poster: var(--leading-nastaliq);
-  --tracking-hero: var(--tracking-normal);
-  --tracking-heading: var(--tracking-normal);
-}
-
-/* Long-form text on the Privacy and Terms pages. */
-@utility legal-prose {
-  & h2 {
-    margin-top: var(--spacing-10);
-    font-size: var(--text-block);
-  }
-  & p,
-  & ul,
-  & table {
-    margin-top: var(--spacing-4);
-  }
-  & ul {
-    list-style: disc;
-    padding-inline-start: var(--spacing-6);
-  }
-  & li + li {
-    margin-top: var(--spacing-2);
-  }
-  & a {
-    color: var(--k-action-text);
-    text-decoration: underline;
-    text-underline-offset: var(--spacing-1);
-  }
-  & strong {
-    font-weight: var(--font-weight-semibold);
-  }
-}
-
 @layer base {
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      transition-duration: 0s !important;
-      animation-duration: 0s !important;
-    }
-  }
   body {
     background-color: var(--k-bg);
     color: var(--k-text);
     font-family: var(--font-sans);
     font-size: var(--text-md);
     line-height: var(--leading-normal);
+    overflow-wrap: anywhere;
   }
-  @media (width >= theme(--breakpoint-md)) {
-    body {
-      font-size: var(--text-lg);
-    }
-  }
-  h1,
-  h2,
-  h3 {
+
+  h1, h2, h3 {
     font-family: var(--font-display);
     font-weight: var(--font-weight-heavy);
     line-height: var(--leading-tight);
   }
+
+  .lucide {
+    stroke-linecap: round;
+    stroke-width: 2.2;
+  }
+
+  :is(a[href], button, [role="button"], [role="switch"], [role="tab"], summary, label[for], select,
+      input[type="checkbox"], input[type="radio"], [onclick], [data-interactive]) {
+    cursor: pointer;
+  }
+
+  :is(:disabled, [aria-disabled="true"], label:has(+ :disabled)) {
+    cursor: not-allowed;
+  }
+
+  @media (width <= theme(--breakpoint-md)) {
+    :is(a[href], button, [role="button"], [role="switch"], [role="tab"], summary, label[for], select, input, [onclick], [data-interactive]):not(.sr-only) {
+      min-inline-size: var(--spacing-touch);
+      min-block-size: var(--spacing-touch);
+    }
+
+    :is(a[href], summary, label[for]):not(.sr-only) {
+      display: inline-flex;
+      align-items: center;
+    }
+  }
+
+  :is(a[href], button:not(:disabled), summary, [data-interactive]):hover {
+    filter: brightness(0.93);
+    text-decoration-line: underline;
+  }
+
+  :is(a[href], button:not(:disabled), summary, [data-interactive]):active {
+    filter: brightness(0.88);
+  }
+
   :focus-visible {
     outline: var(--border-divider) solid currentColor;
     outline-offset: var(--border-divider);
   }
+
   :is(input, select):focus-visible {
     outline: var(--border-block) solid var(--k-coral);
   }
-  /* Urdu script uses Nastaliq; numeric values keep Latin digits. */
-  [lang="ur"],
-  :root[lang="ur"] body {
-    font-family: var(--font-ur), var(--font-sans);
-    line-height: var(--leading-nastaliq);
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
   }
-  [lang="ur"] :is(h1, h2, h3, .font-display, .tracking-heading, .tracking-hero) {
-    font-family: var(--font-ur), var(--font-sans);
-    text-transform: none;
-    line-height: var(--leading-nastaliq);
-    letter-spacing: var(--tracking-normal);
-  }
-  /* Times, prices and numbers stay left-to-right inside RTL text. */
-  .font-mono {
-    font-variant-numeric: tabular-nums;
-    direction: ltr;
-    unicode-bidi: isolate;
-  }
-  [lang="ur"] .font-mono {
-    font-family: var(--font-nunito), var(--font-noto-nastaliq-urdu), sans-serif;
-  }
+}
+
+.pressable:not(:disabled):active {
+  transform: translateY(var(--spacing-1));
+  --ledge-depth: var(--spacing-pressed);
 }

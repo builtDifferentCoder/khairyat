@@ -8,11 +8,8 @@ import { Button, buttonClasses } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { Notice } from "@/components/ui/Notice";
-import { textLinkClasses } from "@/components/ui/TextLink";
-import { Link } from "@/i18n/navigation";
 import type { LoginUrlError } from "@/lib/auth/redirects";
-import type { LoginState } from "@/lib/dashboard/form-state";
-import { loginSchema } from "@/lib/dashboard/schemas";
+import { loginSchema, type LoginState } from "@/lib/auth/credentials";
 
 type LoginAction = (state: LoginState, formData: FormData) => Promise<LoginState>;
 
@@ -22,7 +19,7 @@ type LoginFormProps = {
   notices?: ReactNode;
 };
 
-const mono = (chunks: ReactNode) => <span className="font-mono">{chunks}</span>;
+const mono = (chunks: ReactNode) => <span className="wrap-anywhere">{chunks}</span>;
 
 /** "Continue with Google" first, then the email magic link (DESIGN.md Dashboard, /login). */
 export function LoginForm({ action = sendMagicLink, notices }: LoginFormProps) {
@@ -36,7 +33,7 @@ export function LoginForm({ action = sendMagicLink, notices }: LoginFormProps) {
   if (state.status === "sent") {
     return (
       <div role="status" className="flex flex-col items-start gap-4 rule-block rounded-card border-border bg-surface p-6">
-        <h1 className="text-block">{t("sent.title")}</h1>
+        <h1 className="text-page-mobile">{t("sent.title")}</h1>
         <p className="text-text-muted">{t.rich("sent.body", { email: state.email, mono })}</p>
         <Button variant="secondary" onClick={() => setDismissed(result)}>
           {t("sent.again")}
@@ -60,7 +57,7 @@ export function LoginForm({ action = sendMagicLink, notices }: LoginFormProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-page-mobile md:text-ack-done">{t("title")}</h1>
+      <h1 className="text-page-mobile md:text-app-title">{t("title")}</h1>
       <p>{t("lead")}</p>
       {notices}
       {/* A plain link (not <Link>): it works before JavaScript loads, and must never be prefetched,
@@ -86,20 +83,6 @@ export function LoginForm({ action = sendMagicLink, notices }: LoginFormProps) {
           {t("submit")}
         </Button>
       </form>
-      <p className="text-sm text-text-muted">
-        {t.rich("smallPrint", {
-          terms: (chunks) => (
-            <Link href="/terms" className={textLinkClasses}>
-              {chunks}
-            </Link>
-          ),
-          privacy: (chunks) => (
-            <Link href="/privacy" className={textLinkClasses}>
-              {chunks}
-            </Link>
-          ),
-        })}
-      </p>
     </div>
   );
 }

@@ -76,8 +76,8 @@ jobs:
       - name: E2E, accessibility and visual tests
         run: npm run test:e2e -- --update-snapshots=missing
 
-      - name: WhatsApp simulator stories and acknowledgement accessibility
-        run: npm run test:e2e:whatsapp
+      - name: UX audit
+        run: npm run ux:audit
 
       - name: Fail if visual baselines were missing
         run: |

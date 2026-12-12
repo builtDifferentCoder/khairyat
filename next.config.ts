@@ -20,6 +20,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  devIndicators: false,
+  experimental: { globalNotFound: true },
   poweredByHeader: false,
   // The DSN is a public ingest address. A single Vercel value configures both runtimes.
   env: { NEXT_PUBLIC_SENTRY_DSN: process.env.SENTRY_DSN ?? "" },

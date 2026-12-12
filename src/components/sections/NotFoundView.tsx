@@ -10,7 +10,7 @@ export function NotFoundView({ home = "/", brand, title, body, cta }: {
   return (
     <div className="flex min-h-dvh flex-col bg-bg">
       <header className="rounded-b-band bg-bg-warm">
-        <Container className="py-4"><Link href={home}><Wordmark name={brand} /></Link></Container>
+        <Container className="py-4"><Link href={home} className="inline-flex min-h-control items-center"><Wordmark name={brand} /></Link></Container>
       </header>
       <main id="main" className="flex-1">
         <Container className="flex flex-col items-center gap-6 py-16 text-center md:py-20">
