@@ -1,0 +1,209 @@
+import { randomUUID } from "node:crypto";
+import { headers } from "next/headers";
+import { connection } from "next/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { cache } from "react";
+import { getSession } from "@/lib/auth/session";
+import { testAuthEnabled, testNow } from "@/lib/auth/test-mode";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { localDay, scheduleForDay } from "./schedule";
+import type { Checkin, Person, Profile, ProfileChanges } from "./types";
+
+type NewPerson = Pick<Person, "email" | "name" | "relationship">;
+export type Subscription = { endpoint: string; keys: { p256dh: string; auth: string }; userAgent?: string };
+type Store = {
+  profile(): Promise<Profile | null>;
+  saveProfile(changes: ProfileChanges): Promise<Profile>;
+  today(): Promise<Checkin>;
+  history(limit: number): Promise<Checkin[]>;
+  checkIn(id: string): Promise<Checkin | null>;
+  people(): Promise<Person[]>;
+  addPerson(person: NewPerson): Promise<void>;
+  changeInvite(id: string, operation: "resend" | "remove"): Promise<boolean>;
+  hasPush(): Promise<boolean>;
+  subscribe(subscription: Subscription): Promise<void>;
+  deleteAccount(): Promise<void>;
+};
+
+const inviteCooldown = 15 * 60_000;
+const personColumns = "id,name,email,relationship,status,invited_at,contact_user_id";
+
+function queryData<T>(result: { data: T; error: unknown }): T {
+  if (result.error) throw result.error;
+  return result.data;
+}
+
+export function createAppStore(db: SupabaseClient, user: string, now: Date): Store {
+  const nowIso = now.toISOString();
+  return {
+    async profile() {
+      return queryData(await db.from("profiles").select("*").eq("user_id", user).is("deleted_at", null).maybeSingle());
+    },
+    async saveProfile(changes) {
+      return queryData(await db.rpc("khairyat_save_profile", { p_user: user, p_changes: changes, p_now: nowIso }));
+    },
+    async today() {
+      return queryData(await db.rpc("khairyat_ensure_checkin", { p_user: user, p_now: nowIso }));
+    },
+    async history(limit) {
+      return queryData(await db.from("checkins").select("*").eq("user_id", user).order("local_date", { ascending: false }).limit(limit)) ?? [];
+    },
+    async checkIn(id) {
+      const row = queryData(await db.rpc("khairyat_check_in", { p_user: user, p_id: id, p_now: nowIso }));
+      return row?.id ? row : null;
+    },
+    async people() {
+      return queryData(await db.from("people").select(personColumns).eq("owner_id", user)
+        .neq("status", "removed").order("invited_at", { ascending: true })) ?? [];
+    },
+    async addPerson(person) {
+      queryData(await db.from("people").insert({ ...person, owner_id: user, invited_at: nowIso }));
+    },
+    async changeInvite(id, operation) {
+      const update = operation === "remove"
+        ? { status: "removed", invite_token_hash: null }
+        : { status: "invited", invite_token_hash: null, invited_at: nowIso };
+      let query = db.from("people").update(update).eq("owner_id", user).eq("id", id);
+      query = operation === "remove" ? query.neq("status", "removed")
+        : query.in("status", ["invited", "declined"]).lt("invited_at", new Date(now.getTime() - inviteCooldown).toISOString());
+      return Boolean(queryData(await query.select("id").maybeSingle()));
+    },
+    async hasPush() {
+      return Boolean(queryData(await db.from("push_subscriptions").select("id").eq("user_id", user).limit(1).maybeSingle()));
+    },
+    async subscribe(subscription) {
+      // The endpoint's encryption keys belong to the device. Never overwrite a row owned by another user.
+      const row = queryData(await db.from("push_subscriptions").select("user_id").eq("endpoint", subscription.endpoint).maybeSingle());
+      if (row && row.user_id !== user) throw new Error("Subscription is already linked");
+      const data = { user_id: user, endpoint: subscription.endpoint, ...subscription.keys, user_agent: subscription.userAgent, failed_count: 0 };
+      if (row) {
+        queryData(await db.from("push_subscriptions").update(data).eq("endpoint", subscription.endpoint).eq("user_id", user));
+      } else {
+        queryData(await db.from("push_subscriptions").insert(data));
+      }
+    },
+    async deleteAccount() {
+      const { error } = await db.auth.admin.deleteUser(user);
+      if (error) throw error;
+    },
+  };
+}
+
+type Memory = { profile: Profile | null; checkins: Checkin[]; people: Person[]; hasPush: boolean };
+const fixtureGlobal = globalThis as typeof globalThis & { khairyatCheckinTests?: Map<string, Memory> };
+
+function fixture(id: string, now: Date): Memory {
+  const data: Memory = { profile: null, checkins: [], people: [], hasPush: false };
+  if (!id.startsWith("test-audit-")) return data;
+  data.profile = {
+    user_id: id, display_name: "Alexandria Marguerite Fitzgerald Anderson", timezone: "Europe/London",
+    checkin_time: "09:00", reminder_after_minutes: 75, alert_after_minutes: 120, paused_until: null,
+  };
+  data.people = ["Sara", "Bilal", "Zara", "Dina", "Alexandria Marguerite Fitzgerald Anderson"].map((name, index) => ({
+    id: randomUUID(), name, email: `person-${index}@example.test`, relationship: index === 0 ? "Sister" : "Friend",
+    status: index < 2 ? "accepted" : "invited", invited_at: "2026-12-11T08:00:00Z", contact_user_id: null,
+  }));
+  if (id.startsWith("test-audit-setup-") || id.startsWith("test-audit-add-")) data.people = [];
+  if (id.startsWith("test-audit-setup-time-")) data.profile = null;
+  if (data.profile && id.startsWith("test-audit-today-")) {
+    const day = localDay(now, data.profile.timezone);
+    if (id.startsWith("test-audit-today-paused-")) data.profile.paused_until = day;
+    if (id.startsWith("test-audit-today-done-")) {
+      data.hasPush = true;
+      data.checkins.push({
+        ...scheduleForDay(day, data.profile), id: randomUUID(), asked_at: null, reminded_at: null,
+        status: "checked_in", checked_in_at: now.toISOString(),
+      });
+    }
+    if (id.startsWith("test-audit-today-missed-")) {
+      const schedule = scheduleForDay(day, { ...data.profile, checkin_time: "06:00" });
+      data.checkins.push({
+        ...schedule, id: randomUUID(), asked_at: schedule.ask_at, reminded_at: schedule.remind_at,
+        status: "missed", checked_in_at: null,
+      });
+    }
+  }
+  return data;
+}
+
+function memoryStore(id: string, now: Date): Store {
+  const map = (fixtureGlobal.khairyatCheckinTests ??= new Map<string, Memory>());
+  if (!map.has(id)) map.set(id, fixture(id, now));
+  const data = map.get(id)!;
+
+  function ensureToday() {
+    if (!data.profile) throw new Error("Profile required");
+    const day = localDay(now, data.profile.timezone);
+    const existing = data.checkins.find((row) => row.local_date === day);
+    if (existing) return existing;
+    const row: Checkin = {
+      ...scheduleForDay(day, data.profile), id: randomUUID(), asked_at: null, reminded_at: null,
+      status: data.profile.paused_until && data.profile.paused_until >= day ? "paused" : "pending",
+      checked_in_at: null,
+    };
+    data.checkins.push(row);
+    return row;
+  }
+
+  return {
+    async profile() { return data.profile; },
+    async saveProfile(changes) {
+      const previous = data.profile;
+      data.profile = {
+        user_id: id, display_name: "", timezone: "UTC", checkin_time: "09:00", reminder_after_minutes: 75,
+        alert_after_minutes: 120, paused_until: null, ...previous, ...changes,
+      };
+      const day = localDay(now, data.profile.timezone);
+      const previousRow = previous && data.checkins.find((row) => row.local_date === localDay(now, previous.timezone));
+      if (previousRow && !data.checkins.some((row) => row.local_date === day)) previousRow.local_date = day;
+      const row = ensureToday();
+      if (row.status === "pending" || row.status === "paused") {
+        const newTimes = scheduleForDay(day, data.profile);
+        if (!row.asked_at) Object.assign(row, newTimes);
+        row.status = data.profile.paused_until && data.profile.paused_until >= day ? "paused" : "pending";
+      }
+      return data.profile;
+    },
+    async today() { return ensureToday(); },
+    async history(limit) { return data.checkins.toSorted((a, b) => b.local_date.localeCompare(a.local_date)).slice(0, limit); },
+    async checkIn(checkinId) {
+      const row = data.checkins.find((item) => item.id === checkinId);
+      if (!row || row.status === "paused") return null;
+      row.checked_in_at ??= now.toISOString();
+      row.status = "checked_in";
+      return row;
+    },
+    async people() { return data.people.filter((person) => person.status !== "removed"); },
+    async addPerson(person) {
+      const active = data.people.filter(({ status }) => status === "accepted" || status === "invited");
+      if (active.length >= 5 || active.some(({ email }) => email === person.email)) throw new Error("Invite limit");
+      data.people.push({ ...person, id: randomUUID(), status: "invited", invited_at: now.toISOString(), contact_user_id: null });
+    },
+    async changeInvite(personId, operation) {
+      const person = data.people.find(({ id }) => id === personId);
+      if (!person || person.status === "removed") return false;
+      if (operation === "remove") person.status = "removed";
+      else {
+        if (person.status === "accepted" || now.getTime() - Date.parse(person.invited_at ?? "") < inviteCooldown) return false;
+        person.status = "invited";
+        person.invited_at = now.toISOString();
+      }
+      return true;
+    },
+    async hasPush() { return data.hasPush; },
+    async subscribe() { data.hasPush = true; },
+    async deleteAccount() { map.delete(id); },
+  };
+}
+
+export const getAppContext = cache(async () => {
+  await connection();
+  const session = await getSession();
+  if (!session) return null;
+  const host = (await headers()).get("host");
+  const now = testNow(process.env, host) ?? new Date();
+  if (testAuthEnabled(process.env, host)) return { session, now, store: memoryStore(session.user.id, now) };
+  const db = createSupabaseAdminClient();
+  if (!db) throw new Error("Data store unavailable");
+  return { session, now, store: createAppStore(db, session.user.id, now) };
+});

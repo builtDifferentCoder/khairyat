@@ -26,7 +26,7 @@ describe("sign-in callback", () => {
     exchangeCodeForSession.mockResolvedValue(authenticated);
     const response = await GET(new NextRequest(`${origin}/auth/callback?code=valid`));
     expect(exchangeCodeForSession).toHaveBeenCalledWith("valid");
-    expect(response.headers.get("location")).toBe(`${origin}/`);
+    expect(response.headers.get("location")).toBe(`${origin}/today`);
   });
 
   it("verifies a magic-link hash and ignores a disabled locale", async () => {
@@ -36,7 +36,7 @@ describe("sign-in callback", () => {
     });
     const response = await GET(request);
     expect(verifyOtp).toHaveBeenCalledWith({ token_hash: "valid", type: "magiclink" });
-    expect(response.headers.get("location")).toBe(`${origin}/`);
+    expect(response.headers.get("location")).toBe(`${origin}/today`);
   });
 
   it("reports an expired or invalid link with a retry path", async () => {

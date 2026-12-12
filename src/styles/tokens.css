@@ -184,6 +184,9 @@
   --text-step: 28px;
   --text-feature-title: 46px;
   --text-app-title: 46px;
+  --text-app-welcome: 38px;
+  --text-app-heading: 34px;
+  --text-time-preview: 54px;
   --leading-tight: 1.1;
   --leading-normal: 1.6;
   --leading-poster: 1.02;
@@ -210,6 +213,7 @@
   --spacing-22: 88px;
   --spacing-24: 96px;
   --spacing-28: 112px;
+  --spacing-yep-ledge: 10px;
   --spacing-control: 48px;
   --spacing-header: 68px;
   --spacing-manual-time: 120px;
@@ -250,6 +254,14 @@
   --spacing-mark-inset: -3px;
   --spacing-app: 560px;
   --spacing-touch: 44px;
+  --spacing-app-sun: 270px;
+  --spacing-yep: 210px;
+  --spacing-welcome-art: 330px;
+  --spacing-welcome-sun: 290px;
+  --spacing-welcome-notification: 264px;
+  --spacing-welcome-reply-bottom: 54px;
+  --spacing-switch-width: 52px;
+  --spacing-switch-track: 32px;
   --radius-none: 0px;
   --radius-tail: 6px;
   --radius-tile: 12px;

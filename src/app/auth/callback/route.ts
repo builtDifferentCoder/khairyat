@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const locale = chosenLocale(request.cookies);
   const toLogin = (error: string) => NextResponse.redirect(pageUrl(origin, locale, "/login", { error }));
-  const toLanding = () => NextResponse.redirect(pageUrl(origin, locale, "/"));
+  const toLanding = () => NextResponse.redirect(pageUrl(origin, locale, "/today"));
 
   if (testAuthEnabled(process.env, request.headers.get("host"))) {
     return testUserFromCookie(request.cookies.get(TEST_USER_COOKIE)?.value) ? toLanding() : toLogin("link");

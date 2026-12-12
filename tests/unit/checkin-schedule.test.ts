@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { localDay, scheduleForDay } from "@/lib/checkin/schedule";
+import { scheduleFields } from "@/lib/checkin/validation";
+import type { Profile } from "@/lib/checkin/types";
+
+const profile: Profile = {
+  user_id: "person", display_name: "Alex", timezone: "Europe/London", checkin_time: "09:00",
+  reminder_after_minutes: 75, alert_after_minutes: 120, paused_until: null,
+};
+
+describe("daily check-in scheduling", () => {
+  it.each([
+    ["Europe/London", "2026-03-28", "2026-03-28T09:00:00Z"],
+    ["Europe/London", "2026-03-29", "2026-03-29T08:00:00Z"],
+    ["America/New_York", "2026-03-08", "2026-03-08T13:00:00Z"],
+    ["Asia/Dubai", "2026-12-12", "2026-12-12T05:00:00Z"],
+    ["Australia/Sydney", "2026-12-12", "2026-12-11T22:00:00Z"],
+  ])("resolves %s on %s", (timezone, date, ask_at) => {
+    const schedule = scheduleForDay(date, { ...profile, timezone });
+    expect(schedule.ask_at).toBe(ask_at);
+    expect(Date.parse(schedule.remind_at) - Date.parse(schedule.ask_at)).toBe(75 * 60_000);
+    expect(Date.parse(schedule.alert_at) - Date.parse(schedule.ask_at)).toBe(2 * 60 * 60_000);
+  });
+
+  it("handles a nonexistent or repeated local time", () => {
+    expect(scheduleForDay("2026-03-29", { ...profile, checkin_time: "01:30" }).ask_at).toBe("2026-03-29T01:30:00Z");
+    expect(scheduleForDay("2026-10-25", { ...profile, checkin_time: "01:30" }).ask_at).toBe("2026-10-25T01:30:00Z");
+  });
+
+  it("uses the current local day after a timezone change across midnight", () => {
+    const time = new Date("2026-12-12T00:15:00Z");
+    expect(localDay(time, "Europe/London")).toBe("2026-12-12");
+    expect(localDay(time, "America/New_York")).toBe("2026-12-11");
+  });
+
+  it("rejects invalid zones and an alert before the reminder", () => {
+    expect(scheduleFields.safeParse({ ...profile, timezone: "Not/A_Zone" }).success).toBe(false);
+    expect(scheduleFields.safeParse({ ...profile, alert_after_minutes: 70 }).success).toBe(false);
+  });
+});

@@ -14,7 +14,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
-  workers: isCI ? 2 : 3,
+  // Concurrent development requests can corrupt Next.js's local prerender manifest.
+  workers: isCI ? 2 : 1,
   reporter: isCI ? [["html", { open: "never", outputFolder: isAudit ? "playwright-report/ux" : "playwright-report/e2e" }], ["github"]] : [["list"]],
   outputDir: join(resultsRoot, isAudit ? "ux" : "e2e"),
   use: {
@@ -32,6 +33,6 @@ export default defineConfig({
     url: `http://localhost:${port}/robots.txt`,
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { E2E_AUTH_BYPASS: "1", SENTRY_DSN: "" },
+    env: { E2E_AUTH_BYPASS: "1", E2E_FIXED_NOW: "2026-12-12T08:42:00Z", SENTRY_DSN: "", VAPID_PUBLIC_KEY: "" },
   },
 });

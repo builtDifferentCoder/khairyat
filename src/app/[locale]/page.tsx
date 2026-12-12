@@ -17,9 +17,15 @@ async function HomeAction() {
   return session ? (
     <div className="flex min-w-0 flex-col items-start gap-4">
       <p className="wrap-anywhere">{t("signedIn", { email: session.user.email })}</p>
+      <ButtonLink href="/today" className="self-start">{t("openApp")}</ButtonLink>
       <SignOutForm outlined />
     </div>
-  ) : <ButtonLink href="/login" className="self-start">{t("signIn")}</ButtonLink>;
+  ) : (
+    <div className="flex flex-wrap gap-3">
+      <ButtonLink href="/welcome">{t("getStarted")}</ButtonLink>
+      <ButtonLink href="/login" variant="secondary">{t("signIn")}</ButtonLink>
+    </div>
+  );
 }
 
 export default async function Home() {

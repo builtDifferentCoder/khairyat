@@ -1,0 +1,33 @@
+export type Profile = {
+  user_id: string;
+  display_name: string;
+  timezone: string;
+  checkin_time: string;
+  reminder_after_minutes: number;
+  alert_after_minutes: number;
+  paused_until: string | null;
+};
+
+export type Person = {
+  id: string;
+  name: string;
+  email: string;
+  relationship: string | null;
+  status: "invited" | "accepted" | "declined" | "removed";
+  invited_at: string | null;
+  contact_user_id: string | null;
+};
+
+export type Checkin = {
+  id: string;
+  local_date: string;
+  ask_at: string;
+  remind_at: string;
+  alert_at: string;
+  asked_at: string | null;
+  reminded_at: string | null;
+  checked_in_at: string | null;
+  status: "pending" | "checked_in" | "missed" | "paused";
+};
+
+export type ProfileChanges = Partial<Omit<Profile, "user_id">>;

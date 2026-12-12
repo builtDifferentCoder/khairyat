@@ -1,8 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectNoSeriousA11yViolations, settle, THEMES, useTheme } from "./helpers";
+import { expectNoSeriousA11yViolations, settle, signIn, THEMES, useTheme } from "./helpers";
 
 const viewportWidths = [320, 375, 390, 768, 1024, 1440];
-const defaultRoutes = ["/", "/login", "/dev/ui", "/retired-route"];
+const appRoutes = [
+  "/setup/time", "/setup/notifications", "/setup/person", "/today",
+  "/today?review=done", "/today?review=paused", "/today?review=missed",
+  "/people", "/people/add", "/settings",
+];
+const defaultRoutes = ["/", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes];
 const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
 const controls = 'a[href],button,[role="button"],[role="switch"],[role="tab"],[role="radio"],summary,label[for],select,input:not([type="hidden"]),[onclick],[data-interactive]';
 const hoverables = 'a[href],button:not(:disabled),summary,[data-interactive]';
@@ -116,6 +121,11 @@ for (const route of routes) for (const theme of THEMES) for (const width of view
     if (!process.env.CI) await page.routeWebSocket(/\/_next\/hmr(?:\?|$)/, () => {});
     await page.setViewportSize({ width, height: width <= 768 ? 844 : 900 });
     await useTheme(context, baseURL, theme);
+    if (appRoutes.includes(route)) {
+      const seed = route === "/people/add" ? "/add" : route.replace("?review=", "-");
+      await signIn(context, baseURL, `audit${seed.replaceAll("/", "-")}-${theme}-${width}@example.test`);
+      if (route === "/today?review=done") await context.grantPermissions(["notifications"]);
+    }
     const faults: string[] = [];
     page.on("pageerror", (error) => faults.push(error.message));
     page.on("console", (event) => {
@@ -139,6 +149,7 @@ for (const route of routes) for (const theme of THEMES) for (const width of view
     }
     await auditHover(page);
     await page.reload();
+    await settle(page);
     await auditFocus(page);
   });
 }

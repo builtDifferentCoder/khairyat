@@ -19,6 +19,7 @@
     "vapid:generate": "tsx scripts/generate-vapid.ts"
   },
   "dependencies": {
+    "@js-temporal/polyfill": "^0.5.1",
     "@sentry/nextjs": "^11.23.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
@@ -27,6 +28,7 @@
     "next-intl": "^4.16.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -42,6 +44,7 @@
     "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
     "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",

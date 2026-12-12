@@ -31,7 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: t("ogAlt") }],
     },
     twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
-    icons: { icon: [{ url: "/icon", type: "image/png", sizes: "64x64" }] },
+    manifest: "/manifest.webmanifest",
+    icons: { icon: [{ url: "/icon", type: "image/png", sizes: "64x64" }], apple: [{ url: "/api/pwa-icon/192", sizes: "192x192" }] },
   };
 }
 
