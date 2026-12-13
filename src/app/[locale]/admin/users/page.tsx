@@ -1,15 +1,20 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { z } from "zod";
 import { AdminFrame } from "@/components/admin/AdminFrame";
 import { adminDate } from "@/components/admin/AdminOverview";
+import { AdminUserDetails } from "@/components/admin/AdminUserDetails";
+import { AdminUserDialog } from "@/components/admin/AdminUserDialog";
 import { AppSkeleton } from "@/components/checkin/AppSkeleton";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Notice } from "@/components/ui/Notice";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { Link } from "@/i18n/navigation";
-import { getUsers, pageSize, userSorts } from "@/lib/admin/data";
+import { getUserDetail, getUsers, pageSize, userSorts } from "@/lib/admin/data";
+import { adminUserMonth, adminUsersUrl } from "@/lib/admin/users-url";
 import { getAdminContext } from "@/lib/auth/admin";
 import { getSession } from "@/lib/auth/session";
 
@@ -20,11 +25,20 @@ async function Content({ searchParams }: { searchParams: PageProps<"/[locale]/ad
   const search = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const sort = userSorts.find((item) => item === params.sort) ?? "joined";
   const page = Math.min(10_000, Math.max(1, typeof params.page === "string" ? Number.parseInt(params.page, 10) || 1 : 1));
-  const { rows, total } = await getUsers(context, search, sort, page);
-  const pageUrl = (next: number) => "/admin/users?" + new URLSearchParams({ q: search, sort, page: String(next) });
+  const filters = { q: search, sort, page };
+  const selected = z.uuid().safeParse(params.user);
+  const month = adminUserMonth(params.month);
+  const [{ rows, total }, detail] = await Promise.all([
+    getUsers(context, search, sort, page),
+    selected.success ? getUserDetail(context, selected.data, month) : null,
+  ]);
+  const listUrl = adminUsersUrl(filters);
+  if (params.user !== undefined && !detail) redirect(listUrl);
+  const pageUrl = (next: number) => adminUsersUrl({ ...filters, page: next });
 
   return (
     <AdminFrame active="users" title={t("title")}>
+      {params.deleted === "1" && <Notice tone="success">{t("deleted")}</Notice>}
       <form method="get" action="/admin/users" className="flex flex-col gap-3 md:flex-row md:items-end">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <label htmlFor="admin-search" className="font-bold">{t("search")}</label>
@@ -59,7 +73,8 @@ async function Content({ searchParams }: { searchParams: PageProps<"/[locale]/ad
               {rows.map((user) => (
                 <tr key={user.id} className="relative border-t border-border hover:bg-surface-soft focus-within:bg-surface-soft">
                   <td className="p-3">
-                    <Link href={`/admin/users/${user.id}`} className="inline-flex min-h-control w-full min-w-0 flex-col items-start justify-center after:absolute after:inset-0">
+                    <Link id={`admin-user-${user.id}`} href={adminUsersUrl(filters, { user: user.id })} prefetch={false} scroll={false}
+                      aria-haspopup="dialog" className="inline-flex min-h-control w-full min-w-0 flex-col items-start justify-center after:absolute after:inset-0">
                       <strong>{user.name ?? t("anonymous")}</strong>
                       <span className="text-text-muted">{user.email ?? t("unset")}</span>
                     </Link>
@@ -86,6 +101,12 @@ async function Content({ searchParams }: { searchParams: PageProps<"/[locale]/ad
           {page * pageSize < total && <ButtonLink href={pageUrl(page + 1)} variant="secondary">{t("next")}</ButtonLink>}
         </div>
       </nav>
+      {detail && (
+        <AdminUserDialog key={detail.user.id} userId={detail.user.id} closeTo={listUrl}
+          title={detail.profile?.display_name || detail.user.email || t("anonymous")}>
+          <AdminUserDetails context={context} detail={detail} month={month} filters={filters} />
+        </AdminUserDialog>
+      )}
     </AdminFrame>
   );
 }

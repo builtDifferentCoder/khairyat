@@ -4,8 +4,9 @@ import { randomUUID } from "node:crypto";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { adminFixture, getUserDetail } from "@/lib/admin/data";
-import { adminEmails, getAdminContext, resolveAdminRole, type AdminContext } from "@/lib/auth/admin";
+import { adminFixture, canDeleteAdminUser, getUserDetail } from "@/lib/admin/data";
+import { adminUsersUrl, type AdminUserFilters } from "@/lib/admin/users-url";
+import { adminEmails, getAdminContext, type AdminContext } from "@/lib/auth/admin";
 import { loginSchema } from "@/lib/auth/credentials";
 import { localDay } from "@/lib/checkin/schedule";
 import { pushChannel } from "@/lib/notifications/push";
@@ -32,7 +33,7 @@ async function withAudit(context: Extract<AdminContext, { test: false }>, action
   return succeeded;
 }
 
-export async function manageUser(_state: AdminResult, form: FormData): Promise<AdminResult> {
+export async function manageUser(filters: AdminUserFilters | undefined, _state: AdminResult, form: FormData): Promise<AdminResult> {
   const operation = userAction.safeParse(form.get("operation"));
   const id = z.uuid().safeParse(form.get("user_id"));
   if (!operation.success || !id.success) return { status: "invalid" };
@@ -44,7 +45,7 @@ export async function manageUser(_state: AdminResult, form: FormData): Promise<A
     if (!context) return { status: "failed" };
     const target = await getUserDetail(context, userId);
     if (!target) return { status: "failed" };
-    if (action === "delete-user" && (!target.user.email || form.get("confirm") !== target.user.email || context.user.id === userId)) {
+    if (action === "delete-user" && (form.get("confirm") !== target.user.email || !await canDeleteAdminUser(context, target.user))) {
       return { status: "invalid" };
     }
     if (action === "pause" && (!target.profile || !pauseValue.success ||
@@ -63,7 +64,6 @@ export async function manageUser(_state: AdminResult, form: FormData): Promise<A
       if (action === "delete-user") fixture.users = fixture.users.filter(({ id: candidate }) => candidate !== userId);
     } else {
       const db = context.db;
-      if (action === "delete-user" && target.user.email && await resolveAdminRole(db, target.user.email)) return { status: "invalid" };
       const succeeded = await withAudit(context, action, userId, async () => {
         if (action === "pause" || action === "resume") {
           if (!target.profile) return false;
@@ -93,7 +93,7 @@ export async function manageUser(_state: AdminResult, form: FormData): Promise<A
   } catch {
     return { status: "failed" };
   }
-  if (action === "delete-user") redirect("/admin/users");
+  if (action === "delete-user") redirect(adminUsersUrl(filters, { deleted: "1" }));
   refresh();
   return { status: "saved" };
 }
