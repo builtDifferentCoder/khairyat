@@ -49,7 +49,7 @@ async function Content() {
             <Input id="admin-email" name="email" type="email" required />
           </AdminActionForm>
         </Card>
-      ) : <p className="text-text-muted">{t("readOnly")}</p>}
+      ) : <p data-clear-state className="text-text-muted">{t("readOnly")}</p>}
     </AdminFrame>
   );
 }

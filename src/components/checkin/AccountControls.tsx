@@ -34,7 +34,7 @@ export function AccountControls({ email, pausedUntil, today, phone }: {
             <FormField label={t("settings.until")}>
               {(field) => <Input {...field} type="date" min={today} name="paused_until" required defaultValue={pausedUntil ?? today} />}
             </FormField>
-            <ActionNotice status={pauseStatus.status} />
+            <ActionNotice action="pause" status={pauseStatus.status} />
             <Button type="submit" disabled={pausePending}>{t("settings.save")}</Button>
           </form>
         )}
@@ -50,7 +50,7 @@ export function AccountControls({ email, pausedUntil, today, phone }: {
             <FormField label={t("settings.phone")} hint={t("settings.phoneHint")}>
               {(field) => <Input {...field} name="phone" type="tel" autoComplete="tel" maxLength={32} defaultValue={phone ?? ""} />}
             </FormField>
-            <ActionNotice status={phoneStatus.status} />
+            <ActionNotice action="phone" status={phoneStatus.status} />
             <Button type="submit" disabled={phonePending}>{t("settings.save")}</Button>
           </form>
           <SignOutForm outlined />
@@ -63,7 +63,7 @@ export function AccountControls({ email, pausedUntil, today, phone }: {
           <FormField label={t("settings.confirm")}>
             {(field) => <Input {...field} name="email" type="email" required autoComplete="off" />}
           </FormField>
-          <ActionNotice status={deleteStatus.status} />
+          <ActionNotice action="deleteAccount" status={deleteStatus.status} />
           <Button type="submit" variant="danger" disabled={deletePending}>{t("settings.delete")}</Button>
         </form>
       </details>

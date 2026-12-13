@@ -12,7 +12,7 @@ export function PeopleActions({ id, name, resend, children }: { id: string; name
   const [confirm, setConfirm] = useState(false);
   return (
     <details className="rule-control rounded-notification border-border bg-surface">
-      <summary className="flex w-full min-w-0 rounded-notification p-3">{children}</summary>
+      <summary data-primary-action className="flex w-full min-w-0 rounded-notification p-3">{children}</summary>
       <form action={action} className="flex flex-wrap gap-2 px-3 pb-3">
         <input type="hidden" name="id" value={id} />
         {resend && <Button type="submit" variant="secondary" name="operation" value="resend" disabled={pending}>{t("people.resend")}</Button>}
@@ -23,7 +23,7 @@ export function PeopleActions({ id, name, resend, children }: { id: string; name
             <Button variant="secondary" onClick={() => setConfirm(false)}>{t("forms.cancel")}</Button>
           </>
         ) : <Button variant="danger" onClick={() => setConfirm(true)}>{t("people.remove")}</Button>}
-        <ActionNotice status={state.status} />
+        <ActionNotice action="contact" status={state.status} />
       </form>
     </details>
   );

@@ -44,8 +44,8 @@ async function Content() {
             </li>
           ))}
         </ul>
-      ) : <Card><p>{t("checkin.people.empty")}</p></Card>}
-      {hasRoom && <ButtonLink variant="secondary" href="/people/add"><Plus className="size-5" aria-hidden="true" />{t("checkin.people.add")}</ButtonLink>}
+      ) : <Card data-clear-state><p>{t("checkin.people.empty")}</p></Card>}
+      {hasRoom && <ButtonLink data-primary-action variant="secondary" href="/people/add"><Plus className="size-5" aria-hidden="true" />{t("checkin.people.add")}</ButtonLink>}
       {pending && <p className="mt-auto rounded-notification bg-bg-warm p-4 text-sm md:mt-0 md:self-start md:bg-surface">{t("checkin.people.pending", { name: pending.name })}</p>}
     </AppFrame>
   );

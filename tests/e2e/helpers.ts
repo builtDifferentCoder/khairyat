@@ -4,6 +4,18 @@ import { expect, type BrowserContext, type Page } from "@playwright/test";
 export const THEMES = ["light", "dark"] as const;
 export type TestTheme = (typeof THEMES)[number];
 
+export async function submitStaleCheckIn(page: Page) {
+  const checkIn = page.getByRole("button", { name: /Yep/ });
+  await page.locator("form").filter({ has: checkIn }).evaluate((form) => {
+    form.addEventListener("formdata", (event) => {
+      (event as FormDataEvent).formData.set("id", "6c4617b9-4906-4cbb-b301-000000000002");
+    }, { once: true });
+  });
+  await checkIn.click();
+  await expect(page.getByRole("alert").filter({ hasText: "We couldn't save your check-in." }))
+    .toHaveText("We couldn't save your check-in. Reload Today before trying again.");
+}
+
 /** Fails on any serious or critical axe violation (WCAG 2.x A/AA). */
 export async function expectNoSeriousA11yViolations(page: Page) {
   const results = await new AxeBuilder({ page })

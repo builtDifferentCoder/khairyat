@@ -115,7 +115,7 @@ async function Content() {
           {!paused && <p className={`text-lg text-text-muted ${done && !afterDeadline ? "hidden md:block" : ""}`}>
             {t(`today.${localGreeting(app.now, timezone)}`, { name: app.profile.display_name })}
           </p>}
-          <h1 className={`text-app-title tracking-heading ${!today ? "text-balance" : ""}`}>
+          <h1 data-clear-state={done || (!paused && !today) ? true : undefined} className={`text-app-title tracking-heading ${!today ? "text-balance" : ""}`}>
             {t(afterDeadline ? "today.doneForToday" : done ? "today.done" : paused ? "today.paused" : today ? "today.heading" : "today.firstHeading")}
           </h1>
         </div>
@@ -153,7 +153,7 @@ async function Content() {
               </div>
             </div>
           ) : paused ? (
-            <ButtonLink variant="secondary" href="/settings">{t("today.resume")}</ButtonLink>
+            <ButtonLink data-primary-action variant="secondary" href="/settings">{t("today.resume")}</ButtonLink>
           ) : today ? (
             <div className="flex min-w-0 flex-col gap-5 xl:flex-row xl:items-center">
               <CheckInButton id={today.id} />

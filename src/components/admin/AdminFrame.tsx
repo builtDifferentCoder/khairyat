@@ -20,7 +20,7 @@ export async function AdminFrame({ active, title, children }: { active: (typeof 
         <Container className="flex flex-wrap items-center justify-between gap-3 py-2">
           <nav aria-label={t("nav")} className="flex min-w-0 flex-wrap items-center gap-2">
             {tabs.map(({ path, key }) => (
-              <Link key={path} href={path} aria-current={active === key ? "page" : undefined}
+              <Link key={path} href={path} data-primary-action={active === "overview" && key === "users" ? true : undefined} aria-current={active === key ? "page" : undefined}
                 className={`app-button inline-flex min-h-control items-center rounded-control px-3 text-sm font-bold ${active === key ? "bg-plum text-on-plum" : "text-text"}`}>
                 {t(`${key}.title`)}
               </Link>
