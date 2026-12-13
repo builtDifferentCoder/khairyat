@@ -23,14 +23,20 @@ async function Content() {
   return (
     <AppFrame active="settings">
       <h1 className="text-app-heading">{t("tabs.settings")}</h1>
-      <SettingsSchedule profile={app.profile} zone={zone}
-        alertTime={displayTime(schedule.alert_at, timezone)} reminderTime={displayTime(schedule.remind_at, timezone)} />
-      <AccountControls email={app.session.user.email} pausedUntil={app.profile.paused_until} today={day} phone={app.profile.shared_phone} />
-      <section className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
-        <h2>{t("checkin.push.settings")}</h2>
-        <PushSetup settings publicKey={subscriptionPublicKey(app.test)} />
-      </section>
-      <DonateCard />
+      <div className="grid items-start gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-12">
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-7">
+          <SettingsSchedule profile={app.profile} zone={zone}
+            alertTime={displayTime(schedule.alert_at, timezone)} reminderTime={displayTime(schedule.remind_at, timezone)} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-5">
+          <AccountControls email={app.session.user.email} pausedUntil={app.profile.paused_until} today={day} phone={app.profile.shared_phone} />
+          <section className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
+            <h2>{t("checkin.push.settings")}</h2>
+            <PushSetup settings publicKey={subscriptionPublicKey(app.test)} />
+          </section>
+        </div>
+      </div>
+      <div className="lg:hidden"><DonateCard /></div>
       <p className="mt-auto pt-3 text-sm text-text-subtle">{t("foundation.safety")}</p>
     </AppFrame>
   );

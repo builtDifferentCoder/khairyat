@@ -2,10 +2,12 @@ import { expect, test, type Page } from "@playwright/test";
 import { expectNoSeriousA11yViolations, seedLinkReview, settle, signIn, stabilizeDevNavigation, THEMES, useTheme } from "./helpers";
 
 const viewportWidths = [320, 375, 390, 768, 1024, 1440];
+const appLayoutRoutes = [
+  "/today", "/today?review=done", "/today?review=paused", "/today?review=missed",
+  "/people", "/people/add", "/looking-out-for", "/settings", "/settings?review=phone",
+];
 const appRoutes = [
-  "/setup/time", "/setup/notifications", "/setup/notifications?from=today", "/setup/person", "/today",
-  "/today?review=done", "/today?review=paused", "/today?review=missed",
-  "/people", "/people/add", "/settings", "/settings?review=phone",
+  "/setup/time", "/setup/notifications", "/setup/notifications?from=today", "/setup/person", ...appLayoutRoutes,
 ];
 const alertRoutes = ["/invite/review", "/alert/review", "/alert/review-no-phone", "/unsubscribe/review", "/connect", "/connect?review=push"];
 const adminUserRoute = "/admin/users/6c4617b9-4906-4cbb-b301-000000000001";
@@ -26,6 +28,10 @@ async function auditLayout(page: Page, width: number) {
     };
     const describe = (node: HTMLElement) => (node.getAttribute("aria-label") || node.innerText || node.tagName).trim().slice(0, 70);
     if (document.documentElement.scrollWidth > innerWidth) failures.push("Document scrolls horizontally");
+    const dashboard = document.querySelector("[data-app-content]");
+    if (width >= 1280 && dashboard && dashboard.getBoundingClientRect().width < width * 0.7) {
+      failures.push("App content uses less than 70% of the desktop viewport");
+    }
     const root = document.querySelector("main") ?? document.body;
     const textNodes = [...document.querySelectorAll<HTMLElement>("header *, main *, footer *"), root as HTMLElement];
     for (const node of new Set(textNodes)) {
@@ -131,7 +137,7 @@ async function auditHover(page: Page) {
   }
 }
 
-for (const route of routes) for (const theme of THEMES) for (const width of viewportWidths) {
+for (const route of routes) for (const theme of THEMES) for (const width of appLayoutRoutes.includes(route) ? [...viewportWidths, 1280] : viewportWidths) {
   test(`${route} ${theme} ${width}`, async ({ page, context, baseURL }, info) => {
     // The dev server can refresh a page while the audit inspects it. CI serves a production build.
     await stabilizeDevNavigation(page);

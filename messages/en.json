@@ -62,6 +62,8 @@
     "label": "App",
     "today": "Today",
     "people": "My people",
+    "lookingOut": "Looking out for",
+    "lookingOutAttention": "Looking out for, {count, plural, one {# check-in needs attention} other {# check-ins need attention}}",
     "settings": "Settings"
   },
   "dev": {
@@ -169,9 +171,13 @@
       "day": "{day}: {status}",
       "waiting": "Waiting",
       "completed": "Checked in",
-      "absent": "No check-in"
+      "absent": "No check-in",
+      "localTime": "Your time: {time} · {zone}"
     },
     "people": {
+      "dashboardIntro": "They hear from us if you go quiet.",
+      "dashboardCount": "{count} of {max}",
+      "back": "Back to My people",
       "intro": "If you miss a check-in, they all get a heads-up. You can add up to 5.",
       "title": "Who should we tell?",
       "add": "Add someone",
@@ -195,6 +201,10 @@
       "removeConfirm": "Remove {name}?",
       "empty": "You haven't added anyone yet.",
       "pending": "{name} hasn't accepted yet. Until they do, they won't get alerts."
+    },
+    "lookingOut": {
+      "intro": "People who added you. Times shown in your time.",
+      "empty": "When you accept someone’s invitation, you’ll see their check-ins here."
     },
     "settings": {
       "pause": "Pause check-ins",
