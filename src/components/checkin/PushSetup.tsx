@@ -53,7 +53,10 @@ export function PushSetup({ publicKey, next, settings = false, alternative }: {
     setStatus("idle");
     let step: PushStep = "permission";
     try {
-      if (mode === "enable" && await Notification.requestPermission() !== "granted") { setStatus("denied"); return; }
+      if (mode === "enable" && Notification.permission !== "granted" && await Notification.requestPermission() !== "granted") {
+        setStatus("denied");
+        return;
+      }
       if (mode === "test" && Notification.permission !== "granted") { setStatus("device"); return; }
       step = "worker";
       const registration = await activePushWorker();

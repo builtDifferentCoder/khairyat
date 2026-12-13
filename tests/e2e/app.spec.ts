@@ -63,7 +63,6 @@ test("gives people a recovery path when browser notifications are blocked", asyn
 test("registers the root worker, saves this device, and requests a test push", async ({ page, context, baseURL, request }, info) => {
   test.setTimeout(60_000);
   await signIn(context, baseURL, freshEmail(info, "audit-notifications"));
-  await context.grantPermissions(["notifications"]);
   const workerScript = await request.get("/sw.js", { maxRedirects: 0 });
   expect(workerScript.status()).toBe(200);
   expect(workerScript.headers()["content-type"]).toMatch(/javascript/);
@@ -71,6 +70,11 @@ test("registers the root worker, saves this device, and requests a test push", a
   expect((await request.get("/manifest.webmanifest", { maxRedirects: 0 })).status()).toBe(200);
 
   await page.addInitScript(() => {
+    let permission: NotificationPermission = "default";
+    Object.defineProperty(Notification, "permission", { get: () => permission });
+    Object.defineProperty(Notification, "requestPermission", {
+      value: async () => { permission = "granted"; return permission; },
+    });
     const endpoint = "https://fcm.googleapis.com/fcm/send/mock-device";
     let saved: PushSubscription | null = null;
     PushManager.prototype.getSubscription = async () => saved;
