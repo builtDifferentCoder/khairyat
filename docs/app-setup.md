@@ -15,3 +15,7 @@ If Khairyat says the notification service isn’t configured, open the Vercel pr
 ## Looking out for
 
 In the Supabase project, open **SQL Editor** → **New query**. Apply [`20261213000200_looking_out_for.sql`](../supabase/migrations/20261213000200_looking_out_for.sql) after the app and people-delivery migrations. This enables invitation requests and check-in status for verified recipients. People who previously accepted an invitation while signed out link it when they next sign in with the invited address.
+
+## First check-in after the deadline
+
+After deploying the time-aware Today screen, open the Supabase project's **SQL Editor** → **New query**. Apply [`20261213000300_first_checkin_day.sql`](../supabase/migrations/20261213000300_first_checkin_day.sql). A profile finished after its local alert deadline starts the next day. The minute scheduler can keep running.

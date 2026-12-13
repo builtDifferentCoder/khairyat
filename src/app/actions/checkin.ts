@@ -31,7 +31,7 @@ export async function checkIn(_state: Result, data: FormData): Promise<Result> {
     const app = await getAppContext();
     if (!app) return { status: "unavailable" };
     const today = await app.store.today();
-    if (today.id !== id.data || !(await app.store.checkIn(id.data))) return { status: "unavailable" };
+    if (today?.id !== id.data || !(await app.store.checkIn(id.data))) return { status: "unavailable" };
   } catch {
     return { status: "unavailable" };
   }

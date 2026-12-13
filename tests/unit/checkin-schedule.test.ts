@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { localDay, scheduleForDay } from "@/lib/checkin/schedule";
+import { localDay, localGreeting, nextSchedule, scheduleForDay } from "@/lib/checkin/schedule";
 import { scheduleFields } from "@/lib/checkin/validation";
 import type { Profile } from "@/lib/checkin/types";
 
@@ -39,6 +39,20 @@ describe("daily check-in scheduling", () => {
     const time = new Date("2026-12-12T00:15:00Z");
     expect(localDay(time, "Europe/London")).toBe("2026-12-12");
     expect(localDay(time, "America/New_York")).toBe("2026-12-11");
+  });
+
+  it.each([
+    ["23:59", "greetingEvening"], ["04:59", "greetingEvening"],
+    ["05:00", "greetingMorning"], ["11:59", "greetingMorning"],
+    ["12:00", "greetingAfternoon"], ["16:59", "greetingAfternoon"],
+    ["17:00", "greetingEvening"], ["23:30", "greetingEvening"],
+  ])("greets according to local time %s", (clock, greeting) => {
+    expect(localGreeting(new Date(`2026-12-12T${clock}:00+05:00`), "Asia/Karachi")).toBe(greeting);
+  });
+
+  it("finds the next ask after a pause using its local date and offset", () => {
+    expect(nextSchedule("2026-03-27", { ...profile, paused_until: "2026-03-28" }).ask_at)
+      .toBe("2026-03-29T08:00:00Z");
   });
 
   it("recalculates the remaining morning schedule when a person changes timezone mid-day", () => {

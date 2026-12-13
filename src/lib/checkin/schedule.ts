@@ -5,6 +5,13 @@ export function localDay(now: Date, zone: string) {
   return Temporal.Instant.fromEpochMilliseconds(now.getTime()).toZonedDateTimeISO(zone).toPlainDate().toString();
 }
 
+export function localGreeting(now: Date, timezone: string) {
+  const hour = Temporal.Instant.fromEpochMilliseconds(now.getTime()).toZonedDateTimeISO(timezone).hour;
+  if (hour >= 5 && hour < 12) return "greetingMorning";
+  if (hour >= 12 && hour < 17) return "greetingAfternoon";
+  return "greetingEvening";
+}
+
 export function scheduleForDay(day: string, profile: Profile) {
   const ask = Temporal.PlainDateTime.from(`${day}T${profile.checkin_time}`)
     .toZonedDateTime(profile.timezone, { disambiguation: "later" }).toInstant();
@@ -34,4 +41,9 @@ export function displayTime(value: string, timezone: string) {
 
 export function dayShift(day: string, days: number) {
   return Temporal.PlainDate.from(day).add({ days }).toString();
+}
+
+export function nextSchedule(day: string, profile: Profile) {
+  const lastDay = profile.paused_until && profile.paused_until > day ? profile.paused_until : day;
+  return scheduleForDay(dayShift(lastDay, 1), profile);
 }

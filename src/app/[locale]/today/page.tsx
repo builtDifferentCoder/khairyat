@@ -1,6 +1,6 @@
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { AppSkeleton } from "@/components/checkin/AppSkeleton";
 import { Check } from "lucide-react";
 import { AppFrame } from "@/components/checkin/AppFrame";
@@ -13,7 +13,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { Card } from "@/components/ui/Card";
 import { TextLink } from "@/components/ui/TextLink";
-import { dayShift, displayTime, scheduleForDay, streak } from "@/lib/checkin/schedule";
+import { dayShift, displayTime, localDay, localGreeting, nextSchedule, streak } from "@/lib/checkin/schedule";
 import { requireProfile } from "@/lib/checkin/session";
 import { getWatchList } from "@/lib/checkin/store";
 import type { Checkin, Person } from "@/lib/checkin/types";
@@ -84,17 +84,25 @@ async function Content() {
   const [today, history, people, push, watched] = await Promise.all([
     app.store.today(), app.store.history(365), app.store.people(), app.store.hasPush(), getWatchList(),
   ]);
-  const rows = [today, ...history.filter(({ id }) => id !== today.id)];
-  const count = streak(rows, today.local_date);
+  const { timezone } = app.profile;
+  const day = today?.local_date ?? localDay(app.now, timezone);
+  const rows = today ? [today, ...history.filter(({ id }) => id !== today.id)] : history;
+  const count = streak(rows, day);
   const names = new Intl.ListFormat("en").format(people.filter(({ status }) => status === "accepted").map(({ name }) => name));
-  const done = Boolean(today.checked_in_at);
-  const paused = today.status === "paused";
-  const deliveries = today.status === "missed" ? await app.store.alertedPeople(today.id) : [];
+  const done = Boolean(today?.checked_in_at);
+  const afterDeadline = Boolean(today?.checked_in_at && Date.parse(today.alert_at) <= app.now.getTime());
+  const paused = today?.status === "paused";
+  const deliveries = today?.status === "missed" ? await app.store.alertedPeople(today.id) : [];
   const deliveredIds = new Set(deliveries.map(({ person_id }) => person_id));
   const alerted = new Intl.ListFormat("en").format(people.filter(({ id }) => deliveredIds.has(id)).map(({ name }) => name));
-  const at = displayTime(today.alert_at, app.profile.timezone);
-  const tomorrow = scheduleForDay(dayShift(today.local_date, 1), app.profile);
-  const zone = app.profile.timezone.split("/").at(-1)?.replaceAll("_", " ") ?? app.profile.timezone;
+  const next = nextSchedule(day, app.profile);
+  const tomorrow = next.local_date === dayShift(day, 1);
+  const when = tomorrow ? t("today.tomorrow") : t("today.onDate", {
+    date: new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: timezone })
+      .format(new Date(next.ask_at)),
+  });
+  const zone = timezone.split("/").at(-1)?.replaceAll("_", " ") ?? timezone;
+  const bold = (text: ReactNode) => <strong className="tabular">{text}</strong>;
   return (
     <AppFrame active="today" warm={!done}>
       <div className="flex flex-wrap items-center justify-between gap-2 md:hidden">
@@ -104,16 +112,20 @@ async function Content() {
       <PushWarning registered={push} />
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          {!paused && <p className={`text-lg text-text-muted ${done ? "hidden md:block" : ""}`}>{t("today.greeting", { name: app.profile.display_name })}</p>}
-          <h1 className="text-app-title tracking-heading">{t(done ? "today.done" : paused ? "today.paused" : "today.heading")}</h1>
+          {!paused && <p className={`text-lg text-text-muted ${done && !afterDeadline ? "hidden md:block" : ""}`}>
+            {t(`today.${localGreeting(app.now, timezone)}`, { name: app.profile.display_name })}
+          </p>}
+          <h1 className={`text-app-title tracking-heading ${!today ? "text-balance" : ""}`}>
+            {t(afterDeadline ? "today.doneForToday" : done ? "today.done" : paused ? "today.paused" : today ? "today.heading" : "today.firstHeading")}
+          </h1>
         </div>
         <p className="hidden rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold md:block">
           {t("today.localTime", { time: displayTime(app.now.toISOString(), app.profile.timezone), zone })}
         </p>
       </header>
       <div className="grid gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-12">
-        <section className={`flex min-w-0 flex-col gap-5 md:justify-center md:rounded-card md:bg-surface md:p-5 lg:col-span-7 lg:p-6 ${paused ? "md:self-start" : ""}`}>
-          {done && today.checked_in_at ? (
+        <section className={`flex min-w-0 flex-col gap-5 md:justify-center md:rounded-card md:bg-surface md:p-5 lg:col-span-7 lg:p-6 ${paused || !today ? "md:self-start" : ""}`}>
+          {today?.checked_in_at ? (
             <div className="flex flex-col gap-5 xl:flex-row xl:items-center">
               <div role="presentation" className="grid size-24 shrink-0 place-items-center self-start rounded-card bg-ok md:size-dashboard-sun md:self-center md:rounded-full md:bg-sun">
                 <span className="grid place-items-center rounded-full bg-ok text-on-bright md:size-dashboard-yep">
@@ -122,23 +134,33 @@ async function Content() {
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-3">
                 {count > 0 && <div className="hidden md:block"><Badge tone="success">{t("today.streak", { count })}</Badge></div>}
-                <p className="text-lg text-text-muted">{t.rich("today.checked", {
-                  checked: displayTime(today.checked_in_at, app.profile.timezone),
-                  tomorrow: displayTime(tomorrow.ask_at, app.profile.timezone),
-                  bold: (text) => <strong className="tabular">{text}</strong>,
-                })}</p>
-                <Week day={today.local_date} history={rows} />
+                {afterDeadline || !tomorrow ? (
+                  <div className="flex flex-col gap-2">
+                    <h2 className="text-2xl">{t("today.checkedAt", { time: displayTime(today.checked_in_at, timezone) })}</h2>
+                    <p className="text-text-muted">
+                      {t.rich("today.nextAsk", { when, time: displayTime(next.ask_at, timezone), zone, bold })}
+                      {names && <> {t.rich("today.nextNotify", { deadline: displayTime(next.alert_at, timezone), names, bold })}</>}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-lg text-text-muted">{t.rich("today.checked", {
+                    checked: displayTime(today.checked_in_at, timezone),
+                    tomorrow: displayTime(next.ask_at, timezone),
+                    bold,
+                  })}</p>
+                )}
+                <Week day={day} history={rows} />
               </div>
             </div>
           ) : paused ? (
             <ButtonLink variant="secondary" href="/settings">{t("today.resume")}</ButtonLink>
-          ) : (
+          ) : today ? (
             <div className="flex min-w-0 flex-col gap-5 xl:flex-row xl:items-center">
               <CheckInButton id={today.id} />
               <Card className="flex min-w-0 flex-1 flex-col gap-2 rounded-notification p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span>{t("today.deadline")}</span>
-                  <strong className="font-display text-xl font-heavy tabular">{at}</strong>
+                  <strong className="font-display text-xl font-heavy tabular">{displayTime(today.alert_at, timezone)}</strong>
                 </div>
                 <p className="text-xs text-text-subtle">{zone}</p>
                 {today.status === "missed" ? (
@@ -149,6 +171,11 @@ async function Content() {
                   : <TextLink href="/people/add">{t("today.noPeople")}</TextLink>}
               </Card>
             </div>
+          ) : (
+            <Card className="flex flex-col gap-2 p-4 md:border-0 md:bg-transparent md:p-0">
+              <p className="text-lg">{t.rich("today.firstAsk", { when, time: displayTime(next.ask_at, timezone), bold })}</p>
+              <p className="text-sm text-text-muted">{t("today.timezone", { zone })}</p>
+            </Card>
           )}
         </section>
         <DashboardPeople people={people} />
