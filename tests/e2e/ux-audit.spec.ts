@@ -5,6 +5,7 @@ const viewportWidths = [320, 375, 390, 768, 1024, 1440];
 const appLayoutRoutes = [
   "/today", "/today?review=done", "/today?review=paused", "/today?review=missed",
   "/today?review=watching", "/people", "/people?review=watching", "/people/add",
+  "/today?review=first", "/today?review=after-deadline",
   "/looking-out-for", "/looking-out-for?review=watching", "/looking-out-for?review=reached",
   "/settings", "/settings?review=phone", "/settings?review=watching",
 ];
@@ -148,7 +149,9 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     if (appRoutes.includes(route)) {
       const seed = route === "/people/add" ? "/add" : route.replace("?review=", "-").replace(/[?&=]/g, "-");
       await signIn(context, baseURL, `audit${seed.replaceAll("/", "-")}-${theme}-${width}@example.test`);
-      if (route === "/today?review=done") await context.grantPermissions(["notifications"]);
+      if (["/today?review=done", "/today?review=first", "/today?review=after-deadline"].includes(route)) {
+        await context.grantPermissions(["notifications"]);
+      }
       if (route === "/setup/notifications?from=today") {
         await page.addInitScript(() => Object.defineProperty(Notification, "permission", { value: "denied" }));
       }

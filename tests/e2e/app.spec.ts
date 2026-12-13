@@ -50,6 +50,38 @@ test("pauses and resumes a check-in without creating a second row", async ({ pag
   await expect(page.getByRole("heading", { name: "Still alive?" })).toBeVisible();
 });
 
+test("shows tomorrow's first check-in after today's local deadline", async ({ page, context, baseURL }, info) => {
+  await signIn(context, baseURL, freshEmail(info, "audit-today-first"));
+  await context.grantPermissions(["notifications"]);
+  await page.goto("/today");
+  await expect(page.getByRole("heading", { name: "Your first check-in" })).toBeVisible();
+  await expect(page.getByText(/Good afternoon, Alexandria/)).toBeVisible();
+  await expect(page.getByText("Your first 'Still alive?' is tomorrow at 09:00.")).toBeVisible();
+  await expect(page.getByText("Karachi time", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Yep/ })).toHaveCount(0);
+});
+
+test("shows the completed check-in and next ask after today's local deadline", async ({ page, context, baseURL }, info) => {
+  await signIn(context, baseURL, freshEmail(info, "audit-today-after-deadline"));
+  await context.grantPermissions(["notifications"]);
+  await page.goto("/today");
+  await expect(page.getByRole("heading", { name: "You're done for today." })).toBeVisible();
+  await expect(page.getByText(/Good evening, Alexandria/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Checked in at 09:12." })).toBeVisible();
+  await expect(page.getByText(/Next “Still alive\?” tomorrow at 09:00 Tokyo time/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "This week" })).toBeVisible();
+});
+
+test("preserves late check-ins and shows which contacts were alerted", async ({ page, context, baseURL }, info) => {
+  await signIn(context, baseURL, freshEmail(info, "audit-today-missed"));
+  await page.goto("/today");
+  await expect(page.getByText("We told Sara and Bilal at 08:00. Tap Yep to let them know you're fine.")).toBeVisible();
+  await page.getByRole("button", { name: /Yep/ }).click();
+  await expect(page.getByRole("heading", { name: "You're done for today." })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "You're done for today." })).toBeVisible();
+});
+
 test("shows the sidebar at desktop widths and all four tabs on a phone", async ({ page, context, baseURL }, info) => {
   await signIn(context, baseURL, freshEmail(info, "audit-today"));
   await page.setViewportSize({ width: 1440, height: 900 });

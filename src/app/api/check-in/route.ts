@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   try {
     const store = createAppStore(client, claims.user, now);
     const today = await store.today();
-    if (today.id !== claims.checkin) return new Response(null, { status: 404 });
+    if (today?.id !== claims.checkin) return new Response(null, { status: 404 });
     const result = await store.checkIn(claims.checkin);
     return new Response(null, { status: result ? 204 : 409 });
   } catch {

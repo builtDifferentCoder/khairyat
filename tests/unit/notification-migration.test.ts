@@ -30,13 +30,14 @@ describe("delivery migration in an isolated Postgres database", () => {
     await db.exec(migration("20261212000200_app_checkin_operations"));
     await db.exec(migration("20261212000300_people_delivery"));
     await db.exec(migration("20261213000200_looking_out_for"));
+    await db.exec(migration("20261213000300_first_checkin_day"));
   }, 30_000);
   afterAll(async () => { await db.close(); });
 
   beforeEach(async () => {
     await db.exec("begin");
     await db.query("insert into auth.users values ($1)", [owner]);
-    await db.query("insert into public.profiles(user_id, display_name, timezone) values ($1, 'Ali', 'Europe/London')", [owner]);
+    await db.query("insert into public.profiles(user_id, display_name, timezone, created_at) values ($1, 'Ali', 'Europe/London', '2026-03-28T08:00:00Z')", [owner]);
     await db.query(
       `insert into public.people(id, owner_id, name, email, status, invited_at) values
          ($1, $4, 'Sara', 'sara@example.test', 'accepted', '2026-03-28T00:00:00Z'),
@@ -150,5 +151,33 @@ describe("delivery migration in an isolated Postgres database", () => {
     expect(await reach(bilal)).toEqual([{ result: false }]);
     expect(await reach(pending)).toEqual([{ result: true }]);
     expect(await reach(pending)).toEqual([{ result: false }]);
+  });
+
+  it("does not create or alert on the first day once the local deadline has passed", async () => {
+    await db.query("update public.profiles set timezone = 'Asia/Karachi', created_at = '2026-03-29T06:01:00Z' where user_id = $1", [owner]);
+    const now = "2026-03-29T06:05:00Z";
+    expect((await db.query("select (public.khairyat_ensure_checkin($1, $2)).id as id", [owner, now])).rows).toEqual([{ id: null }]);
+    await tick(now);
+    expect((await db.query("select id from public.checkins where user_id = $1", [owner])).rows).toEqual([]);
+    expect((await jobs()).filter(({ kind }) => kind !== "invite")).toEqual([]);
+    await tick("2026-03-30T04:00:00Z");
+    expect((await db.query("select status from public.checkins where user_id = $1", [owner])).rows).toEqual([{ status: "pending" }]);
+    expect((await jobs()).filter(({ kind }) => kind !== "invite")).toEqual([{ kind: "ask", person_id: null }]);
+  });
+
+  it("keeps the first check-in when someone signs up after the ask with time left before the deadline", async () => {
+    await db.query("update public.profiles set timezone = 'Asia/Karachi', created_at = '2026-03-29T05:00:00Z' where user_id = $1", [owner]);
+    await tick("2026-03-29T05:01:00Z");
+    expect((await db.query("select status from public.checkins where user_id = $1", [owner])).rows).toEqual([{ status: "pending" }]);
+    expect((await jobs()).filter(({ kind }) => kind !== "invite")).toEqual([{ kind: "ask", person_id: null }]);
+  });
+
+  it("does not create yesterday's row if a scheduler tick overlaps signup at local midnight", async () => {
+    await db.query("update public.profiles set timezone = 'Asia/Karachi', created_at = '2026-03-29T19:00:00.010Z' where user_id = $1", [owner]);
+    await tick("2026-03-29T18:59:59Z");
+    expect((await db.query("select id from public.checkins where user_id = $1", [owner])).rows).toEqual([]);
+    await tick("2026-03-29T19:01:00Z");
+    expect((await db.query("select local_date::text from public.checkins where user_id = $1", [owner])).rows)
+      .toEqual([{ local_date: "2026-03-30" }]);
   });
 });

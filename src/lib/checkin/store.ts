@@ -16,7 +16,7 @@ export type Subscription = { endpoint: string; keys: { p256dh: string; auth: str
 type Store = {
   profile(): Promise<Profile | null>;
   saveProfile(changes: ProfileChanges): Promise<Profile>;
-  today(): Promise<Checkin>;
+  today(): Promise<Checkin | null>;
   history(limit: number): Promise<Checkin[]>;
   checkIn(id: string): Promise<Checkin | null>;
   alertedPeople(id: string): Promise<Delivery[]>;
@@ -51,7 +51,8 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
       return queryData(await db.rpc("khairyat_save_profile", { p_user: user, p_changes: changes, p_now: nowIso }));
     },
     async today() {
-      return queryData(await db.rpc("khairyat_ensure_checkin", { p_user: user, p_now: nowIso }));
+      const row = queryData(await db.rpc("khairyat_ensure_checkin", { p_user: user, p_now: nowIso }));
+      return row?.id ? row : null;
     },
     async history(limit) {
       return queryData(await db.from("checkins").select("*").eq("user_id", user).order("local_date", { ascending: false }).limit(limit)) ?? [];
@@ -128,7 +129,7 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
 
 type Memory = {
   profile: Profile | null; checkins: Checkin[]; people: Person[]; watch: WatchEntry[];
-  hasPush: boolean; push?: Subscription;
+  hasPush: boolean; push?: Subscription; createdAt?: string;
 };
 const fixtureGlobal = globalThis as typeof globalThis & { khairyatCheckinTests?: Map<string, Memory> };
 
@@ -171,6 +172,20 @@ function fixture(id: string, now: Date): Memory {
   if (data.profile && id.startsWith("test-audit-today-")) {
     const day = localDay(now, data.profile.timezone);
     if (id.startsWith("test-audit-today-paused-")) data.profile.paused_until = day;
+    if (id.startsWith("test-audit-today-first-")) {
+      data.profile.timezone = "Asia/Karachi";
+      data.createdAt = now.toISOString();
+      data.hasPush = true;
+    }
+    if (id.startsWith("test-audit-today-after-deadline-")) {
+      data.profile.timezone = "Asia/Tokyo";
+      data.hasPush = true;
+      const schedule = scheduleForDay(localDay(now, data.profile.timezone), data.profile);
+      data.checkins.push({
+        ...schedule, id: randomUUID(), asked_at: schedule.ask_at, reminded_at: null,
+        status: "checked_in", checked_in_at: new Date(Date.parse(schedule.ask_at) + 12 * 60_000).toISOString(),
+      });
+    }
     if (id.startsWith("test-audit-today-done-")) {
       data.hasPush = true;
       data.checkins.push({
@@ -199,8 +214,13 @@ function memoryStore(id: string, now: Date): Store {
     const day = localDay(now, data.profile.timezone);
     const existing = data.checkins.find((row) => row.local_date === day);
     if (existing) return existing;
+    const schedule = scheduleForDay(day, data.profile);
+    if (data.createdAt) {
+      const profileDay = localDay(new Date(data.createdAt), data.profile.timezone);
+      if (profileDay > day || (profileDay === day && Date.parse(data.createdAt) >= Date.parse(schedule.alert_at))) return null;
+    }
     const row: Checkin = {
-      ...scheduleForDay(day, data.profile), id: randomUUID(), asked_at: null, reminded_at: null,
+      ...schedule, id: randomUUID(), asked_at: null, reminded_at: null,
       status: data.profile.paused_until && data.profile.paused_until >= day ? "paused" : "pending",
       checked_in_at: null,
     };
@@ -212,6 +232,7 @@ function memoryStore(id: string, now: Date): Store {
     async profile() { return data.profile; },
     async saveProfile(changes) {
       const previous = data.profile;
+      data.createdAt ??= now.toISOString();
       data.profile = {
         user_id: id, display_name: "", timezone: "UTC", checkin_time: "09:00", reminder_after_minutes: 75,
         alert_after_minutes: 120, paused_until: null, ...previous, ...changes,
@@ -220,7 +241,7 @@ function memoryStore(id: string, now: Date): Store {
       const previousRow = previous && data.checkins.find((row) => row.local_date === localDay(now, previous.timezone));
       if (previousRow && !data.checkins.some((row) => row.local_date === day)) previousRow.local_date = day;
       const row = ensureToday();
-      if (row.status === "pending" || row.status === "paused") {
+      if (row?.status === "pending" || row?.status === "paused") {
         const newTimes = scheduleForDay(day, data.profile);
         if (!row.asked_at) Object.assign(row, newTimes);
         row.status = data.profile.paused_until && data.profile.paused_until >= day ? "paused" : "pending";
