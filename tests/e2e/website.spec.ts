@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { expectNoSeriousA11yViolations, settle, THEMES, useTheme } from "./helpers";
+import { expectNoSeriousA11yViolations, settle, stabilizeDevNavigation, THEMES, useTheme } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
-  if (!process.env.CI) await page.routeWebSocket(/\/_next\/hmr(?:\?|$)/, () => {});
+  await stabilizeDevNavigation(page);
 });
 
 test("takes visitors from the home page to sign-up", async ({ page }) => {
@@ -24,10 +24,17 @@ test("explains the check-in and links to the public legal pages", async ({ page 
   await question.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText("Pause your check-ins in Settings until you're ready to start again.")).toBeVisible();
-  await page.getByRole("link", { name: "Privacy", exact: true }).click();
+  const privacyLink = page.getByRole("link", { name: "Privacy", exact: true });
+  await expect(privacyLink).toHaveCSS("text-decoration-line", "none");
+  await privacyLink.hover();
+  await expect(privacyLink).toHaveCSS("text-decoration-line", "underline");
+  await privacyLink.click();
   await expect(page.getByRole("heading", { name: "Privacy", exact: true })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/privacy$/);
   await expect(page.getByText(/Supabase handles sign-in/)).toBeVisible();
+  const email = page.locator('main p a[href^="mailto:"]');
+  await page.mouse.move(0, 0);
+  await expect(email).toHaveCSS("text-decoration-line", "underline");
   await expectNoSeriousA11yViolations(page);
   await page.getByRole("link", { name: "Terms", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Terms", exact: true })).toBeVisible();

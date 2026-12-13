@@ -97,7 +97,7 @@ export function MenuButton<T extends string>({
             setOpen(true);
           }
         }}
-        className="inline-flex h-control min-w-control items-center justify-center gap-2 px-2 text-sm font-medium text-current hover:underline"
+        className="inline-flex h-control min-w-control items-center justify-center gap-2 px-2 text-sm font-medium text-current"
       >
         {trigger}
       </button>
