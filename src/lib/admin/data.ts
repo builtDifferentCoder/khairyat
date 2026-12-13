@@ -168,3 +168,13 @@ export async function getAdmins(context: AdminContext) {
   return [...stored.filter(({ email, from_environment }) => !from_environment && !env.has(email)),
     ...[...env].map((email): AdminRecord => ({ email, role: "owner", from_environment: true }))];
 }
+
+export async function canDeleteAdminUser(context: AdminContext, user: AdminUserDetail["user"]) {
+  if (!user.email || context.user.id === user.id) return false;
+  const email = user.email.toLowerCase();
+  if (context.test) return !adminFixture(context).admins.some((admin) => admin.email === email);
+  if (adminEmails().has(email)) return false;
+  const { data, error } = await context.db.from("admins").select("email").eq("email", email)
+    .eq("from_environment", false).maybeSingle();
+  return !error && !data;
+}

@@ -17,7 +17,10 @@ const appRoutes = [
 ];
 const alertRoutes = ["/invite/review", "/alert/review", "/alert/review-no-phone", "/unsubscribe/review", "/connect", "/connect?review=push"];
 const adminUserRoute = "/admin/users/6c4617b9-4906-4cbb-b301-000000000001";
-const adminRoutes = ["/admin?review=overview", "/admin/users", adminUserRoute, adminUserRoute + "?review=delete", "/admin/roles"];
+const adminRoutes = ["/admin?review=overview", "/admin/users", adminUserRoute, "/admin/users?review=delete", "/admin/roles"];
+const adminReviewRoutes = [
+  "/admin/users?review=popup", "/admin/users?review=confirm", "/admin/users?q=deleted-fixture&deleted=1", `${adminUserRoute}?review=delete`,
+];
 const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes.filter((route) => route !== "/today?review=checkin-error"), ...alertRoutes, "/admin", ...adminRoutes];
 const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
 const buttons = 'button,[role="button"],.app-button,summary';
@@ -28,10 +31,11 @@ async function auditLayout(page: Page, width: number) {
   const findings = await page.evaluate(({ buttons, controls, width }) => {
     const failures: string[] = [];
     const modal = document.querySelector("dialog:modal");
-    const listViewport = (node: HTMLElement) => node.closest("[role=option]")?.closest("[role=listbox]")?.getBoundingClientRect();
+    const scrollViewport = (node: HTMLElement) => (node.closest("[role=option]")?.closest("[role=listbox]") ??
+      node.closest("[data-dialog-scroll]"))?.getBoundingClientRect();
     const visibleBounds = (node: HTMLElement) => {
       const box = node.getBoundingClientRect();
-      const viewport = listViewport(node);
+      const viewport = scrollViewport(node);
       return viewport ? {
         left: Math.max(box.left, viewport.left), right: Math.min(box.right, viewport.right),
         top: Math.max(box.top, viewport.top), bottom: Math.min(box.bottom, viewport.bottom),
@@ -41,7 +45,7 @@ async function auditLayout(page: Page, width: number) {
       const style = getComputedStyle(node);
       const box = node.getBoundingClientRect();
       if (modal && !modal.contains(node)) return false;
-      const viewport = listViewport(node);
+      const viewport = scrollViewport(node);
       return style.visibility === "visible" && box.width > 1 && box.height > 1 && !node.closest("[inert]") &&
         (!viewport || (box.bottom > viewport.top && box.top < viewport.bottom));
     };
@@ -198,6 +202,29 @@ async function openSchedulePicker(page: Page, route: string) {
   }
 }
 
+const isAdminPopupReview = (route: string) => /^\/admin\/users\?review=(popup|delete|confirm)$/.test(route);
+
+async function openAdminReview(page: Page, route: string) {
+  if (isAdminPopupReview(route)) {
+    await page.getByRole("link", { name: /Alexandria Marguerite/ }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  }
+  const confirm = route.endsWith("?review=confirm");
+  if (confirm || route.endsWith("?review=delete")) {
+    await page.locator("summary").filter({ hasText: "Delete user" }).click();
+    const confirmation = page.getByLabel("Type the user's email to confirm");
+    await confirmation.scrollIntoViewIfNeeded();
+    const remove = page.getByRole("button", { name: "Permanently delete user" });
+    if (confirm) {
+      await confirmation.fill("alexandria.marguerite.fitzgerald.anderson@example.test");
+      await confirmation.blur();
+      await expect(remove).toBeEnabled();
+    } else {
+      await expect(remove).toBeDisabled();
+    }
+  }
+}
+
 for (const route of routes) for (const theme of THEMES) for (const width of appLayoutRoutes.includes(route) ? [...viewportWidths, 1280] : viewportWidths) {
   test(`${route} ${theme} ${width}`, async ({ page, context, baseURL }, info) => {
     // The dev server can refresh a page while the audit inspects it. CI serves a production build.
@@ -219,7 +246,7 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
       await seedLinkReview(context, baseURL, `${prefix}${route.slice(1).replace(/[^a-z0-9-]/g, "-")}-${theme}-${width}`, route.startsWith("/connect"));
       if (route === "/connect?review=push") await signIn(context, baseURL, "sara@example.test");
     }
-    if (adminRoutes.includes(route)) await signIn(context, baseURL, "owner-admin@example.test");
+    if (adminRoutes.includes(route) || adminReviewRoutes.includes(route)) await signIn(context, baseURL, "owner-admin@example.test");
     const faults: string[] = [];
     page.on("pageerror", (error) => faults.push(error.message));
     page.on("console", (event) => {
@@ -244,7 +271,7 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     }
     if (route === "/settings?review=phone") await page.getByText("Account and email", { exact: true }).click();
     if (route === "/today?review=checkin-error") await submitStaleCheckIn(page);
-    if (route.endsWith("?review=delete")) await page.locator("summary").filter({ hasText: "Delete user" }).click();
+    await openAdminReview(page, route);
     await openSchedulePicker(page, route);
     expect(faults).toEqual([]);
     await auditLayout(page, width);
@@ -254,9 +281,11 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
       await page.screenshot({ path: info.outputPath("review.png"), fullPage: !modal, animations: "disabled" });
     }
     await auditHover(page);
-    await page.reload();
+    if (isAdminPopupReview(route)) await page.goto(route);
+    else await page.reload();
     await settle(page);
     await openSchedulePicker(page, route);
+    await openAdminReview(page, route);
     if (route === "/settings?review=phone") {
       await page.getByText("Account and email", { exact: true }).click();
       await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });

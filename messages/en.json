@@ -422,10 +422,12 @@
       "next": "Next",
       "count": "{count, plural, one {# user} other {# users}}",
       "page": "Page {page}",
-      "pagination": "User list pages"
+      "pagination": "User list pages",
+      "deleted": "The user was permanently deleted."
     },
     "user": {
       "back": "Back to users",
+      "close": "Close user details",
       "settings": "Check-in settings",
       "schedule": "Ask time",
       "reminder": "Reminder after",
@@ -458,6 +460,7 @@
       "pause": "Pause check-ins",
       "resume": "Resume check-ins",
       "delete": "Delete user",
+      "deletePermanent": "Permanently delete user",
       "confirm": "Type the user's email to confirm",
       "deleteHint": "This permanently deletes their account, contacts and check-in history.",
       "audit": "Admin changes are recorded in the audit log."
