@@ -33,7 +33,7 @@ export async function LegalPage({ kind }: { kind: keyof typeof sections }) {
                 <p className="text-text-muted">{t(`${kind}.${section}.body`)}</p>
               </section>
             ))}
-            <p className="text-text-muted">{t("contact")} <TextLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</TextLink></p>
+            <p className="text-text-muted">{t("contact")} <TextLink data-primary-action href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</TextLink></p>
           </article>
         </Container>
       </main>

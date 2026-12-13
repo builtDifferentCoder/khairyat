@@ -46,6 +46,7 @@ async function WatchCard({ entry, timezone, heading: Heading }: { entry: WatchEn
     status = "waiting";
     detail = t("waitingUntil", { asked: format(entry.asked_at), until: format(entry.alert_at) });
   }
+  const needsAttention = status === "missed" && entry.checkin_id && !entry.resolved_at;
   return (
     <Card className="flex h-full min-w-0 flex-col gap-3 p-4">
       <div className="flex min-w-0 items-start gap-3">
@@ -55,7 +56,7 @@ async function WatchCard({ entry, timezone, heading: Heading }: { entry: WatchEn
         <div className="min-w-0 flex-1 wrap-anywhere">
           <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
             <Heading className="min-w-0 grow basis-auto font-sans text-lg font-bold">{entry.name}</Heading>
-            <Badge tone={tones[status]} className="whitespace-nowrap">{t(status)}</Badge>
+            <Badge data-clear-state={!needsAttention ? true : undefined} tone={tones[status]} className="whitespace-nowrap">{t(status)}</Badge>
           </div>
           {detail && <p className="text-sm text-text-muted">{detail}</p>}
         </div>

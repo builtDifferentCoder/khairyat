@@ -20,7 +20,7 @@ export async function InactiveLink() {
   return (
     <PublicLinkFrame>
       <h1 className="mt-6 text-app-heading">{t("alerts.unavailable")}</h1>
-      <ButtonLink href="/" variant="secondary">{t("notFound.cta")}</ButtonLink>
+      <ButtonLink data-primary-action href="/" variant="secondary">{t("notFound.cta")}</ButtonLink>
     </PublicLinkFrame>
   );
 }

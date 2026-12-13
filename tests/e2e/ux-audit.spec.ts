@@ -1,11 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectNoSeriousA11yViolations, seedLinkReview, settle, signIn, stabilizeDevNavigation, THEMES, useTheme } from "./helpers";
+import { expectNoSeriousA11yViolations, seedLinkReview, settle, signIn, stabilizeDevNavigation, submitStaleCheckIn, THEMES, useTheme } from "./helpers";
 
 const viewportWidths = [320, 375, 390, 768, 1024, 1440];
 const appLayoutRoutes = [
   "/today", "/today?review=done", "/today?review=paused", "/today?review=missed",
   "/today?review=watching", "/people", "/people?review=watching", "/people/add",
-  "/today?review=first", "/today?review=after-deadline",
+  "/today?review=first", "/today?review=after-deadline", "/today?review=checkin-error",
   "/looking-out-for", "/looking-out-for?review=watching", "/looking-out-for?review=reached",
   "/settings", "/settings?review=phone", "/settings?review=watching",
   "/settings?review=timezone", "/settings?review=ask", "/settings?review=alert", "/settings?review=reminder",
@@ -18,7 +18,7 @@ const appRoutes = [
 const alertRoutes = ["/invite/review", "/alert/review", "/alert/review-no-phone", "/unsubscribe/review", "/connect", "/connect?review=push"];
 const adminUserRoute = "/admin/users/6c4617b9-4906-4cbb-b301-000000000001";
 const adminRoutes = ["/admin?review=overview", "/admin/users", adminUserRoute, adminUserRoute + "?review=delete", "/admin/roles"];
-const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes, ...alertRoutes, "/admin", ...adminRoutes];
+const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes.filter((route) => route !== "/today?review=checkin-error"), ...alertRoutes, "/admin", ...adminRoutes];
 const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
 const buttons = 'button,[role="button"],.app-button,summary';
 const controls = `a[href],${buttons},[role="switch"],[role="tab"],[role="radio"],label[for],select,input:not([type="hidden"]),[onclick],[data-interactive]`;
@@ -52,6 +52,17 @@ async function auditLayout(page: Page, width: number) {
       failures.push("App content uses less than 70% of the desktop viewport");
     }
     const root = document.querySelector("main") ?? document.body;
+    const actionScope = modal ?? root;
+    const primary = [
+      ...actionScope.querySelectorAll<HTMLElement>('button[type="submit"], a.pressable[href], button.pressable, [role="listbox"] [role="option"]'),
+      ...document.querySelectorAll<HTMLElement>('[data-primary-action]'),
+    ].some((node) => show(node) && !node.matches(':disabled, [aria-disabled="true"]'));
+    const clearState = [...actionScope.querySelectorAll<HTMLElement>('[data-clear-state]')]
+      .some((node) => show(node) && node.innerText.trim());
+    if (!primary && !clearState) failures.push("No visible primary action or clear empty state");
+    if (/\bsomething\s+went\s+wrong\b/i.test(document.body.innerText)) {
+      failures.push("Visible generic error message. Name the failed action and how to recover.");
+    }
     const textNodes = [...document.querySelectorAll<HTMLElement>("header *, main *, footer *"), root as HTMLElement];
     for (const node of new Set(textNodes)) {
       if (!show(node) || !Array.from(node.childNodes).some((child) => child.nodeType === Node.TEXT_NODE && child.textContent?.trim())) continue;
@@ -232,6 +243,7 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
       await expect(page).toHaveTitle("Get alerts as notifications");
     }
     if (route === "/settings?review=phone") await page.getByText("Account and email", { exact: true }).click();
+    if (route === "/today?review=checkin-error") await submitStaleCheckIn(page);
     if (route.endsWith("?review=delete")) await page.locator("summary").filter({ hasText: "Delete user" }).click();
     await openSchedulePicker(page, route);
     expect(faults).toEqual([]);

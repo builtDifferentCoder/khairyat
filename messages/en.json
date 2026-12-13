@@ -50,7 +50,7 @@
     "cta": "Back to the home page"
   },
   "app": {
-    "error": "Something went wrong. Please try again in a minute.",
+    "error": "Khairyat couldn't load this page.",
     "retry": "Try again"
   },
   "settings": {
@@ -272,7 +272,15 @@
     },
     "forms": {
       "invalid": "Check the details and try again.",
-      "unavailable": "Something went wrong. Please try again in a minute.",
+      "unavailable": {
+        "checkIn": "We couldn't save your check-in. Reload Today before trying again.",
+        "schedule": "We couldn't save your schedule. Try again.",
+        "invite": "We couldn't send the invitation. Try again.",
+        "contact": "We couldn't update this contact. Try again.",
+        "pause": "We couldn't change your pause settings. Try again.",
+        "phone": "We couldn't save your phone number. Try again.",
+        "deleteAccount": "We couldn't delete your account. Try again from Settings."
+      },
       "limit": "You can add up to 5 people, each with a different email.",
       "cooldown": "Please wait before sending another invite.",
       "sent": "Invite requested.",

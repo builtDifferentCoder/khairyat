@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectNoSeriousA11yViolations, freshEmail, signIn, settle, stabilizeDevNavigation, THEMES, useTheme } from "./helpers";
+import { expectNoSeriousA11yViolations, freshEmail, signIn, settle, stabilizeDevNavigation, submitStaleCheckIn, THEMES, useTheme } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await stabilizeDevNavigation(page);
@@ -37,6 +37,20 @@ test("signs in, sets the schedule, adds their first person and checks in", async
   await expect(page).toHaveURL(/\/people$/);
   await expect(page.getByText("Zara", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(page.getByText("Waiting", { exact: true }).filter({ visible: true })).toBeVisible();
+});
+
+test("explains a failed check-in and allows recovery after a reload", async ({ page, context, baseURL }, info) => {
+  await signIn(context, baseURL, freshEmail(info, "audit-today-error"));
+  await page.goto("/today");
+  await settle(page);
+  await submitStaleCheckIn(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const deadline = page.getByText("Tap by", { exact: true });
+  await expect(deadline).toBeVisible();
+  expect(await deadline.evaluate((node) => node.getBoundingClientRect().height)).toBeLessThan(40);
+  await page.reload();
+  await page.getByRole("button", { name: /Yep/ }).click();
+  await expect(page.getByRole("heading", { name: "Nice. You're alive." })).toBeVisible();
 });
 
 test("edits timezone, time and reminder intervals with keyboard-accessible lists", async ({ page, context, baseURL }, info) => {

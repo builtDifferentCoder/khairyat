@@ -26,7 +26,7 @@ async function Content({ params }: { params: PageProps<"/[locale]/alert/[token]"
       <Badge tone={closed ? "success" : "error"} className="mt-3 self-start">
         {closed ? t("alerts.missed.closed", { name }) : t("alerts.missed.badge", { time })}
       </Badge>
-      <h1 className="text-app-welcome">
+      <h1 data-clear-state={Boolean(closed) || undefined} className="text-app-welcome">
         {closed ? t("alerts.missed.closed", { name }) : t("alerts.missed.title", { name })}
       </h1>
       {closed ? (

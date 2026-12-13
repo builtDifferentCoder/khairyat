@@ -59,7 +59,7 @@ export function PersonForm({ setup = false }: { setup?: boolean }) {
           {(field) => <Input {...field} name="relationship" maxLength={80} />}
         </FormField>
         <p className="text-sm text-text-muted">{name.trim() ? t("people.inviteHint", { name: name.trim() }) : t("people.genericInviteHint")}</p>
-        <ActionNotice status={invalid ? "invalid" : state.status} />
+        <ActionNotice action="invite" status={invalid ? "invalid" : state.status} />
         <Button type="submit" className="mt-auto md:mt-0" disabled={pending}>{pending ? t("forms.working") : t("people.send")}</Button>
       </form>
     </div>

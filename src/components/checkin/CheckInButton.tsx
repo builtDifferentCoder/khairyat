@@ -11,7 +11,7 @@ export function CheckInButton({ id }: { id: string }) {
   const t = useTranslations("checkin");
   const [state, action, pending] = useActionState<Result, FormData>(checkIn, { status: "idle" });
   return (
-    <form action={action} className="flex flex-col items-center gap-3 pb-2">
+    <form action={action} className="flex min-w-0 flex-col items-center gap-3 pb-2 xl:w-dashboard-sun xl:shrink-0">
       <input type="hidden" name="id" value={id} />
       <div className="relative grid size-app-sun max-w-full place-items-center md:size-dashboard-sun">
         <SunIllustration className="absolute inset-0" />
@@ -20,7 +20,7 @@ export function CheckInButton({ id }: { id: string }) {
           <span>{pending ? t("forms.working") : t("today.stillHere")}</span>
         </Button>
       </div>
-      <ActionNotice status={state.status} />
+      <ActionNotice action="checkIn" status={state.status} />
     </form>
   );
 }

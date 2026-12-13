@@ -18,7 +18,7 @@ async function Content({ params }: { params: PageProps<"/[locale]/unsubscribe/[t
   const stopped = link.person.status === "removed";
   return (
     <PublicLinkFrame>
-      <h1 className="mt-6 text-app-heading">{t(stopped ? "stopped" : "unsubscribe", { name })}</h1>
+      <h1 data-clear-state={stopped || undefined} className="mt-6 text-app-heading">{t(stopped ? "stopped" : "unsubscribe", { name })}</h1>
       {!stopped && <PublicLinkForm action={stopAlerts.bind(null, token)} label={t("stop")} variant="secondary" />}
     </PublicLinkFrame>
   );

@@ -64,7 +64,10 @@ export async function changePerson(_state: Result, data: FormData): Promise<Resu
   if (!id.success || !operation.success) return { status: "invalid" };
   try {
     const app = await getAppContext();
-    if (!app || !(await app.store.changeInvite(id.data, operation.data))) return { status: "cooldown" };
+    if (!app) return { status: "unavailable" };
+    if (!(await app.store.changeInvite(id.data, operation.data))) {
+      return { status: operation.data === "resend" ? "cooldown" : "unavailable" };
+    }
   } catch {
     return { status: "unavailable" };
   }

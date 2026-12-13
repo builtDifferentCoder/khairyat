@@ -88,7 +88,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/[locale]/admin
   const today = localDay(context.now, profile?.timezone ?? "UTC");
   return (
     <AdminFrame active="users" title={title}>
-      <TextLink href="/admin/users" className="self-start">{t("admin.user.back")}</TextLink>
+      <TextLink data-primary-action href="/admin/users" className="self-start">{t("admin.user.back")}</TextLink>
       <p className="text-text-muted">{user.email ?? t("admin.users.unset")} · {t("admin.users.joined")} {adminDate(user.joined_at)}</p>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
