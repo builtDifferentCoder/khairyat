@@ -1,4 +1,6 @@
-import { Nunito, Nunito_Sans } from "next/font/google";
+import { Nunito, Nunito_Sans, Outfit } from "next/font/google";
+
+export const wordmark = Outfit({ subsets: ["latin"], weight: "800", display: "swap" });
 
 export const display = Nunito({
   variable: "--font-nunito",

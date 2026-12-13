@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ghost Room on desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:inherit}
+</style>
+</helmet>
+<div style="position: relative; isolation: isolate; font-family: 'Nunito Sans', sans-serif; color: #F4F1FA; width: 100%; min-height: 900px; background: #07060B; display: flex; flex-direction: column"><svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0; z-index: -1; pointer-events: none"><defs><pattern id="droombg" width="190" height="210" patternUnits="userSpaceOnUse"><g transform="translate(24 26) rotate(-12 12 12) scale(2)"><path d="M12 1.5a8.5 8.5 0 0 0-8.5 8.5v12.5l2.8-2.1 2.9 2.1 2.8-2.1 2.8 2.1 2.9-2.1 2.8 2.1V10A8.5 8.5 0 0 0 12 1.5z" fill="#EDEAF5" fill-opacity=".05"/><circle cx="9" cy="10" r="1.2" fill="#07060B"/><circle cx="15" cy="10" r="1.2" fill="#07060B"/></g><g transform="translate(122 112) rotate(10 12 12) scale(1.4)"><path d="M12 1.5a8.5 8.5 0 0 0-8.5 8.5v12.5l2.8-2.1 2.9 2.1 2.8-2.1 2.8 2.1 2.9-2.1 2.8 2.1V10A8.5 8.5 0 0 0 12 1.5z" fill="#7CF5C8" fill-opacity=".05"/></g><g transform="translate(120 14) scale(.8)"><path d="M12 1.5a8.5 8.5 0 0 0-8.5 8.5v12.5l2.8-2.1 2.9 2.1 2.8-2.1 2.8 2.1 2.9-2.1 2.8 2.1V10A8.5 8.5 0 0 0 12 1.5z" fill="#EDEAF5" fill-opacity=".035"/></g><g transform="translate(26 150) rotate(6 12 12)"><path d="M12 1.5a8.5 8.5 0 0 0-8.5 8.5v12.5l2.8-2.1 2.9 2.1 2.8-2.1 2.8 2.1 2.9-2.1 2.8 2.1V10A8.5 8.5 0 0 0 12 1.5z" fill="#EDEAF5" fill-opacity=".04"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#droombg)"/></svg>
+<header style="display: flex; justify-content: space-between; align-items: center; padding: 22px 40px; border-bottom: 1px solid #1A1724"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 3px; color: #7CF5C8">GHOST ROOM · LIVE</span><span style="font-size: 14px; color: #A39CB5">Nothing here is saved. When the timer ends, it's gone.</span><button type="button" style="font: inherit; font-weight: 700; color: #F4F1FA; background: #14121C; border: 0; border-radius: 14px; padding: 12px 16px; cursor: pointer">Report or block</button></header>
+<div style="flex: 1; display: flex; flex-wrap: wrap; gap: 40px; padding: 36px 40px; max-width: 1280px; width: 100%; margin: 0 auto; box-sizing: border-box">
+<section style="flex: 1 1 380px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px">
+<div style="position: relative; width: 300px; height: 300px"><svg width="300" height="300" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="130" stroke="#14121C" stroke-width="12" fill="none"/><circle cx="150" cy="150" r="130" stroke="#7CF5C8" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="816.8" stroke-dashoffset="310.4" transform="rotate(-90 150 150)" style="filter: drop-shadow(0 0 10px #7CF5C8)"/></svg><div role="timer" aria-label="Time left 3:06" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 72px">3:06</span><span style="font-size: 15px; color: #A39CB5">left</span></div></div>
+<div style="display: flex; align-items: center; gap: 22px"><span style="position: relative; width: 76px; height: 76px; display: inline-flex; align-items: center; justify-content: center; flex: none; opacity: 1; "><svg width="76" height="76" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; inset: 0"><path d="M12 1.5a8.5 8.5 0 0 0-8.5 8.5v12.5l2.8-2.1 2.9 2.1 2.8-2.1 2.8 2.1 2.9-2.1 2.8 2.1V10A8.5 8.5 0 0 0 12 1.5z" fill="#EDEAF5"/></svg><span style="position: relative; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 31px; color: #07060B; margin-top: -4px">H</span></span><span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; color: #A39CB5">and</span><span style="position: relative; width: 76px; height: 76px; display: inline-flex; align-items: center; justify-content: center; flex: none; opacity: 1; filter: drop-shadow(0 0 14px rgba(124,245,200,.55));"><svg width="76" height="76" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; inset: 0"><path d="M12 1.5a8.5 8.5 0 0 0-8.5 8.5v12.5l2.8-2.1 2.9 2.1 2.8-2.1 2.8 2.1 2.9-2.1 2.8 2.1V10A8.5 8.5 0 0 0 12 1.5z" fill="#EDEAF5"/></svg><span style="position: relative; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 31px; color: #07060B; margin-top: -4px">M</span></span></div>
+<p style="margin: 0; text-align: center; font-size: 15px; color: #A39CB5; max-width: 320px">At 0:00 you each pick Keep or Ghost, in secret.</p>
+</section>
+<section style="flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; background: rgba(20,18,28,.85); border: 1px solid #1E1B29; border-radius: 28px; padding: 24px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 10px">
+<div style="align-self: flex-start; max-width: 70%; background: #14121C; color: #F4F1FA; border-radius: 20px 20px 20px 4px; padding: 12px 16px; font-size: 16px">ok so what is your excuse for being on here</div>
+<div style="align-self: flex-end; max-width: 70%; background: #7CF5C8; color: #07060B; border-radius: 20px 20px 4px 20px; padding: 12px 16px; font-size: 16px">my sister made me add 3 people. now i talk to ghosts</div>
+<div style="align-self: flex-start; max-width: 70%; background: #14121C; color: #F4F1FA; border-radius: 20px 20px 20px 4px; padding: 12px 16px; font-size: 16px">same lol. what time is it there?</div>
+<div style="align-self: flex-end; max-width: 70%; background: #7CF5C8; color: #07060B; border-radius: 20px 20px 4px 20px; padding: 12px 16px; font-size: 16px">almost midnight. you?</div>
+<div style="align-self: flex-start; max-width: 70%; background: #14121C; border-radius: 20px 20px 20px 4px; padding: 12px 16px; font-size: 16px">add me on <span style="background: #3A3448; color: #3A3448; border-radius: 6px; padding: 0 4px">•••••••••••</span><div style="margin-top: 6px; font-size: 13px; color: #7CF5C8">Contact details are hidden in the Ghost Room. Pick Keep at the end to stay in touch.</div></div>
+</div>
+<div style="display: flex; gap: 10px; margin-top: 18px"><label style="flex: 1; display: flex; background: #14121C; border-radius: 18px; padding: 16px 18px"><input type="text" placeholder="Say something before it vanishes" aria-label="Message" style="flex: 1; border: 0; outline: 0; background: transparent; color: #F4F1FA; font: inherit; font-size: 16px"></label><button type="button" style="font: inherit; font-weight: 700; padding: 0 26px; border-radius: 18px; border: 0; background: #7CF5C8; color: #07060B; cursor: pointer">Send</button></div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

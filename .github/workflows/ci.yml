@@ -16,7 +16,8 @@ jobs:
   check:
     name: Lint, test, build, e2e
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The full responsive UX audit can take over 25 minutes before Lighthouse runs.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
 

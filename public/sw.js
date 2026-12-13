@@ -5,7 +5,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(self.registration.showNotification(data.title, {
     body: data.body,
     tag: data.tag,
-    icon: "/api/pwa-icon/192",
+    icon: "/brand/khairyat-icon-192.png",
+    badge: "/brand/khairyat-badge-96.png",
     data: { token: data.token, url: data.url },
     actions: data.token && data.actionTitle ? [{ action: "check-in", title: data.actionTitle }] : [],
   }));

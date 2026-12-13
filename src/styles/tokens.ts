@@ -50,9 +50,13 @@ export const tokens = {
       "light": "#FFC547",
       "dark": "#FFC547"
     },
-    "sun-shade": {
-      "light": "#FF9A3D",
-      "dark": "#FF9A3D"
+    "brand-ink": {
+      "light": "#2B1640",
+      "dark": "#FFFFFF"
+    },
+    "brand-paper": {
+      "light": "#FFFFFF",
+      "dark": "#2B1640"
     },
     "on-bright": {
       "light": "#2B1640",

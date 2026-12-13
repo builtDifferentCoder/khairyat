@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { FoundationHeader } from "@/components/sections/FoundationHeader";
 import { LoginForm, LoginNotices } from "@/components/sections/LoginForm";
-import { SunIllustration } from "@/components/ui/SunIllustration";
+import { BrandIcon } from "@/components/ui/Wordmark";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { LOGIN_ERRORS } from "@/lib/auth/redirects";
 import { pageAlternates } from "@/lib/site-url";
@@ -24,7 +24,7 @@ export default function LoginPage({ searchParams }: PageProps<"/[locale]/login">
     <>
       <FoundationHeader />
       <main id="main" className="mx-auto flex max-w-app flex-col gap-6 px-6 py-10 md:py-16">
-        <SunIllustration className="size-16" />
+        <BrandIcon className="size-16" />
         <LoginForm notices={<Suspense fallback={null}><NoticesFromUrl searchParams={searchParams} /></Suspense>} />
       </main>
     </>
