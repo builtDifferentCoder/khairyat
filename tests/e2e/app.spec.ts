@@ -1,9 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { expectNoSeriousA11yViolations, freshEmail, signIn, settle, THEMES, useTheme } from "./helpers";
+import { expectNoSeriousA11yViolations, freshEmail, signIn, settle, stabilizeDevNavigation, THEMES, useTheme } from "./helpers";
+
+test.beforeEach(async ({ page }) => {
+  await stabilizeDevNavigation(page);
+});
 
 test("signs in, sets the schedule, adds their first person and checks in", async ({ page }) => {
   test.setTimeout(60_000);
-  if (!process.env.CI) await page.routeWebSocket(/\/_next\/hmr(?:\?|$)/, () => {});
   await page.goto("/welcome");
   await settle(page);
   await page.getByRole("link", { name: "Get started, it's free" }).click();
@@ -51,10 +54,56 @@ test("gives people a recovery path when browser notifications are blocked", asyn
   await page.addInitScript(() => Object.defineProperty(Notification, "permission", { value: "denied" }));
   await page.goto("/setup/notifications?from=today");
   await settle(page);
-  await expect(page.getByRole("heading", { name: "Notifications are off." })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Notifications are blocked for khairyat.com." })).toBeVisible({ timeout: 15_000 });
   await page.getByRole("link", { name: "Continue for now" }).click();
   await expect(page).toHaveURL(/\/today$/);
   await expect(page.getByRole("link", { name: /Notifications are off/ })).toBeVisible();
+});
+
+test("registers the root worker, saves this device, and requests a test push", async ({ page, context, baseURL, request }, info) => {
+  test.setTimeout(60_000);
+  await signIn(context, baseURL, freshEmail(info, "audit-notifications"));
+  const workerScript = await request.get("/sw.js", { maxRedirects: 0 });
+  expect(workerScript.status()).toBe(200);
+  expect(workerScript.headers()["content-type"]).toMatch(/javascript/);
+  expect(workerScript.headers()["service-worker-allowed"]).toBe("/");
+  expect((await request.get("/manifest.webmanifest", { maxRedirects: 0 })).status()).toBe(200);
+
+  await page.addInitScript(() => {
+    let permission: NotificationPermission = "default";
+    Object.defineProperty(Notification, "permission", { get: () => permission });
+    Object.defineProperty(Notification, "requestPermission", {
+      value: async () => { permission = "granted"; return permission; },
+    });
+    const endpoint = "https://fcm.googleapis.com/fcm/send/mock-device";
+    let saved: PushSubscription | null = null;
+    PushManager.prototype.getSubscription = async () => saved;
+    PushManager.prototype.subscribe = async (options) => {
+      const key = options?.applicationServerKey;
+      if (!options?.userVisibleOnly || !(key instanceof Uint8Array) || key.length !== 65 || key[0] !== 4 || key[1] !== 107) {
+        throw new DOMException("Incorrect VAPID key", "InvalidAccessError");
+      }
+      saved = {
+        endpoint, options: { applicationServerKey: Uint8Array.from(key).buffer, userVisibleOnly: true }, expirationTime: null,
+        getKey: () => null,
+        unsubscribe: async () => { saved = null; return true; },
+        toJSON: () => ({ endpoint, keys: { p256dh: "A".repeat(87), auth: "A".repeat(22) } }),
+      };
+      return saved;
+    };
+  });
+
+  await page.goto("/settings");
+  await settle(page);
+  const enable = page.getByRole("button", { name: "Turn on notifications" });
+  const send = page.getByRole("button", { name: "Send me a test notification" });
+  await enable.click();
+  await expect(page.getByText("Notifications are on for this device.")).toBeVisible({ timeout: 20_000 });
+  expect(await page.evaluate(async () => (await navigator.serviceWorker.ready).scope)).toBe(new URL("/", baseURL).href);
+  const response = page.waitForResponse((item) => new URL(item.url()).pathname === "/api/push/subscriptions" && item.request().method() === "PUT");
+  await send.click();
+  expect((await response).status()).toBe(204);
+  await expect(page.getByText("Test notification sent. Check this device’s notifications.")).toBeVisible();
 });
 
 for (const theme of THEMES) {

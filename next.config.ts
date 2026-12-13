@@ -24,7 +24,10 @@ const nextConfig: NextConfig = {
   experimental: { globalNotFound: true },
   poweredByHeader: false,
   // The DSN is a public ingest address. A single Vercel value configures both runtimes.
-  env: { NEXT_PUBLIC_SENTRY_DSN: process.env.SENTRY_DSN ?? "" },
+  env: {
+    NEXT_PUBLIC_SENTRY_DSN: process.env.SENTRY_DSN ?? "",
+    NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || process.env.VAPID_PUBLIC_KEY || "",
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -34,7 +37,10 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/sw.js", headers: [{ key: "Service-Worker-Allowed", value: "/" }] },
+    ];
   },
 };
 

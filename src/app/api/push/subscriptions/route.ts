@@ -1,27 +1,65 @@
+import { captureException } from "@sentry/nextjs";
 import { z } from "zod";
-import { getAppContext } from "@/lib/checkin/store";
-import { trustedPushEndpoint } from "@/lib/notifications/push";
+import { getAppContext, PushEndpointConflict } from "@/lib/checkin/store";
+import { pushChannel, trustedPushEndpoint } from "@/lib/notifications/push";
+import { vapidConfiguration } from "@/lib/notifications/vapid";
+import { SITE_NAME } from "@/lib/site";
+import messages from "../../../../../messages/en.json";
 
+const endpoint = z.string().max(2048).refine(trustedPushEndpoint);
 const subscriptionSchema = z.object({
-  endpoint: z.string().max(2048).refine(trustedPushEndpoint),
+  endpoint,
   keys: z.object({
     p256dh: z.string().regex(/^[A-Za-z0-9_-]{87}$/),
     auth: z.string().regex(/^[A-Za-z0-9_-]{22}$/),
   }),
 });
 
+function sameOrigin(request: Request) {
+  return request.headers.get("origin") === new URL(request.url).origin;
+}
+
+const empty = (status: number) => new Response(null, { status });
+
 export async function POST(request: Request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) return new Response(null, { status: 403 });
-  const body = await request.json().catch(() => null);
-  const parsed = subscriptionSchema.safeParse(body);
-  if (!parsed.success) return new Response(null, { status: 400 });
+  if (!sameOrigin(request)) return empty(403);
+  const parsed = subscriptionSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return empty(400);
   try {
     const app = await getAppContext();
-    if (!app) return new Response(null, { status: 401 });
+    if (!app?.session.user.emailVerified) return empty(401);
+    if (!app.test && vapidConfiguration().error) return empty(503);
     const userAgent = request.headers.get("user-agent")?.slice(0, 400);
     await app.store.subscribe({ ...parsed.data, userAgent });
-    return new Response(null, { status: 204 });
-  } catch {
-    return new Response(null, { status: 503 });
+    return empty(204);
+  } catch (error) {
+    if (error instanceof PushEndpointConflict) return empty(409);
+    captureException(error, { tags: { push_step: "save" } });
+    return empty(500);
+  }
+}
+
+export async function PUT(request: Request) {
+  if (!sameOrigin(request)) return empty(403);
+  const parsed = z.object({ endpoint }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return empty(400);
+  try {
+    const app = await getAppContext();
+    if (!app?.session.user.emailVerified) return empty(401);
+    const config = vapidConfiguration();
+    if (!app.test && config.error) return empty(503);
+    const subscription = await app.store.pushSubscription(parsed.data.endpoint);
+    if (!subscription) return empty(404);
+    if (!app.test && !config.error) {
+      await pushChannel(config).send({ subscription }, {
+        title: SITE_NAME, body: messages.checkin.push.testBody, url: "/settings", idempotencyKey: "khairyat-test-notification",
+      });
+    }
+    return empty(204);
+  } catch (error) {
+    const code = (error as { statusCode?: number })?.statusCode;
+    if (code === 404 || code === 410) return empty(404);
+    captureException(error, { tags: { push_step: "test" } });
+    return empty(502);
   }
 }

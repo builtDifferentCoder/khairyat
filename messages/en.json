@@ -123,9 +123,30 @@
       "share": "Open this page in Safari and tap Share.",
       "add": "Tap Add to Home Screen.",
       "open": "Open Khairyat from your Home Screen, then turn on notifications.",
-      "denied": "Notifications are off.",
-      "recover": "Open your browser or device settings, allow notifications for Khairyat, then return and try again.",
-      "unsupported": "Use a browser that supports notifications, or open Khairyat from your Home Screen.",
+      "denied": "Notifications are blocked for khairyat.com.",
+      "recovery": {
+        "chrome": "In Chrome, open the site controls beside the address bar, choose Site settings, then set Notifications to Allow. Reload this page and try again.",
+        "edge": "In Edge, open the site controls beside the address bar, choose Permissions for this site, then set Notifications to Allow. Reload and try again.",
+        "firefox": "In Firefox, open the permissions icon beside the address bar and clear the blocked notification permission. Reload and choose Allow when asked.",
+        "safari": "On Mac, open Safari Settings, then Websites and Notifications, and choose Allow for khairyat.com. On iPhone, allow notifications in Settings for the Khairyat Home Screen app.",
+        "other": "In your browser or device settings, allow notifications for Khairyat. Then reload this page and try again."
+      },
+      "settings": "Notifications",
+      "test": "Send me a test notification",
+      "testBody": "Khairyat notifications are working on this device.",
+      "feedback": {
+        "unsupported": "This browser doesn’t support web push. Try an up-to-date Chrome, Edge, Firefox, or Safari. On iPhone, open Khairyat from your Home Screen.",
+        "configuration": "Khairyat’s notification service isn’t configured. Ask the site owner to check the VAPID settings, then try again.",
+        "network": "Khairyat couldn’t reach the notification service. Check your connection and try again.",
+        "worker": "This browser couldn’t start Khairyat’s notification service. Reload this page and try again.",
+        "subscription": "Khairyat couldn’t use this browser’s subscription. Update your browser and try turning on notifications again.",
+        "session": "Your sign-in expired. Sign in again, then turn on notifications on this device.",
+        "origin": "Khairyat couldn’t verify this page. Open khairyat.com directly and try again.",
+        "device": "Turn on notifications on this device, then send a new test.",
+        "linked": "This browser’s notifications belong to another account. Use a different browser profile to turn them on for this account.",
+        "enabled": "Notifications are on for this device.",
+        "sent": "Test notification sent. Check this device’s notifications."
+      },
       "later": "Continue for now",
       "banner": "Notifications are off. Here's how to turn them back on."
     },

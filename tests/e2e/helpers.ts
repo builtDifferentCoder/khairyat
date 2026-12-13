@@ -26,6 +26,17 @@ export async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
 }
 
+/** Keep the development handshake and diagnostics while suppressing page reloads during a test. */
+export async function stabilizeDevNavigation(page: Page) {
+  if (process.env.CI) return;
+  await page.routeWebSocket(/\/_next\/hmr(?:\?|$)/, (socket) => {
+    const server = socket.connectToServer();
+    server.onMessage((message) => {
+      if (typeof message !== "string" || /"type"\s*:\s*"turbopack-connected"/.test(message)) socket.send(message);
+    });
+  });
+}
+
 /** Test-only sign-in (see src/lib/auth/test-mode.ts). Each test uses its own email, so its data is its own. */
 export const TEST_USER_COOKIE = "khairyat-e2e-user";
 

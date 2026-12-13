@@ -10,6 +10,7 @@ import { deliveryText as t, emailNotice } from "./delivery-copy";
 import { resendChannel } from "./email";
 import { DAY_MS, hashLink, INVITE_DAYS, signLink } from "./links";
 import { pushChannel } from "./push";
+import { vapidConfiguration } from "./vapid";
 import { signPushCheckin } from "./push-token";
 
 type PreparedMail = { recipient: string; notice: Notification };
@@ -40,8 +41,8 @@ function dataOrThrow<T>({ data, error }: { data: T; error: unknown }) {
 }
 
 function vapidChannel() {
-  const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey, VAPID_SUBJECT: subject } = process.env;
-  return publicKey && privateKey && subject ? pushChannel({ publicKey, privateKey, subject }) : null;
+  const settings = vapidConfiguration();
+  return settings.error ? null : pushChannel(settings);
 }
 
 async function notifyDevices(db: SupabaseClient, user: string, notification: {

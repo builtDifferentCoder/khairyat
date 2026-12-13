@@ -12,17 +12,28 @@ import { Notice } from "@/components/ui/Notice";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { getAppContext } from "@/lib/checkin/store";
 import { getConnectionInvite } from "@/lib/notifications/public-links";
+import { subscriptionPublicKey } from "@/lib/notifications/vapid";
+import messages from "../../../../messages/en.json";
 
-export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "same-origin" };
+export const metadata: Metadata = {
+  title: messages.alerts.invite.connect,
+  robots: { index: false, follow: false },
+  referrer: "same-origin",
+};
 
 async function Content() {
   const [link, t, app] = await Promise.all([getConnectionInvite(), getTranslations("alerts.invite"), getAppContext()]);
   if (!link) return <InactiveLink />;
   const matching = app?.session.user.emailVerified && app.session.user.email === link.person.email.toLowerCase();
   const linked = matching && link.person.contact_user_id === app.session.user.id;
+  const continueWithEmail = (
+    <form action={finishConnecting} className="flex flex-col">
+      <Button type="submit" variant="secondary">{t("skip")}</Button>
+    </form>
+  );
   return (
     <PublicLinkFrame warm>
-      <h1 className="mt-6 text-app-heading">{t("accepted", { name: link.owner.display_name })}</h1>
+      <h1 className="mt-6 text-app-heading text-balance">{t("accepted", { name: link.owner.display_name })}</h1>
       <p className="text-lg text-text-muted">{t("emailComing")}</p>
       {!app ? <ButtonLink href="/login">{t("connect")}</ButtonLink> : !matching ? (
         <>
@@ -30,13 +41,11 @@ async function Content() {
           <SignOutForm outlined />
         </>
       ) : linked ? (
-        <PushSetup publicKey={process.env.VAPID_PUBLIC_KEY} hasPush={await app.store.hasPush()} next="/" />
+        <PushSetup publicKey={subscriptionPublicKey(app.test)} next="/" alternative={continueWithEmail} />
       ) : (
         <PublicLinkForm action={linkConfirmedPerson} label={t("confirm")} />
       )}
-      <form action={finishConnecting} className="flex flex-col">
-        <Button type="submit" variant="secondary">{t("skip")}</Button>
-      </form>
+      {!linked && continueWithEmail}
     </PublicLinkFrame>
   );
 }

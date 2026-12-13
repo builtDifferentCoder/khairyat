@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runNotificationTick } from "@/lib/notifications/deliver";
 import { readLink } from "@/lib/notifications/links";
+import { subscriptionPublicKey } from "@/lib/notifications/vapid";
 
 const { push, email } = vi.hoisted(() => ({ push: vi.fn(), email: vi.fn() }));
 vi.mock("@/lib/notifications/push", () => ({ pushChannel: () => ({ send: push }) }));
@@ -59,8 +60,9 @@ describe("notification tick", () => {
     vi.stubEnv("ALERT_SIGNING_SECRET", secret);
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://khairyat.example.test");
     vi.stubEnv("RESEND_API_KEY", "fake");
-    vi.stubEnv("VAPID_PUBLIC_KEY", "fake");
-    vi.stubEnv("VAPID_PRIVATE_KEY", "fake");
+    vi.stubEnv("NEXT_PUBLIC_VAPID_PUBLIC_KEY", "");
+    vi.stubEnv("VAPID_PUBLIC_KEY", subscriptionPublicKey(true));
+    vi.stubEnv("VAPID_PRIVATE_KEY", Buffer.from([...Array(31).fill(0), 1]).toString("base64url"));
     vi.stubEnv("VAPID_SUBJECT", "mailto:hello@example.test");
   });
   afterEach(() => vi.unstubAllEnvs());
