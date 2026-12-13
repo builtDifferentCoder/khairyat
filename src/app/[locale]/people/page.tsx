@@ -22,7 +22,7 @@ async function Content() {
         <p className="mt-2 text-text-muted">{t("checkin.people.intro")}</p>
       </div>
       {people.length ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="grid gap-3 md:grid-cols-2">
           {people.map((person) => (
             <li key={person.id}>
               <PeopleActions id={person.id} name={person.name} resend={person.status !== "accepted"}>
@@ -46,7 +46,7 @@ async function Content() {
         </ul>
       ) : <Card><p>{t("checkin.people.empty")}</p></Card>}
       {hasRoom && <ButtonLink variant="secondary" href="/people/add"><Plus className="size-5" aria-hidden="true" />{t("checkin.people.add")}</ButtonLink>}
-      {pending && <p className="mt-auto rounded-notification bg-bg-warm p-4 text-sm">{t("checkin.people.pending", { name: pending.name })}</p>}
+      {pending && <p className="mt-auto rounded-notification bg-bg-warm p-4 text-sm md:mt-0 md:self-start md:bg-surface">{t("checkin.people.pending", { name: pending.name })}</p>}
     </AppFrame>
   );
 }

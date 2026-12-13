@@ -30,8 +30,9 @@ test("signs in, sets the schedule, adds their first person and checks in", async
   await page.reload();
   await expect(page.getByRole("heading", { name: "Nice. You're alive." })).toBeVisible();
   await page.getByRole("link", { name: "My people", exact: true }).click();
-  await expect(page.getByText("Zara", { exact: true })).toBeVisible();
-  await expect(page.getByText("Waiting", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/people$/);
+  await expect(page.getByText("Zara", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Waiting", { exact: true }).filter({ visible: true })).toBeVisible();
 });
 
 test("pauses and resumes a check-in without creating a second row", async ({ page, context, baseURL }, info) => {
@@ -47,6 +48,28 @@ test("pauses and resumes a check-in without creating a second row", async ({ pag
   await page.getByRole("button", { name: "Resume check-ins" }).click();
   await page.getByRole("link", { name: "Today", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Still alive?" })).toBeVisible();
+});
+
+test("shows the sidebar at desktop widths and all four tabs on a phone", async ({ page, context, baseURL }, info) => {
+  await signIn(context, baseURL, freshEmail(info, "audit-today"));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/today");
+  const navigation = page.getByRole("navigation", { name: "App" });
+  await expect(navigation.getByRole("link")).toHaveCount(4);
+  await expect(page.getByRole("complementary").getByRole("link", { name: "Khairyat" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My people" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Looking out for" })).toBeVisible();
+  const content = await page.locator("[data-app-content]").boundingBox();
+  expect(content?.width).toBeGreaterThanOrEqual(1440 * 0.7);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("complementary")).toHaveCount(0);
+  await expect(navigation.getByRole("link")).toHaveCount(4);
+  await navigation.getByRole("link", { name: "Looking out for" }).click();
+  await expect(page).toHaveURL(/\/looking-out-for$/);
+  await expect(page.getByRole("heading", { name: "Looking out for" })).toBeVisible();
+  await expect(navigation.getByRole("link", { name: "Looking out for" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByText("When you accept someone’s invitation, you’ll see their check-ins here.").filter({ visible: true })).toBeVisible();
 });
 
 test("gives people a recovery path when browser notifications are blocked", async ({ page, context, baseURL }) => {
@@ -114,7 +137,7 @@ for (const theme of THEMES) {
     await expect(page.getByRole("heading", { name: "Still alive?" })).toBeVisible();
     await settle(page);
     await expectNoSeriousA11yViolations(page);
-    await expect(page).toHaveScreenshot(`today-${theme}.png`, { fullPage: true, maxDiffPixelRatio: 0.01 });
+    await expect.soft(page).toHaveScreenshot(`today-${theme}.png`, { fullPage: true, maxDiffPixelRatio: 0.01 });
 
     await context.grantPermissions(["notifications"]);
     await signIn(context, baseURL, `audit-today-done-${theme}-${info.project.name}@example.test`);

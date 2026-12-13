@@ -253,6 +253,11 @@
   --spacing-pressed: 2px;
   --spacing-mark-inset: -3px;
   --spacing-app: 560px;
+  --spacing-dashboard: 1120px;
+  --spacing-app-sidebar: 248px;
+  --spacing-app-rail: 80px;
+  --spacing-dashboard-sun: 220px;
+  --spacing-dashboard-yep: 168px;
   --spacing-touch: 44px;
   --spacing-app-sun: 270px;
   --spacing-yep: 210px;
@@ -282,6 +287,7 @@
   --container-text: 720px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
   --motion-fast: 120ms;
   --motion-base: 200ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
