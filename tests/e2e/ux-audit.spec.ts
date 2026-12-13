@@ -133,7 +133,8 @@ for (const route of routes) for (const theme of THEMES) for (const width of view
       }
     }
     if (alertRoutes.includes(route)) {
-      await seedLinkReview(context, baseURL, `${route.slice(1).replace(/[^a-z0-9-]/g, "-")}-${theme}-${width}`, route.startsWith("/connect"));
+      const prefix = route === "/connect?review=push" ? "linked-" : "";
+      await seedLinkReview(context, baseURL, `${prefix}${route.slice(1).replace(/[^a-z0-9-]/g, "-")}-${theme}-${width}`, route.startsWith("/connect"));
       if (route === "/connect?review=push") await signIn(context, baseURL, "sara@example.test");
     }
     if (adminRoutes.includes(route)) await signIn(context, baseURL, "owner-admin@example.test");
@@ -156,9 +157,8 @@ for (const route of routes) for (const theme of THEMES) for (const width of view
       await expect(page.getByRole("heading", { name: "Notifications are blocked for khairyat.com." })).toBeVisible();
     }
     if (route === "/connect?review=push") {
-      await page.getByRole("button", { name: "Link this account" }).click();
       await expect(page.getByRole("button", { name: "Turn on notifications" })).toBeVisible();
-      await settle(page);
+      await expect(page).toHaveTitle("Get alerts as notifications");
     }
     if (route === "/settings?review=phone") await page.getByText("Account and email", { exact: true }).click();
     if (route.endsWith("?review=delete")) await page.locator("summary").filter({ hasText: "Delete user" }).click();

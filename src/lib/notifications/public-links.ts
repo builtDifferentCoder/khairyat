@@ -22,7 +22,11 @@ async function demoContext() {
   const name = (await cookies()).get("khairyat-e2e-links")?.value;
   if (!name || !/^[a-z0-9-]{1,128}$/.test(name)) return null;
   const map = (fixtures.khairyatLinkTests ??= new Map());
-  if (!map.has(name)) map.set(name, { invitation: name.startsWith("accepted-") ? "accepted" : "invited", resolved: false, linked: false });
+  if (!map.has(name)) map.set(name, {
+    invitation: name.startsWith("accepted-") ? "accepted" : "invited",
+    resolved: false,
+    linked: name.startsWith("accepted-linked-"),
+  });
   return map.get(name)!;
 }
 

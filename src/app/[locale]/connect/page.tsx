@@ -13,8 +13,13 @@ import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { getAppContext } from "@/lib/checkin/store";
 import { getConnectionInvite } from "@/lib/notifications/public-links";
 import { subscriptionPublicKey } from "@/lib/notifications/vapid";
+import messages from "../../../../messages/en.json";
 
-export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "same-origin" };
+export const metadata: Metadata = {
+  title: messages.alerts.invite.connect,
+  robots: { index: false, follow: false },
+  referrer: "same-origin",
+};
 
 async function Content() {
   const [link, t, app] = await Promise.all([getConnectionInvite(), getTranslations("alerts.invite"), getAppContext()]);
