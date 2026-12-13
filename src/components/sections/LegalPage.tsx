@@ -24,7 +24,7 @@ export async function LegalPage({ kind }: { kind: keyof typeof sections }) {
       <FoundationHeader />
       <main id="main">
         <Container className="py-10 md:py-16">
-          <article className="mx-auto flex max-w-closing flex-col gap-6">
+          <article className="legal-copy mx-auto flex max-w-closing flex-col gap-6">
             <h1 className="text-app-title tracking-heading md:text-page">{t(`${kind}.title`)}</h1>
             <p className="text-lg text-text-muted">{t(`${kind}.intro`)}</p>
             {sections[kind].map((section) => (

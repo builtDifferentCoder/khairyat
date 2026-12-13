@@ -70,13 +70,21 @@
     }
   }
 
-  :is(a[href], button:not(:disabled), summary, [data-interactive]):hover {
+  :is(a[href], button:not(:disabled), [role="button"], summary, [data-interactive]):hover {
     filter: brightness(0.93);
-    text-decoration-line: underline;
   }
 
-  :is(a[href], button:not(:disabled), summary, [data-interactive]):active {
+  :is(a[href], button:not(:disabled), [role="button"], summary, [data-interactive]):active {
     filter: brightness(0.88);
+  }
+
+  :is(a[href], button, [role="button"], summary, .app-button) {
+    text-decoration-line: none;
+  }
+
+  a[href]:not(.app-button, [role="button"]):is(:hover, :focus-visible),
+  .legal-copy p a[href]:not(.app-button, [role="button"]) {
+    text-decoration-line: underline;
   }
 
   :focus-visible {

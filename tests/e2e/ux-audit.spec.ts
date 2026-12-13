@@ -12,11 +12,12 @@ const adminUserRoute = "/admin/users/6c4617b9-4906-4cbb-b301-000000000001";
 const adminRoutes = ["/admin?review=overview", "/admin/users", adminUserRoute, adminUserRoute + "?review=delete", "/admin/roles"];
 const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes, ...alertRoutes, "/admin", ...adminRoutes];
 const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
-const controls = 'a[href],button,[role="button"],[role="switch"],[role="tab"],[role="radio"],summary,label[for],select,input:not([type="hidden"]),[onclick],[data-interactive]';
-const hoverables = 'a[href],button:not(:disabled),summary,[data-interactive]';
+const buttons = 'button,[role="button"],.app-button,summary';
+const controls = `a[href],${buttons},[role="switch"],[role="tab"],[role="radio"],label[for],select,input:not([type="hidden"]),[onclick],[data-interactive]`;
+const hoverables = `a[href],:is(${buttons}):not(:disabled,[aria-disabled="true"]),[data-interactive]`;
 
 async function auditLayout(page: Page, width: number) {
-  const findings = await page.evaluate(({ controls, width }) => {
+  const findings = await page.evaluate(({ buttons, controls, width }) => {
     const failures: string[] = [];
     const show = (node: HTMLElement) => {
       const style = getComputedStyle(node);
@@ -38,10 +39,12 @@ async function auditLayout(page: Page, width: number) {
     for (const [index, node] of visible.entries()) {
       const label = describe(node);
       const box = node.getBoundingClientRect();
+      const css = getComputedStyle(node);
       const disabled = node.matches(':disabled, [aria-disabled="true"], label:has(+ :disabled)');
       const textInput = node.matches('input:not([type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"])');
       const expectedCursor = disabled ? "not-allowed" : textInput ? null : "pointer";
-      if (expectedCursor && getComputedStyle(node).cursor !== expectedCursor) failures.push(`Expected ${expectedCursor} cursor: ${label}`);
+      if (expectedCursor && css.cursor !== expectedCursor) failures.push(`Expected ${expectedCursor} cursor: ${label}`);
+      if (node.matches(buttons) && css.textDecorationLine !== "none") failures.push(`Underlined button at rest: ${label}`);
       if (width <= 768 && (box.width < 44 || box.height < 44)) failures.push(`Small target: ${label} (${box.width}×${box.height})`);
       if (box.left < -1 || box.right > innerWidth + 1) failures.push(`Off-screen horizontally: ${label}`);
       for (const other of visible.slice(index + 1)) {
@@ -54,7 +57,7 @@ async function auditLayout(page: Page, width: number) {
       }
     }
     return failures;
-  }, { controls, width });
+  }, { buttons, controls, width });
   expect(findings).toEqual([]);
 }
 
@@ -72,7 +75,7 @@ async function auditFocus(page: Page) {
   const seen = new Set<number>();
   for (let step = 0; step < unfocused; step += 1) {
     await page.keyboard.press("Tab");
-    const focus = await page.evaluate(() => {
+    const focus = await page.evaluate((buttons) => {
       const element = document.activeElement;
       if (!element || element === document.body) return null;
       const css = getComputedStyle(element);
@@ -85,11 +88,15 @@ async function auditFocus(page: Page) {
         css.getPropertyValue("box-shadow") !== "none") &&
         Boolean(audit.auditFocusStyles && audit.auditFocusDescribe &&
           audit.auditFocusStyles.get(element) !== audit.auditFocusDescribe(element));
-      return { id, ring, name: element.getAttribute("aria-label") || element.textContent?.trim().slice(0, 80) || element.tagName };
-    });
+      return {
+        id, ring, name: element.getAttribute("aria-label") || element.textContent?.trim().slice(0, 80) || element.tagName,
+        buttonDecoration: element.matches(buttons) ? css.textDecorationLine : "none",
+      };
+    }, buttons);
     if (!focus || seen.has(focus.id)) break;
     seen.add(focus.id);
     expect(focus.ring, `Missing keyboard focus ring on ${focus.name}`).toBe(true);
+    expect(focus.buttonDecoration, `Underlined button on focus: ${focus.name}`).toBe("none");
   }
   expect(seen.size).toBeGreaterThan(0);
 }
@@ -99,18 +106,24 @@ async function auditHover(page: Page) {
   for (const target of candidates) {
     const box = await target.boundingBox();
     if (!box || box.width <= 1 || box.height <= 1) continue;
-    const styles = () => target.evaluate((node) => {
+    const styles = () => target.evaluate((node, buttons) => {
       const c = getComputedStyle(node);
-      return [c.color, c.backgroundColor, c.borderColor, c.filter, c.textDecorationLine, c.transform, c.opacity];
-    });
+      return {
+        treatment: [c.color, c.backgroundColor, c.borderColor, c.filter, c.textDecorationLine, c.transform, c.opacity],
+        buttonDecoration: node.matches(buttons) ? c.textDecorationLine : "none",
+      };
+    }, buttons);
     await page.mouse.move(0, 0);
     const before = await styles();
     await target.hover();
-    expect(await styles(), `Missing hover treatment on ${(await target.innerText()).slice(0, 80)}`).not.toEqual(before);
     const hovered = await styles();
+    expect(hovered.treatment, `Missing hover treatment on ${(await target.innerText()).slice(0, 80)}`).not.toEqual(before.treatment);
+    expect(hovered.buttonDecoration, "Underlined button on hover").toBe("none");
     await page.mouse.down();
     try {
-      expect(await styles(), "Missing active treatment").not.toEqual(hovered);
+      const active = await styles();
+      expect(active.treatment, "Missing active treatment").not.toEqual(hovered.treatment);
+      expect(active.buttonDecoration, "Underlined button while pressed").toBe("none");
     } finally {
       await page.mouse.move(0, 0);
       await page.mouse.up();
