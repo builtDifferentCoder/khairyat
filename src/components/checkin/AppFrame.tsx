@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AppTabs, type AppTab } from "@/components/ui/AppTabs";
 import { Logo } from "@/components/ui/Logo";
-import { SunIllustration } from "@/components/ui/SunIllustration";
+import { BrandIcon } from "@/components/ui/Wordmark";
 import { Link } from "@/i18n/navigation";
 import { getWatchList } from "@/lib/checkin/store";
 import { cn } from "@/lib/cn";
@@ -21,7 +21,7 @@ export async function AppFrame({ active, warm, children }: {
     <div className={cn("flex min-h-dvh flex-col md:flex-row md:bg-bg-warm", warm && "bg-bg-warm")}>
       <aside className="hidden shrink-0 flex-col gap-5 border-e border-border bg-surface px-3 py-6 md:flex md:w-app-rail lg:w-app-sidebar lg:px-4">
         <Link href="/today" aria-label={t("brand")} className="app-button flex min-h-control items-center justify-center rounded-control px-2 lg:justify-start">
-          <SunIllustration className="size-8 lg:hidden" />
+          <BrandIcon className="lg:hidden" />
           <span className="hidden lg:inline-flex"><Logo /></span>
         </Link>
         <AppTabs sidebar active={active} links={links} attention={attention} />

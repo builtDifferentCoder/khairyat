@@ -7,7 +7,7 @@ import { AdminOverview } from "@/components/admin/AdminOverview";
 import { AppSkeleton } from "@/components/checkin/AppSkeleton";
 import { FoundationHeader } from "@/components/sections/FoundationHeader";
 import { LoginForm, LoginNotices } from "@/components/sections/LoginForm";
-import { SunIllustration } from "@/components/ui/SunIllustration";
+import { BrandIcon } from "@/components/ui/Wordmark";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { getOverview } from "@/lib/admin/data";
 import { getAdminContext, syncEnvironmentOwner } from "@/lib/auth/admin";
@@ -22,7 +22,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/[locale]/ad
       <>
         <FoundationHeader />
         <main id="main" className="mx-auto flex max-w-app flex-col gap-6 px-6 py-10 md:py-16">
-          <SunIllustration className="size-16" />
+          <BrandIcon className="size-16" />
           <LoginForm title={t("title")} lead={t("intro")} googleHref="/auth/google?intent=admin"
             action={sendAdminMagicLink}
             notices={<LoginNotices urlError={LOGIN_ERRORS.find((value) => value === error) ?? null} deleted={false} />} />

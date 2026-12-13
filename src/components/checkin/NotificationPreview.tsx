@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { SunIllustration } from "@/components/ui/SunIllustration";
+import { BrandIcon } from "@/components/ui/Wordmark";
 import { cn } from "@/lib/cn";
 
 export async function NotificationPreview({ className, inverse }: { className?: string; inverse?: boolean }) {
@@ -7,9 +7,7 @@ export async function NotificationPreview({ className, inverse }: { className?: 
   return (
     <div className={cn("flex min-w-0 items-start gap-3 rounded-notification p-4 text-sm",
       inverse ? "bg-plum text-on-plum" : "bg-surface text-text", className)}>
-      <span className={cn("grid size-10 shrink-0 place-items-center rounded-tile", inverse ? "bg-plum-raised" : "bg-plum")}>
-        <SunIllustration className="size-5" />
-      </span>
+      <BrandIcon className="size-10" />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
           <strong>{t("nav.brand")}</strong>

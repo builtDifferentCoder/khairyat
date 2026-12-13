@@ -19,18 +19,23 @@ export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title,
   description,
-  // The share image lives at /opengraph-image (outside the locale segment), so link it explicitly.
   openGraph: {
     type: "website",
     siteName: title,
     title,
     description,
     locale: DEFAULT_LOCALE,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: ogAlt }],
+    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: ogAlt }],
   },
-  twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", title, description, images: [{ url: "/twitter-image.png", alt: ogAlt }] },
   manifest: "/manifest.webmanifest",
-  icons: { icon: [{ url: "/icon", type: "image/png", sizes: "64x64" }], apple: [{ url: "/api/pwa-icon/192", sizes: "192x192" }] },
+  icons: {
+    icon: [
+      { url: "/brand/khairyat-icon-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
+    ],
+    apple: [{ url: "/brand/khairyat-icon-180.png", type: "image/png", sizes: "180x180" }],
+  },
 };
 
 export default function LocaleLayout({ children }: LayoutProps<"/[locale]">) {

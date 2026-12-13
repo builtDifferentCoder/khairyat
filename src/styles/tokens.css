@@ -20,7 +20,8 @@
   --k-coral-press: #D94E24;
   --k-coral-text: #E9562B;
   --k-sun: #FFC547;
-  --k-sun-shade: #FF9A3D;
+  --k-brand-ink: #2B1640;
+  --k-brand-paper: #FFFFFF;
   --k-on-bright: #2B1640;
   --k-plum: #2B1640;
   --k-plum-raised: #3A2252;
@@ -54,7 +55,8 @@
   --k-coral-press: #B8401C;
   --k-coral-text: #FF7A52;
   --k-sun: #FFC547;
-  --k-sun-shade: #FF9A3D;
+  --k-brand-ink: #FFFFFF;
+  --k-brand-paper: #2B1640;
   --k-on-bright: #2B1640;
   --k-plum: #2E1B42;
   --k-plum-raised: #432863;
@@ -89,7 +91,8 @@
     --k-coral-press: #B8401C;
     --k-coral-text: #FF7A52;
     --k-sun: #FFC547;
-    --k-sun-shade: #FF9A3D;
+    --k-brand-ink: #FFFFFF;
+    --k-brand-paper: #2B1640;
     --k-on-bright: #2B1640;
     --k-plum: #2E1B42;
     --k-plum-raised: #432863;
@@ -126,7 +129,8 @@
   --color-coral-press: var(--k-coral-press);
   --color-coral-text: var(--k-coral-text);
   --color-sun: var(--k-sun);
-  --color-sun-shade: var(--k-sun-shade);
+  --color-brand-ink: var(--k-brand-ink);
+  --color-brand-paper: var(--k-brand-paper);
   --color-on-bright: var(--k-on-bright);
   --color-plum: var(--k-plum);
   --color-plum-raised: var(--k-plum-raised);
@@ -145,7 +149,7 @@
   --color-notification-shadow: var(--k-notification-shadow);
   --color-notification-border: var(--k-notification-border);
   --color-active-tab: var(--k-active-tab);
-  --shadow-ledge: 0 var(--ledge-depth, var(--spacing-sun-cut)) 0 var(--k-coral-press);
+  --shadow-ledge: 0 var(--ledge-depth, var(--spacing-button-ledge)) 0 var(--k-coral-press);
   --shadow-notification: 0 16px 40px var(--k-notification-shadow);
 }
 @theme static {
@@ -228,8 +232,7 @@
   --spacing-hero-phone: 300px;
   --spacing-hero-phone-height: 470px;
   --spacing-hero-notification: 326px;
-  --spacing-sun-mark: 30px;
-  --spacing-sun-cut: 6px;
+  --spacing-button-ledge: 6px;
   --spacing-hero-notification-icon: 42px;
   --spacing-plan-card: 380px;
   --spacing-timeline-time: 70px;
@@ -242,7 +245,6 @@
   --spacing-hero-text-gap: 26px;
   --spacing-hero-cta-gap: 34px;
   --spacing-hero-small-gap: 22px;
-  --spacing-space-10px: 10px;
   --spacing-space-18px: 18px;
   --spacing-space-14px: 14px;
   --spacing-space-30px: 30px;
@@ -251,7 +253,6 @@
   --spacing-hero-art-mobile: 510px;
   --spacing-hero-sun-mobile: 330px;
   --spacing-pressed: 2px;
-  --spacing-mark-inset: -3px;
   --spacing-app: 560px;
   --spacing-dashboard: 1120px;
   --spacing-app-sidebar: 248px;

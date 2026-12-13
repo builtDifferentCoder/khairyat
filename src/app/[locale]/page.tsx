@@ -83,7 +83,7 @@ async function Hero() {
           <div className="website-hero-phone relative flex flex-col gap-4 rounded-block bg-bg-warm p-4">
             <Logo className="text-lg" />
             <div>
-              <p className="text-sm text-text-muted">{t("checkin.today.greeting", { name: t("website.hero.previewName") })}</p>
+              <p className="text-sm text-text-muted">{t("checkin.today.greetingMorning", { name: t("website.hero.previewName") })}</p>
               <p className="font-display text-2xl font-heavy">{t("checkin.today.heading")}</p>
             </div>
             <div className="website-phone-sun mx-auto grid aspect-square place-items-center rounded-full bg-sun">

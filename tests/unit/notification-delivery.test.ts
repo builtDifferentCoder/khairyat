@@ -86,6 +86,7 @@ describe("notification tick", () => {
       idempotencyKey: alert.delivery_key, body: expect.stringContaining("Khairyat is not an emergency service."),
       html: expect.stringContaining("/unsubscribe/"),
     }));
+    expect(email.mock.calls[0]?.[1].html).toContain('src="https://khairyat.com/brand/khairyat-logo-wordmark-plum.png"');
     expect(enqueue).toHaveBeenCalledWith("notification_jobs",
       expect.objectContaining({ delivery_key: alert.delivery_key + ":push", person_id: contact, checkin_id: checkin }),
       { onConflict: "delivery_key", ignoreDuplicates: true });

@@ -33,7 +33,7 @@ Warm, friendly, a little cheeky, kind underneath. A sunny morning. Big rounded s
 | `coral` | #FF6A3D | #FF6A3D | primary buttons, the Yep button. Text on coral = `on-bright` |
 | `coral-press` | #D94E24 | #B8401C | the ledge under primary buttons |
 | `coral-text` | #E9562B | #FF7A52 | active tab, coral words in headings ≥ 32px |
-| `sun` | #FFC547 | #FFC547 | sun circles, logo, donate button. Text on sun = `on-bright` |
+| `sun` | #FFC547 | #FFC547 | sun illustrations, monogram dot, donate button. Text on sun = `on-bright` |
 | `on-bright` | #2B1640 | #2B1640 | text on coral, sun, ok. Never white on these. |
 | `plum` | #2B1640 | #2E1B42 | dark cards (donate card, lock screen preview) with white text |
 | `ok` / `ok-soft` / `ok-text` | #3CCB7F / #E8F7EE / #1B7A4A | #3CCB7F / #173A28 / #7BE3A8 | checked in, accepted, streak |
@@ -52,7 +52,13 @@ Warm, friendly, a little cheeky, kind underneath. A sunny morning. Big rounded s
 - Radii: buttons 18px, inputs 14px, chips 999px, cards 22–24px, big blocks 32–40px, the Yep button a full circle.
 - Shadows: only (1) the primary/Yep ledge `0 6px 0 coral-press` (10px on the Yep button) and (2) floating preview cards on the website hero and welcome screen. No other shadows. No gradients, glows, blur or glass.
 - Icons: lucide-react, 2.2–2.5px stroke, round caps. No emoji anywhere.
-- Logo: lowercase "khairyat" in Nunito 900 next to a small sun (yellow circle with an orange inner shadow).
+
+## Logo
+
+- The live header and sidebar use the inline k monogram from `design/khairyat-brand/logo/khairyat-icon.svg` beside lowercase `khairyat` set as real text in Outfit 800, loaded with `next/font`. Match the spacing and proportions of `khairyat-logo-wordmark-plum.png`. The compact sidebar shows the monogram alone.
+- In light mode the word and square are plum `#2B1640` and the k is white. In dark mode the word and square are white and the k is plum. The yellow dot stays `#FFC547` in both modes.
+- Serve the 32px PNG and SVG as favicons and the 180px PNG as the Apple touch icon. The install manifest uses 192px and 512px icons and a padded 512px maskable icon. Push uses the 192px icon and a white k on a transparent Android badge.
+- Use `link-preview-og-1200x630.png` for Open Graph and Twitter previews, with alt text "Khairyat: Still alive? Prove it. Once a day." Use `https://khairyat.com/brand/khairyat-logo-wordmark-plum.png` in app email headers.
 
 ## App layout (signed in)
 
