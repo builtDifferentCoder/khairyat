@@ -6,7 +6,7 @@ import { Check } from "lucide-react";
 import { AppFrame } from "@/components/checkin/AppFrame";
 import { CheckInButton } from "@/components/checkin/CheckInButton";
 import { DonateCard } from "@/components/checkin/DonateCard";
-import { LookingOutEmpty } from "@/components/checkin/LookingOutEmpty";
+import { LookingOutList } from "@/components/checkin/LookingOutList";
 import { PushWarning } from "@/components/checkin/PushWarning";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
@@ -15,6 +15,7 @@ import { Card } from "@/components/ui/Card";
 import { TextLink } from "@/components/ui/TextLink";
 import { dayShift, displayTime, scheduleForDay, streak } from "@/lib/checkin/schedule";
 import { requireProfile } from "@/lib/checkin/session";
+import { getWatchList } from "@/lib/checkin/store";
 import type { Checkin, Person } from "@/lib/checkin/types";
 
 async function Week({ day, history }: { day: string; history: Checkin[] }) {
@@ -80,8 +81,8 @@ async function DashboardPeople({ people }: { people: Person[] }) {
 
 async function Content() {
   const [app, t, tabs] = await Promise.all([requireProfile(), getTranslations("checkin"), getTranslations("tabs")]);
-  const [today, history, people, push] = await Promise.all([
-    app.store.today(), app.store.history(365), app.store.people(), app.store.hasPush(),
+  const [today, history, people, push, watched] = await Promise.all([
+    app.store.today(), app.store.history(365), app.store.people(), app.store.hasPush(), getWatchList(),
   ]);
   const rows = [today, ...history.filter(({ id }) => id !== today.id)];
   const count = streak(rows, today.local_date);
@@ -156,9 +157,7 @@ async function Content() {
             <h2 className="text-2xl">{tabs("lookingOut")}</h2>
             <p className="text-sm text-text-muted">{t("lookingOut.intro")}</p>
           </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <div className="md:col-span-2 lg:col-span-3"><LookingOutEmpty /></div>
-          </div>
+          <LookingOutList entries={watched} timezone={app.profile.timezone} dashboard />
         </section>
       </div>
       {done && <div className="mt-auto lg:hidden"><DonateCard /></div>}

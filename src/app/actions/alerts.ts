@@ -13,7 +13,7 @@ export async function answerInvite(token: string, _state: LinkResult, data: Form
   const operation = data.get("operation");
   if (operation !== "accepted" && operation !== "declined") return { status: "error" };
   try {
-    const invite = await getInvitation(token);
+    const [invite, session] = await Promise.all([getInvitation(token), getSession()]);
     if (!invite) return { status: "error" };
     const now = Date.now();
     const connection = operation === "accepted" && (invite.test ? "review" : signLink({
@@ -21,9 +21,12 @@ export async function answerInvite(token: string, _state: LinkResult, data: Form
     }, process.env.ALERT_SIGNING_SECRET ?? ""));
     if (invite.test) invite.test.invitation = operation;
     else if (invite.db) {
+      const canLink = operation === "accepted" && session?.user.emailVerified &&
+        session.user.email === invite.person.email.toLowerCase() && session.user.id !== invite.person.owner_id;
       const { data: updated, error } = await invite.db.from("people").update({
         status: operation, invite_token_hash: null,
         accepted_at: operation === "accepted" ? new Date(now).toISOString() : null,
+        contact_user_id: canLink ? session.user.id : null,
       }).eq("id", invite.person.id).eq("status", "invited").eq("invite_token_hash", hashLink(token))
         .select("id").maybeSingle();
       if (error || !updated) return { status: "error" };

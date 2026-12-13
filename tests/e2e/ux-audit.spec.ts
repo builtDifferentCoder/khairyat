@@ -4,7 +4,9 @@ import { expectNoSeriousA11yViolations, seedLinkReview, settle, signIn, stabiliz
 const viewportWidths = [320, 375, 390, 768, 1024, 1440];
 const appLayoutRoutes = [
   "/today", "/today?review=done", "/today?review=paused", "/today?review=missed",
-  "/people", "/people/add", "/looking-out-for", "/settings", "/settings?review=phone",
+  "/today?review=watching", "/people", "/people?review=watching", "/people/add",
+  "/looking-out-for", "/looking-out-for?review=watching", "/looking-out-for?review=reached",
+  "/settings", "/settings?review=phone", "/settings?review=watching",
 ];
 const appRoutes = [
   "/setup/time", "/setup/notifications", "/setup/notifications?from=today", "/setup/person", ...appLayoutRoutes,

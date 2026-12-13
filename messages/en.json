@@ -63,7 +63,7 @@
     "today": "Today",
     "people": "My people",
     "lookingOut": "Looking out for",
-    "lookingOutAttention": "Looking out for, {count, plural, one {# check-in needs attention} other {# check-ins need attention}}",
+    "lookingOutAttention": "{count, plural, one {# check-in needs attention} other {# check-ins need attention}}",
     "settings": "Settings"
   },
   "dev": {
@@ -204,7 +204,25 @@
     },
     "lookingOut": {
       "intro": "People who added you. Times shown in your time.",
-      "empty": "When you accept someone’s invitation, you’ll see their check-ins here."
+      "empty": "When you accept someone’s invitation, you’ll see their check-ins here.",
+      "requests": "New requests",
+      "request": "{name} wants you as one of their people.",
+      "accept": "Accept",
+      "decline": "Decline",
+      "checked": "Checked in",
+      "checkedAt": "Checked in at {time}",
+      "waiting": "Waiting",
+      "waitingUntil": "Asked at {asked}, has until {until}",
+      "missed": "Missed",
+      "missedAt": "No check-in by {time}",
+      "paused": "Paused",
+      "notAsked": "Not asked yet",
+      "otherZone": "{local} ({time} {zone})",
+      "call": "Call {name}",
+      "reach": "I've reached them",
+      "reached": "Someone reached them.",
+      "requestError": "We couldn't answer this request. Refresh to see if it's still open.",
+      "reachError": "We couldn't record that you reached them. Refresh to check their status, then try again."
     },
     "settings": {
       "pause": "Pause check-ins",

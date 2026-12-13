@@ -2,7 +2,7 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { type NextRequest, NextResponse } from "next/server";
 import { chosenLocale, pageUrl } from "@/lib/auth/redirects";
 import { TEST_USER_COOKIE, testAuthEnabled, testUserFromCookie } from "@/lib/auth/test-mode";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { CONNECT_COOKIE, readLink } from "@/lib/notifications/links";
 import { ADMIN_INTENT_COOKIE } from "@/lib/auth/admin";
 
@@ -37,5 +37,8 @@ export async function GET(request: NextRequest) {
     : tokenHash && type && OTP_TYPES.includes(type) ? await supabase.auth.verifyOtp({ type, token_hash: tokenHash })
       : null;
   if (!result || result.error || !result.data.session || !result.data.user?.email) return toLogin("link");
+  if (result.data.user.email_confirmed_at) {
+    await createSupabaseAdminClient()?.rpc("khairyat_link_verified_contact", { p_viewer: result.data.user.id });
+  }
   return toLanding();
 }

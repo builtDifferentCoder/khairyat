@@ -11,3 +11,7 @@ Browser notification actions depend on the device. Where action buttons are supp
 To check delivery, open **Settings → Notifications** on the device. Select **Turn on notifications**, allow the browser prompt, then select **Send me a test notification**. Check the device’s notification center if no banner appears.
 
 If Khairyat says the notification service isn’t configured, open the Vercel project’s **Settings → Environment Variables** and check that `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are both from the same generated pair. Check `VAPID_SUBJECT` is set to the contact shown by the generator, select **Production** for all three, and redeploy from **Deployments**. Existing valid keys can be kept. If the key pair changes, each device needs to turn notifications on again.
+
+## Looking out for
+
+In the Supabase project, open **SQL Editor** → **New query**. Apply [`20261213000200_looking_out_for.sql`](../supabase/migrations/20261213000200_looking_out_for.sql) after the app and people-delivery migrations. This enables invitation requests and check-in status for verified recipients. People who previously accepted an invitation while signed out link it when they next sign in with the invited address.

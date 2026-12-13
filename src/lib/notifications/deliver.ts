@@ -49,7 +49,7 @@ async function notifyDevices(db: SupabaseClient, user: string, notification: {
   body: string; url?: string; idempotencyKey: string; checkinToken?: string;
 }) {
   const channel = vapidChannel();
-  if (!channel) return false;
+  if (!channel) return "unavailable";
   const subscriptions = dataOrThrow(await db.from("push_subscriptions")
     .select("id,endpoint,auth,p256dh,failed_count").eq("user_id", user)
     .order("last_success_at", { ascending: false, nullsFirst: false }).limit(8)) as Subscription[];
@@ -64,12 +64,20 @@ async function notifyDevices(db: SupabaseClient, user: string, notification: {
       } else {
         await db.from("push_subscriptions").update({ failed_count: failed_count + 1 }).eq("id", id).eq("failed_count", failed_count);
       }
-      return false;
+      return code === 404 || code === 410 ? "unavailable" : "failed";
     }
     await db.from("push_subscriptions").update({ failed_count: 0, last_success_at: new Date().toISOString() }).eq("id", id);
-    return true;
+    return "sent";
   }));
-  return results.some(Boolean);
+  return results.includes("sent") ? "sent" : results.includes("failed") ? "failed" : "unavailable";
+}
+
+async function verifiedRecipient(db: SupabaseClient, contact: Person) {
+  if (!contact.contact_user_id) return null;
+  const { data, error } = await db.auth.admin.getUserById(contact.contact_user_id);
+  if (error && error.code !== "user_not_found") throw error;
+  return data?.user?.email_confirmed_at && data.user.email?.toLowerCase() === contact.email.toLowerCase()
+    ? contact.contact_user_id : null;
 }
 
 async function sendMail(mail: PreparedMail) {
@@ -107,7 +115,7 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
     const body = job.kind === "ask" ? t("checkin.push.message") : t("alerts.push.reminder");
     return await notifyDevices(db, owner.user_id, {
       body, idempotencyKey: key, checkinToken: signPushCheckin(owner.user_id, row.id, signingSecret, nowMs),
-    }) ? sent("push") : failed("push");
+    }) === "sent" ? sent("push") : failed("push");
   }
 
   if (!contact || !job.invite_version && !row) return skipped;
@@ -144,13 +152,26 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
     title = t("alerts.push.headsUp", { name });
     body = t("alerts.missed.body", { name, time: displayTime(row.alert_at, owner.timezone), zone });
     cta = { label: t("alerts.email.alert"), url: new URL("/alert/" + token, siteUrl()).href };
-    if (contact.contact_user_id && await notifyDevices(db, contact.contact_user_id, {
-      body: title, idempotencyKey: key, url: new URL(cta.url).pathname,
-    })) return sent("push");
+    // Lease push separately so retries on either channel can't repeat the other.
+    if (key.endsWith(":push")) {
+      const recipient = await verifiedRecipient(db, contact);
+      if (!recipient) return skipped;
+      const outcome = await notifyDevices(db, recipient, {
+        body: title, idempotencyKey: key, url: new URL(cta.url).pathname,
+      });
+      return outcome === "sent" ? sent("push") : outcome === "failed" ? failed("push") : skipped;
+    }
+    if (contact.contact_user_id) {
+      dataOrThrow(await db.from("notification_jobs").upsert({
+        delivery_key: key + ":push", kind: job.kind, owner_id: job.owner_id, person_id: contact.id,
+        checkin_id: row.id, created_at: job.created_at,
+      }, { onConflict: "delivery_key", ignoreDuplicates: true }));
+    }
   } else {
     title = t("alerts.push.okay", { name });
     body = job.kind === "reached" ? t("alerts.email.reached", { name }) : t("alerts.missed.userConfirmed", { name });
-    if (contact.contact_user_id && await notifyDevices(db, contact.contact_user_id, { body, idempotencyKey: key })) return sent("push");
+    const recipient = await verifiedRecipient(db, contact);
+    if (recipient && await notifyDevices(db, recipient, { body, idempotencyKey: key }) === "sent") return sent("push");
   }
 
   const email = emailNotice(body, unsubscribe, cta);
