@@ -20,7 +20,7 @@ describe("delivery migration in an isolated Postgres database", () => {
       create role authenticated;
       create role service_role;
       create schema auth;
-      create table auth.users (id uuid primary key);
+      create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
       create function auth.uid() returns uuid language sql stable as $$ select null::uuid $$;
     `);
     // Supabase extensions and Vault are deployment-specific. Exercise the unchanged table DDL and the complete app/alerts migrations.
@@ -29,6 +29,7 @@ describe("delivery migration in an isolated Postgres database", () => {
     await db.exec(schema);
     await db.exec(migration("20261212000200_app_checkin_operations"));
     await db.exec(migration("20261212000300_people_delivery"));
+    await db.exec(migration("20261213000200_looking_out_for"));
   }, 30_000);
   afterAll(async () => { await db.close(); });
 
@@ -106,5 +107,48 @@ describe("delivery migration in an isolated Postgres database", () => {
     expect((await jobs()).filter(({ kind }) => kind === "checked-in")).toEqual([{ kind: "checked-in", person_id: sara }]);
     const { rows } = await db.query("select delivery_status, channel from public.alerts where checkin_id = $1", [job.checkin_id]);
     expect(rows).toEqual([{ delivery_status: "sent", channel: "email" }]);
+  });
+
+  it("only returns check-in details and the shared phone to a verified, accepted, linked recipient", async () => {
+    const other = "36baa07a-55d9-4d2c-90ad-b3e166aecfff";
+    await db.query("insert into auth.users values ($1, 'SARA@EXAMPLE.TEST', now()), ($2, 'pending@example.test', now()), ($3, 'bilal@example.test', null)", [sara, pending, other]);
+    await db.query("update public.profiles set shared_phone = '+442079460000' where user_id = $1", [owner]);
+    await db.query("update public.people set invited_at = '2026-03-28T00:00:00Z' where id = $1", [pending]);
+    const time = "2026-03-29T11:01:00Z";
+    await tick(time);
+    const list = async (viewer: string) =>
+      (await db.query("select * from public.khairyat_looking_out_for($1, $2)", [viewer, time])).rows;
+    const link = (viewer: string) => db.query("select public.khairyat_link_verified_contact($1)", [viewer]);
+    expect((await db.query("select has_function_privilege('authenticated', 'public.khairyat_looking_out_for(uuid,timestamptz)', 'execute') as allowed")).rows)
+      .toEqual([{ allowed: false }]);
+    expect(await list(sara)).toEqual([]);
+    await link(pending);
+    expect(await list(pending)).toEqual([{
+      person_id: pending, name: "Ali", request: true, timezone: null, paused: null, checkin_id: null,
+      status: null, asked_at: null, alert_at: null, checked_in_at: null, resolved_at: null, phone: null,
+    }]);
+    await link(other);
+    expect(await list(other)).toEqual([]);
+    await link(sara);
+    expect(await list(sara)).toEqual([expect.objectContaining({ person_id: sara, status: "missed", phone: "+442079460000" })]);
+    await db.query("update public.people set status = 'removed' where id = $1", [sara]);
+    expect(await list(sara)).toEqual([]);
+  });
+
+  it("answers only the viewer's own request and resolves only their accepted check-in", async () => {
+    await db.query("insert into auth.users values ($1, 'pending@example.test', now()), ($2, 'bilal@example.test', now())", [pending, bilal]);
+    const time = "2026-03-29T11:01:00Z";
+    const answer = async (viewer: string, operation: string) =>
+      (await db.query("select public.khairyat_answer_watch_request($1, $2, $3, $4) as result", [viewer, pending, operation, time])).rows;
+    expect(await answer(bilal, "accepted")).toEqual([{ result: false }]);
+    expect(await answer(pending, "accepted")).toEqual([{ result: true }]);
+    expect(await answer(pending, "declined")).toEqual([{ result: false }]);
+    await tick(time);
+    const { rows: [row] } = await db.query<{ id: string }>("select id from public.checkins where user_id = $1", [owner]);
+    const reach = async (viewer: string) =>
+      (await db.query("select public.khairyat_resolve_watch_alert($1, $2, $3, $4) as result", [viewer, pending, row.id, time])).rows;
+    expect(await reach(bilal)).toEqual([{ result: false }]);
+    expect(await reach(pending)).toEqual([{ result: true }]);
+    expect(await reach(pending)).toEqual([{ result: false }]);
   });
 });

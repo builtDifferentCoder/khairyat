@@ -7,7 +7,7 @@ import { getSession } from "@/lib/auth/session";
 import { testAuthEnabled, testNow } from "@/lib/auth/test-mode";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { localDay, scheduleForDay } from "./schedule";
-import type { Checkin, Person, Profile, ProfileChanges } from "./types";
+import type { Checkin, Person, Profile, ProfileChanges, WatchEntry } from "./types";
 
 type NewPerson = Pick<Person, "email" | "name" | "relationship">;
 type Delivery = { person_id: string; sent_at: string };
@@ -23,6 +23,9 @@ type Store = {
   people(): Promise<Person[]>;
   addPerson(person: NewPerson): Promise<void>;
   changeInvite(id: string, operation: "resend" | "remove"): Promise<boolean>;
+  watchList(): Promise<WatchEntry[]>;
+  answerWatchRequest(id: string, answer: "accepted" | "declined"): Promise<boolean>;
+  resolveWatchAlert(id: string, checkinId: string): Promise<boolean>;
   hasPush(): Promise<boolean>;
   subscribe(subscription: Subscription): Promise<void>;
   pushSubscription(endpoint: string): Promise<Omit<Subscription, "userAgent"> | null>;
@@ -71,12 +74,28 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
     },
     async changeInvite(id, operation) {
       const update = operation === "remove"
-        ? { status: "removed", invite_token_hash: null }
+        ? { status: "removed", invite_token_hash: null, contact_user_id: null }
         : { status: "invited", invite_token_hash: null, invited_at: nowIso };
       let query = db.from("people").update(update).eq("owner_id", user).eq("id", id);
       query = operation === "remove" ? query.neq("status", "removed")
         : query.in("status", ["invited", "declined"]).lt("invited_at", new Date(now.getTime() - inviteCooldown).toISOString());
       return Boolean(queryData(await query.select("id").maybeSingle()));
+    },
+    async watchList() {
+      const result = await db.rpc("khairyat_looking_out_for", { p_viewer: user, p_now: nowIso });
+      // The application can deploy before the production migration is applied.
+      if (result.error?.code === "PGRST202") return [];
+      return queryData(result) ?? [];
+    },
+    async answerWatchRequest(id, answer) {
+      return queryData(await db.rpc("khairyat_answer_watch_request", {
+        p_viewer: user, p_person: id, p_answer: answer, p_now: nowIso,
+      }));
+    },
+    async resolveWatchAlert(id, checkinId) {
+      return queryData(await db.rpc("khairyat_resolve_watch_alert", {
+        p_viewer: user, p_person: id, p_checkin: checkinId, p_now: nowIso,
+      }));
     },
     async hasPush() {
       return Boolean(queryData(await db.from("push_subscriptions").select("id").eq("user_id", user)
@@ -107,11 +126,14 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
   };
 }
 
-type Memory = { profile: Profile | null; checkins: Checkin[]; people: Person[]; hasPush: boolean; push?: Subscription };
+type Memory = {
+  profile: Profile | null; checkins: Checkin[]; people: Person[]; watch: WatchEntry[];
+  hasPush: boolean; push?: Subscription;
+};
 const fixtureGlobal = globalThis as typeof globalThis & { khairyatCheckinTests?: Map<string, Memory> };
 
 function fixture(id: string, now: Date): Memory {
-  const data: Memory = { profile: null, checkins: [], people: [], hasPush: false };
+  const data: Memory = { profile: null, checkins: [], people: [], watch: [], hasPush: false };
   if (!id.startsWith("test-audit-")) return data;
   data.profile = {
     user_id: id, display_name: "Alexandria Marguerite Fitzgerald Anderson", timezone: "Europe/London",
@@ -123,6 +145,29 @@ function fixture(id: string, now: Date): Memory {
   }));
   if (id.startsWith("test-audit-setup-") || id.startsWith("test-audit-add-")) data.people = [];
   if (id.startsWith("test-audit-setup-time-")) data.profile = null;
+  if (id.includes("-watching-") || id.includes("-reached-")) {
+    const entry: WatchEntry = {
+      person_id: randomUUID(), name: "Omar", request: true, timezone: null,
+      paused: null, checkin_id: null, status: null, asked_at: null, alert_at: null,
+      checked_in_at: null, resolved_at: null, phone: null,
+    };
+    const at = (minutes: number) => new Date(now.getTime() + minutes * 60_000).toISOString();
+    const reached = id.includes("-reached-");
+    data.watch = [
+      entry,
+      { ...entry, person_id: randomUUID(), name: "Mariam" },
+      { ...entry, person_id: randomUUID(), name: "Zara", request: false, timezone: "Asia/Karachi",
+        checkin_id: randomUUID(), status: "missed", alert_at: at(-5),
+        resolved_at: reached ? at(-1) : null, phone: reached ? null : "+442079460000" },
+      { ...entry, person_id: randomUUID(), name: "Bilal", request: false, timezone: "America/Toronto",
+        checkin_id: randomUUID(), status: "pending", asked_at: at(-10), alert_at: at(110) },
+      { ...entry, person_id: randomUUID(), name: "Sara", request: false, timezone: "Asia/Dubai",
+        checkin_id: randomUUID(), status: "checked_in", checked_in_at: at(-30) },
+      { ...entry, person_id: randomUUID(), name: "Dina", request: false, timezone: "Europe/London", paused: true },
+      { ...entry, person_id: randomUUID(), name: "Alexandria Marguerite Fitzgerald Anderson",
+        request: false, timezone: "Europe/London" },
+    ];
+  }
   if (data.profile && id.startsWith("test-audit-today-")) {
     const day = localDay(now, data.profile.timezone);
     if (id.startsWith("test-audit-today-paused-")) data.profile.paused_until = day;
@@ -213,6 +258,21 @@ function memoryStore(id: string, now: Date): Store {
       }
       return true;
     },
+    async watchList() { return data.watch; },
+    async answerWatchRequest(personId, answer) {
+      const entry = data.watch.find(({ person_id, request }) => person_id === personId && request);
+      if (!entry) return false;
+      if (answer === "accepted") Object.assign(entry, { request: false, timezone: "Europe/London" });
+      else data.watch = data.watch.filter((item) => item !== entry);
+      return true;
+    },
+    async resolveWatchAlert(personId, checkinId) {
+      const entry = data.watch.find((item) => item.person_id === personId && item.checkin_id === checkinId);
+      if (entry?.status !== "missed" || entry.resolved_at) return false;
+      entry.resolved_at = now.toISOString();
+      entry.phone = null;
+      return true;
+    },
     async hasPush() { return data.hasPush; },
     async subscribe(subscription) { data.hasPush = true; data.push = subscription; },
     async pushSubscription(endpoint) { return data.push?.endpoint === endpoint ? data.push : null; },
@@ -231,4 +291,9 @@ export const getAppContext = cache(async () => {
   const db = createSupabaseAdminClient();
   if (!db) throw new Error("Data store unavailable");
   return { session, now, store: createAppStore(db, session.user.id, now), test: false };
+});
+
+export const getWatchList = cache(async () => {
+  const app = await getAppContext();
+  return app?.session.user.emailVerified ? app.store.watchList() : [];
 });

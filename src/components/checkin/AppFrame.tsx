@@ -4,18 +4,19 @@ import { AppTabs, type AppTab } from "@/components/ui/AppTabs";
 import { Logo } from "@/components/ui/Logo";
 import { SunIllustration } from "@/components/ui/SunIllustration";
 import { Link } from "@/i18n/navigation";
+import { getWatchList } from "@/lib/checkin/store";
 import { cn } from "@/lib/cn";
 import { DonateCard } from "./DonateCard";
 
 const links = { today: "/today", people: "/people", lookingOut: "/looking-out-for", settings: "/settings" } as const;
 
-export async function AppFrame({ active, warm, attention, children }: {
+export async function AppFrame({ active, warm, children }: {
   active: AppTab;
   warm?: boolean;
-  attention?: number;
   children: ReactNode;
 }) {
-  const t = await getTranslations("nav");
+  const [t, watched] = await Promise.all([getTranslations("nav"), getWatchList()]);
+  const attention = watched.filter(({ status, resolved_at }) => status === "missed" && !resolved_at).length;
   return (
     <div className={cn("flex min-h-dvh flex-col md:flex-row md:bg-bg-warm", warm && "bg-bg-warm")}>
       <aside className="hidden shrink-0 flex-col gap-5 border-e border-border bg-surface px-3 py-6 md:flex md:w-app-rail lg:w-app-sidebar lg:px-4">

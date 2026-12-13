@@ -32,3 +32,18 @@ export type Checkin = {
 };
 
 export type ProfileChanges = Partial<Omit<Profile, "user_id">>;
+
+export type WatchEntry = {
+  person_id: string;
+  name: string;
+  request: boolean;
+  timezone: string | null;
+  paused: boolean | null;
+  checkin_id: string | null;
+  status: Checkin["status"] | null;
+  asked_at: string | null;
+  alert_at: string | null;
+  checked_in_at: string | null;
+  resolved_at: string | null;
+  phone: string | null;
+};

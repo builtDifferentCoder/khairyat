@@ -19,23 +19,28 @@ const alert = {
   owner_id: owner, person_id: contact, checkin_id: checkin, invite_version: null, created_at: now.toISOString(),
 };
 
-function fixture({ paused = false, status = "missed", kind = "missed" } = {}) {
+function fixture({ paused = false, status = "missed", kind = "missed", pushOnly = false, verified = true, linked = true } = {}) {
   const profile = { user_id: owner, display_name: "Ali", timezone: "Europe/London", paused_until: paused ? "2026-10-25" : null };
-  const job: Record<string, unknown> = { ...alert, kind, mail_payload: null };
+  const job: Record<string, unknown> = { ...alert, kind, mail_payload: null,
+    delivery_key: alert.delivery_key + (pushOnly ? ":push" : "") };
   const tables: Record<string, object> = {
     profiles: profile,
-    people: { id: contact, email: "sara@example.test", status: "accepted", contact_user_id: "test-device" },
+    people: { id: contact, email: "sara@example.test", status: "accepted", contact_user_id: linked ? "test-device" : null },
     checkins: { id: checkin, status, alert_at: "2026-10-25T11:00:00Z", resolved_at: null },
     push_subscriptions: [{ id: "browser", endpoint: "https://fcm.googleapis.com/abc", auth: "auth", p256dh: "key", failed_count: 0 }],
     notification_jobs: job,
   };
   const updates = vi.fn();
+  const enqueue = vi.fn();
   const rpc = vi.fn<(method: string, params: Record<string, unknown>) => Promise<{ data: object[] | null; error: null }>>()
     .mockImplementation(async (method) => ({
       data: method === "khairyat_claim_notifications" ? [job] : null, error: null,
     }));
   const db = {
     rpc,
+    auth: { admin: { async getUserById() {
+      return { data: { user: { email: verified ? "SaRa@example.test" : "other@example.test", email_confirmed_at: now } }, error: null };
+    } } },
     from(table: string) {
       const result = { data: tables[table], error: null };
       const chain = {
@@ -47,11 +52,15 @@ function fixture({ paused = false, status = "missed", kind = "missed" } = {}) {
           return chain;
         },
         delete() { return chain; },
+        async upsert(value: object, options: object) {
+          enqueue(table, value, options);
+          return { data: null, error: null };
+        },
       };
       return chain;
     },
   } as unknown as SupabaseClient;
-  return { db, rpc, updates, profile };
+  return { db, rpc, updates, enqueue, profile };
 }
 
 describe("notification tick", () => {
@@ -67,13 +76,27 @@ describe("notification tick", () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
-  it("uses a common time and lease, prefers push, and links to the signed alert", async () => {
-    const { db, rpc } = fixture();
+  it("uses a common time and lease, sends email, and queues linked recipients' push separately", async () => {
+    const { db, rpc, enqueue } = fixture();
     expect(await runNotificationTick(db, now)).toEqual({ sent: 1, failed: 0, skipped: 0 });
     expect(rpc).toHaveBeenCalledWith("khairyat_tick", { p_now: now.toISOString() });
     const request = rpc.mock.calls.find(([method]) => method === "khairyat_claim_notifications");
     expect(request?.[1]).toEqual({ p_limit: 12, p_lease: expect.any(String) });
-    expect(push).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ idempotencyKey: alert.delivery_key }));
+    expect(email).toHaveBeenCalledWith("sara@example.test", expect.objectContaining({
+      idempotencyKey: alert.delivery_key, body: expect.stringContaining("Khairyat is not an emergency service."),
+      html: expect.stringContaining("/unsubscribe/"),
+    }));
+    expect(enqueue).toHaveBeenCalledWith("notification_jobs",
+      expect.objectContaining({ delivery_key: alert.delivery_key + ":push", person_id: contact, checkin_id: checkin }),
+      { onConflict: "delivery_key", ignoreDuplicates: true });
+    expect(rpc).toHaveBeenCalledWith("khairyat_finish_notification",
+      expect.objectContaining({ p_id: alert.id, p_channel: "email", p_result: "sent", p_retry: false }));
+  });
+
+  it("sends the independent push with the signed alert", async () => {
+    const { db, rpc } = fixture({ pushOnly: true });
+    expect(await runNotificationTick(db, now)).toEqual({ sent: 1, failed: 0, skipped: 0 });
+    expect(push).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ idempotencyKey: alert.delivery_key + ":push" }));
     const url = String(push.mock.calls[0][1].url);
     expect(readLink(url.replace("/alert/", ""), "alert", secret, now.getTime())).toMatchObject({ person: contact, checkin });
     expect(email).not.toHaveBeenCalled();
@@ -81,15 +104,23 @@ describe("notification tick", () => {
       expect.objectContaining({ p_id: alert.id, p_channel: "push", p_result: "sent", p_retry: false }));
   });
 
-  it("uses email when push fails, with a safety line and opt-out link", async () => {
+  it("retries a temporary push failure without repeating email", async () => {
     push.mockRejectedValueOnce(new Error("push unavailable"));
-    const { db, updates } = fixture();
-    expect((await runNotificationTick(db, now)).sent).toBe(1);
+    const { db, updates, rpc } = fixture({ pushOnly: true });
+    expect((await runNotificationTick(db, now)).failed).toBe(1);
     expect(updates).toHaveBeenCalledWith("push_subscriptions", { failed_count: 1 });
-    expect(email).toHaveBeenCalledWith("sara@example.test", expect.objectContaining({
-      idempotencyKey: alert.delivery_key, body: expect.stringContaining("Khairyat is not an emergency service."),
-      html: expect.stringContaining("/unsubscribe/"),
-    }));
+    expect(rpc).toHaveBeenCalledWith("khairyat_finish_notification",
+      expect.objectContaining({ p_channel: "push", p_result: "failed", p_retry: true }));
+    expect(email).not.toHaveBeenCalled();
+  });
+
+  it("does not send a push if the linked email changed or enqueue one for an unlinked recipient", async () => {
+    expect((await runNotificationTick(fixture({ pushOnly: true, verified: false }).db, now)).skipped).toBe(1);
+    const { db, enqueue } = fixture({ linked: false });
+    expect((await runNotificationTick(db, now)).sent).toBe(1);
+    expect(push).not.toHaveBeenCalled();
+    expect(enqueue).not.toHaveBeenCalled();
+    expect(email).toHaveBeenCalledTimes(1);
   });
 
   it("skips paused or already resolved work and releases the lease without communicating", async () => {
@@ -103,15 +134,15 @@ describe("notification tick", () => {
   });
 
   it("keeps a failed email eligible for a retry with the same delivery key", async () => {
-    push.mockRejectedValue(new Error("offline"));
     email.mockRejectedValueOnce(new Error("temporary outage"));
-    const { db, rpc, profile } = fixture();
+    const { db, rpc, profile, enqueue } = fixture();
     expect((await runNotificationTick(db, now)).failed).toBe(1);
     expect(rpc).toHaveBeenCalledWith("khairyat_finish_notification",
       expect.objectContaining({ p_result: "failed", p_retry: true, p_channel: "email" }));
     profile.display_name = "Alex";
     expect((await runNotificationTick(db, now)).sent).toBe(1);
-    expect(push).toHaveBeenCalledTimes(1);
+    expect(enqueue).toHaveBeenCalledTimes(1);
+    expect(push).not.toHaveBeenCalled();
     expect(email.mock.calls.map(([, mail]) => mail.idempotencyKey)).toEqual([alert.delivery_key, alert.delivery_key]);
     expect(email.mock.calls[0][1]).toEqual(email.mock.calls[1][1]);
   });

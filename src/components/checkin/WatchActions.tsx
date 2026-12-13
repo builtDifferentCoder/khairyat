@@ -1,0 +1,35 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useActionState } from "react";
+import { answerWatchRequest, resolveWatchAlert, type WatchActionResult } from "@/app/actions/looking-out";
+import { Button, ButtonLink } from "@/components/ui/Button";
+
+export function WatchRequestActions({ id }: { id: string }) {
+  const t = useTranslations("checkin.lookingOut");
+  const [state, action, pending] = useActionState<WatchActionResult, FormData>(answerWatchRequest.bind(null, id), { status: "idle" });
+  return (
+    <form action={action} className="flex min-w-0 flex-wrap gap-2">
+      <Button type="submit" name="answer" value="accepted" variant="brand" disabled={pending} className="px-3 text-sm active:brightness-90">
+        {t("accept")}
+      </Button>
+      <Button type="submit" name="answer" value="declined" variant="secondary" disabled={pending} className="px-3 text-sm">
+        {t("decline")}
+      </Button>
+      {state.status === "unavailable" && <p role="alert" className="w-full text-sm text-alert-text">{t("requestError")}</p>}
+    </form>
+  );
+}
+
+export function WatchAlertActions({ id, checkin, phone, name }: { id: string; checkin: string; phone: string | null; name: string }) {
+  const t = useTranslations("checkin.lookingOut");
+  const [state, action, pending] = useActionState<WatchActionResult, FormData>(resolveWatchAlert.bind(null, id), { status: "idle" });
+  return (
+    <form action={action} className="flex min-w-0 flex-wrap gap-2">
+      <input type="hidden" name="checkin" value={checkin} />
+      {phone && <ButtonLink href={`tel:${phone}`} variant="brand" className="max-w-full wrap-anywhere px-3 text-center text-sm active:brightness-90">{t("call", { name })}</ButtonLink>}
+      <Button type="submit" variant="secondary" disabled={pending} className="px-3 text-sm">{t("reach")}</Button>
+      {state.status === "unavailable" && <p role="alert" className="w-full text-sm text-alert-text">{t("reachError")}</p>}
+    </form>
+  );
+}
