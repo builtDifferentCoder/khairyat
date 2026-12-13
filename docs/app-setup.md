@@ -7,3 +7,7 @@
 5. The alerts PR connects the scheduler and starts sending invites, daily asks, reminders, and missed check-in alerts. Until then, the app saves your settings and records in-app check-ins.
 
 Browser notification actions depend on the device. Where action buttons are supported, tapping **Yep, still here** records the check-in without opening the app. Tapping the notification opens Today.
+
+To check delivery, open **Settings → Notifications** on the device. Select **Turn on notifications**, allow the browser prompt, then select **Send me a test notification**. Check the device’s notification center if no banner appears.
+
+If Khairyat says the notification service isn’t configured, open the Vercel project’s **Settings → Environment Variables** and check that `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are both from the same generated pair. Check `VAPID_SUBJECT` is set to the contact shown by the generator, select **Production** for all three, and redeploy from **Deployments**. Existing valid keys can be kept. If the key pair changes, each device needs to turn notifications on again.

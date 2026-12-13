@@ -11,6 +11,7 @@ import type { Checkin, Person, Profile, ProfileChanges } from "./types";
 
 type NewPerson = Pick<Person, "email" | "name" | "relationship">;
 type Delivery = { person_id: string; sent_at: string };
+export class PushEndpointConflict extends Error {}
 export type Subscription = { endpoint: string; keys: { p256dh: string; auth: string }; userAgent?: string };
 type Store = {
   profile(): Promise<Profile | null>;
@@ -24,6 +25,7 @@ type Store = {
   changeInvite(id: string, operation: "resend" | "remove"): Promise<boolean>;
   hasPush(): Promise<boolean>;
   subscribe(subscription: Subscription): Promise<void>;
+  pushSubscription(endpoint: string): Promise<Omit<Subscription, "userAgent"> | null>;
   sharePhone(phone: string | null): Promise<void>;
   deleteAccount(): Promise<void>;
 };
@@ -77,18 +79,22 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
       return Boolean(queryData(await query.select("id").maybeSingle()));
     },
     async hasPush() {
-      return Boolean(queryData(await db.from("push_subscriptions").select("id").eq("user_id", user).limit(1).maybeSingle()));
+      return Boolean(queryData(await db.from("push_subscriptions").select("id").eq("user_id", user)
+        .eq("failed_count", 0).limit(1).maybeSingle()));
     },
     async subscribe(subscription) {
-      // The endpoint's encryption keys belong to the device. Never overwrite a row owned by another user.
-      const row = queryData(await db.from("push_subscriptions").select("user_id").eq("endpoint", subscription.endpoint).maybeSingle());
-      if (row && row.user_id !== user) throw new Error("Subscription is already linked");
-      const data = { user_id: user, endpoint: subscription.endpoint, ...subscription.keys, user_agent: subscription.userAgent, failed_count: 0 };
-      if (row) {
-        queryData(await db.from("push_subscriptions").update(data).eq("endpoint", subscription.endpoint).eq("user_id", user));
-      } else {
-        queryData(await db.from("push_subscriptions").insert(data));
-      }
+      const fields = { ...subscription.keys, user_agent: subscription.userAgent, failed_count: 0 };
+      // Concurrent attempts may share an endpoint. Insert once, then refresh only this account's row.
+      queryData(await db.from("push_subscriptions").upsert({ user_id: user, endpoint: subscription.endpoint, ...fields },
+        { onConflict: "endpoint", ignoreDuplicates: true }));
+      const updated = queryData(await db.from("push_subscriptions").update(fields).eq("endpoint", subscription.endpoint)
+        .eq("user_id", user).select("id").maybeSingle());
+      if (!updated) throw new PushEndpointConflict();
+    },
+    async pushSubscription(endpoint) {
+      const row = queryData(await db.from("push_subscriptions").select("endpoint,p256dh,auth")
+        .eq("endpoint", endpoint).eq("user_id", user).maybeSingle());
+      return row ? { endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } } : null;
     },
     async deleteAccount() {
       const { error } = await db.auth.admin.deleteUser(user);
@@ -101,7 +107,7 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
   };
 }
 
-type Memory = { profile: Profile | null; checkins: Checkin[]; people: Person[]; hasPush: boolean };
+type Memory = { profile: Profile | null; checkins: Checkin[]; people: Person[]; hasPush: boolean; push?: Subscription };
 const fixtureGlobal = globalThis as typeof globalThis & { khairyatCheckinTests?: Map<string, Memory> };
 
 function fixture(id: string, now: Date): Memory {
@@ -208,7 +214,8 @@ function memoryStore(id: string, now: Date): Store {
       return true;
     },
     async hasPush() { return data.hasPush; },
-    async subscribe() { data.hasPush = true; },
+    async subscribe(subscription) { data.hasPush = true; data.push = subscription; },
+    async pushSubscription(endpoint) { return data.push?.endpoint === endpoint ? data.push : null; },
     async sharePhone(phone) { if (data.profile) data.profile.shared_phone = phone; },
     async deleteAccount() { map.delete(id); },
   };
@@ -220,8 +227,8 @@ export const getAppContext = cache(async () => {
   if (!session) return null;
   const host = (await headers()).get("host");
   const now = testNow(process.env, host) ?? new Date();
-  if (testAuthEnabled(process.env, host)) return { session, now, store: memoryStore(session.user.id, now) };
+  if (testAuthEnabled(process.env, host)) return { session, now, store: memoryStore(session.user.id, now), test: true };
   const db = createSupabaseAdminClient();
   if (!db) throw new Error("Data store unavailable");
-  return { session, now, store: createAppStore(db, session.user.id, now) };
+  return { session, now, store: createAppStore(db, session.user.id, now), test: false };
 });

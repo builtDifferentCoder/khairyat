@@ -9,6 +9,7 @@ import { adminEmails, getAdminContext, resolveAdminRole, type AdminContext } fro
 import { loginSchema } from "@/lib/auth/credentials";
 import { localDay } from "@/lib/checkin/schedule";
 import { pushChannel } from "@/lib/notifications/push";
+import { vapidConfiguration } from "@/lib/notifications/vapid";
 import messages from "../../../messages/en.json";
 
 const userAction = z.enum(["test-push", "pause", "resume", "delete-user"]);
@@ -75,11 +76,11 @@ export async function manageUser(_state: AdminResult, form: FormData): Promise<A
           const { error } = await db.auth.admin.deleteUser(userId);
           return !error;
         }
-        const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey, VAPID_SUBJECT: subject } = process.env;
-        if (!publicKey || !privateKey || !subject) return false;
+        const settings = vapidConfiguration();
+        if (settings.error) return false;
         const { data: devices, error } = await db.from("push_subscriptions").select("endpoint,p256dh,auth").eq("user_id", userId).limit(8);
         if (error || !devices?.length) return false;
-        const channel = pushChannel({ publicKey, privateKey, subject });
+        const channel = pushChannel(settings);
         const key = `admin-test:${randomUUID()}`;
         const sent = await Promise.allSettled(devices.map(({ endpoint, p256dh, auth }) => channel.send(
           { subscription: { endpoint, keys: { p256dh, auth } } },

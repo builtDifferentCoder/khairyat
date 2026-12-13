@@ -46,5 +46,5 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|auth/|_next|_vercel|opengraph-image|icon|.*\\..*).*)"],
+  matcher: ["/((?!api|auth/|_next|_vercel|sw\\.js|manifest\\.webmanifest|opengraph-image|icon|.*\\..*).*)"],
 };

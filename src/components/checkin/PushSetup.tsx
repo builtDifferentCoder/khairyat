@@ -1,91 +1,134 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
+import { activePushWorker, pushAvailability, pushProblem, pushResponseProblem, vapidBytes, type PushStep } from "@/lib/notifications/push-client";
 
-const noSubscription = () => () => {};
+function subscribe(onChange: () => void) {
+  window.addEventListener("focus", onChange);
+  return () => window.removeEventListener("focus", onChange);
+}
+
 function browserState() {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const standalone = matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone;
-  if (ios && !standalone) return "ios";
-  if (!("Notification" in window) || !("PushManager" in window) || !navigator.serviceWorker) return "unsupported";
-  return Notification.permission === "denied" ? "denied" : "available";
+  const standalone = matchMedia("(display-mode: standalone)").matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+  const supported = "Notification" in window && "PushManager" in window && Boolean(navigator.serviceWorker);
+  return pushAvailability({ ios, standalone, supported, denied: supported && Notification.permission === "denied" });
 }
 
-function vapidBytes(key: string) {
-  const encoded = key.replaceAll("-", "+").replaceAll("_", "/");
-  return Uint8Array.from(atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, "=")), (char) => char.charCodeAt(0));
+function recoveryBrowser() {
+  const agent = navigator.userAgent;
+  if (/Edg/.test(agent)) return "edge";
+  if (/Firefox|FxiOS/.test(agent)) return "firefox";
+  if (/Chrome|CriOS/.test(agent)) return "chrome";
+  return /Safari/.test(agent) ? "safari" : "other";
 }
 
-export function PushSetup({ publicKey, next, hasPush }: { publicKey?: string; next: string; hasPush: boolean }) {
+function report(step: PushStep, error: unknown, problem: string) {
+  if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return;
+  void import("@sentry/nextjs").then(({ captureException }) => {
+    captureException(error, { tags: { push_step: step, push_problem: problem } });
+  }).catch(() => {});
+}
+
+type Problem = ReturnType<typeof pushProblem> | ReturnType<typeof pushResponseProblem> | "ios";
+type Status = "idle" | "enabled" | "sent" | Problem;
+
+export function PushSetup({ publicKey, next, settings = false, alternative }: {
+  publicKey?: string; next?: string; settings?: boolean; alternative?: ReactNode;
+}) {
   const t = useTranslations("checkin");
-  const browser = useSyncExternalStore(noSubscription, browserState, () => "loading");
-  const [status, setStatus] = useState<"idle" | "working" | "denied" | "error" | "complete">("idle");
-  const [showInstructions, setShowInstructions] = useState(false);
+  const browser = useSyncExternalStore<ReturnType<typeof browserState> | "loading">(subscribe, browserState, () => "loading");
+  const [status, setStatus] = useState<Status>("idle");
+  const [pending, setPending] = useState<"enable" | "test" | null>(null);
 
-  useEffect(() => {
-    if (browser === "available" && publicKey) void navigator.serviceWorker.register("/sw.js").catch(() => {});
-  }, [browser, publicKey]);
-
-  async function enable() {
-    if (browser !== "available" || !publicKey) {
-      setShowInstructions(true);
-      return;
-    }
-    setStatus("working");
+  async function submit(mode: "enable" | "test") {
+    if (browser === "loading") return;
+    if (browser !== "available") { setStatus(browser); return; }
+    const key = publicKey && (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || publicKey);
+    if (!key) { setStatus("configuration"); return; }
+    setPending(mode);
+    setStatus("idle");
+    let step: PushStep = "permission";
     try {
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") { setStatus("denied"); return; }
-      const registration = await navigator.serviceWorker.register("/sw.js");
-      const active = registration.active ? registration : await navigator.serviceWorker.ready;
-      const subscription = (await active.pushManager.getSubscription()) ?? await active.pushManager.subscribe({
-        userVisibleOnly: true, applicationServerKey: vapidBytes(publicKey),
+      if (mode === "enable" && await Notification.requestPermission() !== "granted") { setStatus("denied"); return; }
+      if (mode === "test" && Notification.permission !== "granted") { setStatus("device"); return; }
+      step = "worker";
+      const registration = await activePushWorker();
+      step = "subscribe";
+      const applicationServerKey = vapidBytes(key);
+      let subscription = await registration.pushManager.getSubscription();
+      if (mode === "enable") {
+        const attachedKey = subscription?.options.applicationServerKey;
+        if (subscription && attachedKey &&
+          new Uint8Array(attachedKey).some((byte, index) => byte !== applicationServerKey[index])) {
+          await subscription.unsubscribe();
+          subscription = null;
+        }
+        subscription ??= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+      }
+      if (!subscription) { setStatus("device"); return; }
+      step = mode === "enable" ? "save" : "test";
+      const response = await fetch("/api/push/subscriptions", {
+        method: mode === "enable" ? "POST" : "PUT",
+        signal: AbortSignal.timeout(12_000),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(mode === "enable" ? subscription : { endpoint: subscription.endpoint }),
       });
-      const saved = await fetch("/api/push/subscriptions", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(subscription),
-      });
-      setStatus(saved.ok ? "complete" : "error");
-    } catch {
-      setStatus("error");
+      if (response.ok) {
+        setStatus(mode === "enable" ? "enabled" : "sent");
+      } else {
+        const problem = pushResponseProblem(response.status);
+        report(step, new Error("Push request failed"), problem);
+        setStatus(problem);
+      }
+    } catch (error) {
+      const problem = pushProblem(step, error);
+      report(step, error, problem);
+      setStatus(problem);
+    } finally {
+      setPending(null);
     }
   }
 
-  if (status === "complete" || (hasPush && browser === "available" && Notification.permission === "granted")) {
-    return <ButtonLink href={next}>{t("setup.continue")}</ButtonLink>;
-  }
+  if (status === "enabled" && next) return <ButtonLink href={next}>{t("setup.continue")}</ButtonLink>;
 
   const blocked = browser === "denied" || status === "denied";
+  const ios = status === "ios";
+  const success = status === "enabled" || status === "sent";
+  const unavailable = browser === "loading" || pending !== null;
   return (
     <div className="flex flex-col gap-3">
-      {((showInstructions && browser === "ios") || blocked) && (
+      {ios && (
         <Notice tone="info">
-          {browser === "ios" ? (
-            <>
-              <h2 className="text-xl">{t("push.ios")}</h2>
-              <ol className="list-decimal ps-5">
-                <li>{t("push.share")}</li>
-                <li>{t("push.add")}</li>
-                <li>{t("push.open")}</li>
-              </ol>
-            </>
-          ) : (
-            <>
-              <h2 className="text-xl">{t("push.denied")}</h2>
-              <p>{t("push.recover")}</p>
-            </>
-          )}
+          <h2 className="text-xl">{t("push.ios")}</h2>
+          <ol className="list-decimal ps-5">
+            <li>{t("push.share")}</li>
+            <li>{t("push.add")}</li>
+            <li>{t("push.open")}</li>
+          </ol>
         </Notice>
       )}
-      {showInstructions && browser === "unsupported" && <Notice tone="info">{t("push.unsupported")}</Notice>}
-      {(status === "error" || (showInstructions && browser === "available" && !publicKey)) &&
-        <Notice tone="error">{t("forms.unavailable")}</Notice>}
-      <Button onClick={enable} disabled={status === "working"}>
-        {status === "working" ? t("forms.working") : t("push.enable")}
+      {blocked && (
+        <Notice tone="info">
+          <h2 className="text-xl">{t("push.denied")}</h2>
+          <p>{t(`push.recovery.${recoveryBrowser()}`)}</p>
+        </Notice>
+      )}
+      {success && <Notice tone="success">{t(`push.feedback.${status}`)}</Notice>}
+      {status !== "idle" && !success && !ios && !blocked && <Notice tone="error">{t(`push.feedback.${status}`)}</Notice>}
+      <Button onClick={() => submit("enable")} disabled={unavailable}>
+        {pending === "enable" ? t("forms.working") : t("push.enable")}
       </Button>
-      <p className="text-center text-sm text-text-subtle">{t("push.hint")}</p>
-      <ButtonLink href={next} variant="secondary">{t("push.later")}</ButtonLink>
+      {settings && (
+        <Button variant="secondary" onClick={() => submit("test")} disabled={unavailable}>
+          {pending === "test" ? t("forms.working") : t("push.test")}
+        </Button>
+      )}
+      {!settings && <p className="text-center text-sm text-text-subtle">{t("push.hint")}</p>}
+      {alternative ?? (next && <ButtonLink href={next} variant="secondary">{t("push.later")}</ButtonLink>)}
     </div>
   );
 }

@@ -1,13 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectNoSeriousA11yViolations, seedLinkReview, settle, signIn, THEMES, useTheme } from "./helpers";
+import { expectNoSeriousA11yViolations, seedLinkReview, settle, signIn, stabilizeDevNavigation, THEMES, useTheme } from "./helpers";
 
 const viewportWidths = [320, 375, 390, 768, 1024, 1440];
 const appRoutes = [
-  "/setup/time", "/setup/notifications", "/setup/person", "/today",
+  "/setup/time", "/setup/notifications", "/setup/notifications?from=today", "/setup/person", "/today",
   "/today?review=done", "/today?review=paused", "/today?review=missed",
   "/people", "/people/add", "/settings", "/settings?review=phone",
 ];
-const alertRoutes = ["/invite/review", "/alert/review", "/alert/review-no-phone", "/unsubscribe/review", "/connect"];
+const alertRoutes = ["/invite/review", "/alert/review", "/alert/review-no-phone", "/unsubscribe/review", "/connect", "/connect?review=push"];
 const adminUserRoute = "/admin/users/6c4617b9-4906-4cbb-b301-000000000001";
 const adminRoutes = ["/admin?review=overview", "/admin/users", adminUserRoute, adminUserRoute + "?review=delete", "/admin/roles"];
 const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes, ...alertRoutes, "/admin", ...adminRoutes];
@@ -121,16 +121,20 @@ async function auditHover(page: Page) {
 for (const route of routes) for (const theme of THEMES) for (const width of viewportWidths) {
   test(`${route} ${theme} ${width}`, async ({ page, context, baseURL }, info) => {
     // The dev server can refresh a page while the audit inspects it. CI serves a production build.
-    if (!process.env.CI) await page.routeWebSocket(/\/_next\/hmr(?:\?|$)/, () => {});
+    await stabilizeDevNavigation(page);
     await page.setViewportSize({ width, height: width <= 768 ? 844 : 900 });
     await useTheme(context, baseURL, theme);
     if (appRoutes.includes(route)) {
-      const seed = route === "/people/add" ? "/add" : route.replace("?review=", "-");
+      const seed = route === "/people/add" ? "/add" : route.replace("?review=", "-").replace(/[?&=]/g, "-");
       await signIn(context, baseURL, `audit${seed.replaceAll("/", "-")}-${theme}-${width}@example.test`);
       if (route === "/today?review=done") await context.grantPermissions(["notifications"]);
+      if (route === "/setup/notifications?from=today") {
+        await page.addInitScript(() => Object.defineProperty(Notification, "permission", { value: "denied" }));
+      }
     }
     if (alertRoutes.includes(route)) {
-      await seedLinkReview(context, baseURL, `${route.slice(1).replaceAll("/", "-")}-${theme}-${width}`, route === "/connect");
+      await seedLinkReview(context, baseURL, `${route.slice(1).replace(/[^a-z0-9-]/g, "-")}-${theme}-${width}`, route.startsWith("/connect"));
+      if (route === "/connect?review=push") await signIn(context, baseURL, "sara@example.test");
     }
     if (adminRoutes.includes(route)) await signIn(context, baseURL, "owner-admin@example.test");
     const faults: string[] = [];
@@ -148,6 +152,14 @@ for (const route of routes) for (const theme of THEMES) for (const width of view
     const navigation = await page.goto(route);
     expect(navigation?.status()).toBe(route === "/retired-route" ? 404 : 200);
     await settle(page);
+    if (route === "/setup/notifications?from=today") {
+      await expect(page.getByRole("heading", { name: "Notifications are blocked for khairyat.com." })).toBeVisible();
+    }
+    if (route === "/connect?review=push") {
+      await page.getByRole("button", { name: "Link this account" }).click();
+      await expect(page.getByRole("button", { name: "Turn on notifications" })).toBeVisible();
+      await settle(page);
+    }
     if (route === "/settings?review=phone") await page.getByText("Account and email", { exact: true }).click();
     if (route.endsWith("?review=delete")) await page.locator("summary").filter({ hasText: "Delete user" }).click();
     expect(faults).toEqual([]);
