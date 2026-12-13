@@ -8,7 +8,9 @@ const appRoutes = [
   "/people", "/people/add", "/settings", "/settings?review=phone",
 ];
 const alertRoutes = ["/invite/review", "/alert/review", "/alert/review-no-phone", "/unsubscribe/review", "/connect"];
-const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes, ...alertRoutes];
+const adminUserRoute = "/admin/users/6c4617b9-4906-4cbb-b301-000000000001";
+const adminRoutes = ["/admin?review=overview", "/admin/users", adminUserRoute, adminUserRoute + "?review=delete", "/admin/roles"];
+const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes, ...alertRoutes, "/admin", ...adminRoutes];
 const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
 const controls = 'a[href],button,[role="button"],[role="switch"],[role="tab"],[role="radio"],summary,label[for],select,input:not([type="hidden"]),[onclick],[data-interactive]';
 const hoverables = 'a[href],button:not(:disabled),summary,[data-interactive]';
@@ -130,6 +132,7 @@ for (const route of routes) for (const theme of THEMES) for (const width of view
     if (alertRoutes.includes(route)) {
       await seedLinkReview(context, baseURL, `${route.slice(1).replaceAll("/", "-")}-${theme}-${width}`, route === "/connect");
     }
+    if (adminRoutes.includes(route)) await signIn(context, baseURL, "owner-admin@example.test");
     const faults: string[] = [];
     page.on("pageerror", (error) => faults.push(error.message));
     page.on("console", (event) => {
@@ -146,6 +149,7 @@ for (const route of routes) for (const theme of THEMES) for (const width of view
     expect(navigation?.status()).toBe(route === "/retired-route" ? 404 : 200);
     await settle(page);
     if (route === "/settings?review=phone") await page.getByText("Account and email", { exact: true }).click();
+    if (route.endsWith("?review=delete")) await page.locator("summary").filter({ hasText: "Delete user" }).click();
     expect(faults).toEqual([]);
     await auditLayout(page, width);
     await expectNoSeriousA11yViolations(page);
@@ -157,6 +161,10 @@ for (const route of routes) for (const theme of THEMES) for (const width of view
     await settle(page);
     if (route === "/settings?review=phone") {
       await page.getByText("Account and email", { exact: true }).click();
+      await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
+    }
+    if (route.endsWith("?review=delete")) {
+      await page.locator("summary").filter({ hasText: "Delete user" }).click();
       await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
     }
     await auditFocus(page);
