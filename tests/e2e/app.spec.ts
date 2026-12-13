@@ -14,7 +14,11 @@ test("signs in, sets the schedule, adds their first person and checks in", async
   await page.getByRole("link", { name: "Continue with Google" }).click();
   await expect(page).toHaveURL(/\/setup\/time$/);
   await page.getByLabel("Your name").fill("Alex");
-  await page.getByLabel("My timezone").fill("Europe/London");
+  await page.getByRole("button", { name: /^My timezone/ }).click();
+  const search = page.getByRole("combobox", { name: "Search city or country" });
+  await expect(search).toBeFocused();
+  await search.fill("London");
+  await page.getByRole("option", { name: /^London\b/ }).click();
   await expect(page.getByText(/tell your people at 11:00/)).toBeVisible();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page).toHaveURL(/\/setup\/notifications$/);
@@ -33,6 +37,67 @@ test("signs in, sets the schedule, adds their first person and checks in", async
   await expect(page).toHaveURL(/\/people$/);
   await expect(page.getByText("Zara", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(page.getByText("Waiting", { exact: true }).filter({ visible: true })).toBeVisible();
+});
+
+test("edits timezone, time and reminder intervals with keyboard-accessible lists", async ({ page, context, baseURL }, info) => {
+  test.setTimeout(60_000);
+  await signIn(context, baseURL, freshEmail(info, "audit-settings-picker"));
+  await page.goto("/settings");
+  await page.getByRole("button", { name: /^My timezone/ }).click();
+  const search = page.getByRole("combobox", { name: "Search city or country" });
+  await expect(search).toBeFocused();
+  await search.fill("Pakistan");
+  await expect(page.getByRole("option", { name: /Karachi.*Pakistan.*PKT.*GMT\+5/ })).toBeVisible();
+  await search.fill("no timezone by this name");
+  await expect(page.getByText(/No matching timezones/)).toBeVisible();
+  await search.fill("PKT");
+  await search.press("ArrowDown");
+  await search.press("Enter");
+  const editor = page.locator("#settings-schedule-editor");
+  await expect(editor.getByRole("button", { name: /^My timezone.*Karachi/ })).toBeFocused();
+
+  await editor.getByRole("button", { name: /^Ask me at/ }).click();
+  const times = page.getByRole("listbox", { name: "Ask me at" });
+  await expect(times).toBeFocused();
+  await expect(times.getByRole("option")).toHaveCount(96);
+  await expect(times.getByRole("option").first()).toHaveText("00:00");
+  await expect(times.getByRole("option").last()).toHaveText("23:45");
+  const current = times.getByRole("option", { name: "09:00", selected: true });
+  await expect(current).toBeInViewport();
+  await expect.poll(() => current.evaluate((option) => {
+    const list = option.closest("[role=listbox]")!.getBoundingClientRect();
+    const row = option.getBoundingClientRect();
+    return Math.abs(row.top + row.height / 2 - list.top - list.height / 2);
+  })).toBeLessThan(12);
+  await expect(page.getByRole("button", { name: "Done", exact: true })).toBeInViewport();
+  await times.press("ArrowDown");
+  await times.press("Enter");
+  await expect(times.getByRole("option", { name: "09:15", selected: true })).toBeVisible();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(editor.getByRole("button", { name: /^Ask me at.*09:15/ })).toBeFocused();
+
+  await editor.getByRole("button", { name: /^Tell my people after/ }).click();
+  const alerts = page.getByRole("listbox", { name: "Tell my people after" });
+  await expect(alerts.getByRole("option", { name: "After 1 hour 15 minutes", exact: true })).toHaveCount(0);
+  await alerts.getByRole("option", { name: "After 2 hours 15 minutes", exact: true }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+
+  await editor.getByRole("button", { name: /^Remind me after/ }).click();
+  const reminders = page.getByRole("listbox", { name: "Remind me after" });
+  await expect(reminders.getByRole("option", { name: "After 1 hour 15 minutes" })).toBeVisible();
+  await expect(reminders.getByRole("option", { name: "After 2 hours 15 minutes", exact: true })).toHaveCount(0);
+  await reminders.getByRole("option", { name: "After 1 hour 30 minutes" }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+
+  await editor.getByRole("button", { name: "Save changes" }).click();
+  await expect(editor.getByText("Saved.", { exact: true })).toBeVisible();
+  await editor.getByRole("button", { name: "Close schedule editor" }).click();
+  await expect(page.getByRole("button", { name: /^My timezone/ })).toBeFocused();
+  await expect(page.getByRole("button", { name: /^Remind me at.*10:45/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: /^My timezone.*Karachi/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Ask me at.*09:15/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Tell my people after.*11:30/ })).toBeVisible();
 });
 
 test("pauses and resumes a check-in without creating a second row", async ({ page, context, baseURL }, info) => {

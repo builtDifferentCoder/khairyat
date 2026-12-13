@@ -9,24 +9,45 @@ import { Input } from "@/components/ui/Input";
 import type { Profile } from "@/lib/checkin/types";
 import { scheduleFields } from "@/lib/checkin/validation";
 import { ActionNotice } from "./ActionNotice";
+import { PickerField } from "./PickerField";
+import { TimeChoices, ZoneChoices } from "./PickerChoices";
 
 const subscribe = () => () => {};
 const detect = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-const options = ["UTC", ...Intl.supportedValuesOf("timeZone")];
+export type SchedulePickerName = "timezone" | "ask" | "alert" | "reminder";
+
+function clockTime(minutes: number) {
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+const askOptions = Array.from({ length: 24 * 4 }, (_, index) => {
+  const value = clockTime(index * 15);
+  return { value, label: value };
+});
+
+const quarterHours = Array.from({ length: 24 * 4 }, (_, index) => (index + 1) * 15);
 
 function timePlus(value: string, minutes: number) {
   if (!/^\d\d:\d\d$/.test(value) || !Number.isFinite(minutes)) return null;
   const [hour, minute] = value.split(":").map(Number);
-  const result = (hour * 60 + minute + minutes) % (24 * 60);
-  return `${String(Math.floor(result / 60)).padStart(2, "0")}:${String(result % 60).padStart(2, "0")}`;
+  return clockTime((hour * 60 + minute + minutes) % (24 * 60));
 }
 
-export function ScheduleForm({ profile, setup }: { profile?: Profile; setup?: boolean }) {
+export function ScheduleForm({ profile, setup, activePicker, onPickerChange, onCancel }: {
+  profile?: Profile;
+  setup?: boolean;
+  activePicker?: SchedulePickerName | null;
+  onPickerChange?: (picker: SchedulePickerName | null) => void;
+  onCancel?: () => void;
+}) {
   const t = useTranslations("checkin");
   const detected = useSyncExternalStore(subscribe, detect, () => "UTC");
   const [selectedZone, setZone] = useState(profile?.timezone);
   const zone = selectedZone ?? detected;
+  const [localPicker, setLocalPicker] = useState<SchedulePickerName | null>(null);
+  const picker = onPickerChange ? activePicker : localPicker;
+  const setPicker = onPickerChange ?? setLocalPicker;
   const [time, setTime] = useState(profile?.checkin_time.slice(0, 5) ?? "09:00");
   const [alert, setAlert] = useState(profile?.alert_after_minutes ?? 120);
   const [reminder, setReminder] = useState(profile?.reminder_after_minutes ?? 75);
@@ -35,6 +56,25 @@ export function ScheduleForm({ profile, setup }: { profile?: Profile; setup?: bo
   const alertTime = timePlus(time, alert);
   const reminderTime = timePlus(time, reminder);
   const city = zone.split("/").at(-1)?.replaceAll("_", " ") || "UTC";
+  const zoneTitle = t("setup.zone");
+  const askTitle = t("setup.ask");
+  const [hour, minute] = time.split(":").map(Number);
+  const nearest = clockTime(Math.min(95, Math.round((hour * 60 + minute) / 15)) * 15);
+
+  function after(minutes: number) {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    if (hours && rest) return t("pickers.afterHoursMinutes", { hours, minutes: rest });
+    if (hours) return t("pickers.afterHours", { hours });
+    return t("pickers.afterMinutes", { minutes: rest });
+  }
+
+  const delays = [
+    { name: "alert", title: t("setup.alert"), value: alert, set: setAlert,
+      choices: quarterHours.filter((delay) => delay > reminder), hint: undefined },
+    { name: "reminder", title: t("setup.remind"), value: reminder, set: setReminder,
+      choices: quarterHours.filter((delay) => delay < alert), hint: reminderTime ? `${t("settings.remindAt")} ${reminderTime}` : undefined },
+  ] as const;
 
   return (
     <form action={action} className="flex flex-col gap-4"
@@ -44,27 +84,32 @@ export function ScheduleForm({ profile, setup }: { profile?: Profile; setup?: bo
         if (!valid) event.preventDefault();
       }}>
       {setup && <input type="hidden" name="step" value="setup" />}
-      <FormField label={t("setup.zone")} hint={t("setup.zoneHint")}>
-        {(field) => <Input {...field} name="timezone" list="khairyat-timezones" required value={zone} onChange={(event) => setZone(event.target.value)} />}
-      </FormField>
-      <datalist id="khairyat-timezones">{options.map((name) => <option key={name} value={name} />)}</datalist>
+      <input type="hidden" name="timezone" value={zone} />
+      <input type="hidden" name="checkin_time" value={time} />
+      <input type="hidden" name="alert_after_minutes" value={alert} />
+      <input type="hidden" name="reminder_after_minutes" value={reminder} />
+      <PickerField label={zoneTitle} display={zone === detected ? t("pickers.detectedValue", { city }) : city}
+        open={picker === "timezone"} onOpen={() => setPicker("timezone")} onClose={() => setPicker(null)}>
+        {(close) => <ZoneChoices title={zoneTitle} value={zone} detected={detected} onSave={setZone} onClose={close} />}
+      </PickerField>
       <FormField label={t("setup.name")}>
         {(field) => <Input {...field} name="display_name" required maxLength={80} autoComplete="name" defaultValue={profile?.display_name} />}
       </FormField>
-      <FormField label={t("setup.ask")}>
-        {(field) => <Input {...field} type="time" name="checkin_time" required value={time} onChange={(event) => setTime(event.target.value)} />}
-      </FormField>
-      <FormField label={t("setup.alert")} hint={t("setup.minutes")}>
-        {(field) => <Input {...field} type="number" name="alert_after_minutes" min={2} max={1440} required
-          value={Number.isNaN(alert) ? "" : alert} onChange={(event) => setAlert(event.target.valueAsNumber)} />}
-      </FormField>
-      <FormField label={t("setup.remind")} hint={reminderTime ? `${t("settings.remindAt")} ${reminderTime}` : t("setup.minutes")}>
-        {(field) => <Input {...field} type="number" name="reminder_after_minutes" min={1} max={1439} required
-          value={Number.isNaN(reminder) ? "" : reminder} onChange={(event) => setReminder(event.target.valueAsNumber)} />}
-      </FormField>
+      <PickerField label={askTitle} display={time} open={picker === "ask"} onOpen={() => setPicker("ask")} onClose={() => setPicker(null)}>
+        {(close) => <TimeChoices title={askTitle} options={askOptions} value={time} initial={nearest} clock onSave={setTime} onClose={close} />}
+      </PickerField>
+      {delays.map(({ name, title, value, set, choices, hint }) => (
+        <PickerField key={name} label={title} display={after(value)} hint={hint} open={picker === name}
+          onOpen={() => setPicker(name)} onClose={() => setPicker(null)}>
+          {(close) => <TimeChoices title={title} value={String(value)} onSave={(selection) => set(Number(selection))}
+            onClose={close} options={[...new Set([...choices, value])].sort((a, b) => a - b)
+              .map((delay) => ({ value: String(delay), label: after(delay) }))} />}
+        </PickerField>
+      ))}
       {alertTime && <p className="rounded-card bg-bg-warm p-4 text-text-muted">{t("setup.preview", { time, zone: city, alert: alertTime })}</p>}
       <ActionNotice status={clientInvalid ? "invalid" : state.status} />
       <Button type="submit" disabled={pending}>{pending ? t("forms.working") : setup ? t("setup.continue") : t("settings.save")}</Button>
+      {onCancel && <Button type="button" variant="secondary" onClick={onCancel}>{t("pickers.closeEditor")}</Button>}
     </form>
   );
 }
