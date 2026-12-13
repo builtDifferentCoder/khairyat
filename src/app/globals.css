@@ -54,6 +54,10 @@
     cursor: pointer;
   }
 
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
   :is(:disabled, [aria-disabled="true"], label:has(+ :disabled)) {
     cursor: not-allowed;
   }

@@ -8,9 +8,12 @@ const appLayoutRoutes = [
   "/today?review=first", "/today?review=after-deadline",
   "/looking-out-for", "/looking-out-for?review=watching", "/looking-out-for?review=reached",
   "/settings", "/settings?review=phone", "/settings?review=watching",
+  "/settings?review=timezone", "/settings?review=ask", "/settings?review=alert", "/settings?review=reminder",
 ];
 const appRoutes = [
-  "/setup/time", "/setup/notifications", "/setup/notifications?from=today", "/setup/person", ...appLayoutRoutes,
+  "/setup/time", "/setup/time?review=timezone", "/setup/time?review=ask",
+  "/setup/time?review=alert", "/setup/time?review=reminder",
+  "/setup/notifications", "/setup/notifications?from=today", "/setup/person", ...appLayoutRoutes,
 ];
 const alertRoutes = ["/invite/review", "/alert/review", "/alert/review-no-phone", "/unsubscribe/review", "/connect", "/connect?review=push"];
 const adminUserRoute = "/admin/users/6c4617b9-4906-4cbb-b301-000000000001";
@@ -24,10 +27,23 @@ const hoverables = `a[href],:is(${buttons}):not(:disabled,[aria-disabled="true"]
 async function auditLayout(page: Page, width: number) {
   const findings = await page.evaluate(({ buttons, controls, width }) => {
     const failures: string[] = [];
+    const modal = document.querySelector("dialog:modal");
+    const listViewport = (node: HTMLElement) => node.closest("[role=option]")?.closest("[role=listbox]")?.getBoundingClientRect();
+    const visibleBounds = (node: HTMLElement) => {
+      const box = node.getBoundingClientRect();
+      const viewport = listViewport(node);
+      return viewport ? {
+        left: Math.max(box.left, viewport.left), right: Math.min(box.right, viewport.right),
+        top: Math.max(box.top, viewport.top), bottom: Math.min(box.bottom, viewport.bottom),
+      } : box;
+    };
     const show = (node: HTMLElement) => {
       const style = getComputedStyle(node);
       const box = node.getBoundingClientRect();
-      return style.visibility === "visible" && box.width > 1 && box.height > 1 && !node.closest("[inert]");
+      if (modal && !modal.contains(node)) return false;
+      const viewport = listViewport(node);
+      return style.visibility === "visible" && box.width > 1 && box.height > 1 && !node.closest("[inert]") &&
+        (!viewport || (box.bottom > viewport.top && box.top < viewport.bottom));
     };
     const describe = (node: HTMLElement) => (node.getAttribute("aria-label") || node.innerText || node.tagName).trim().slice(0, 70);
     if (document.documentElement.scrollWidth > innerWidth) failures.push("Document scrolls horizontally");
@@ -56,11 +72,12 @@ async function auditLayout(page: Page, width: number) {
       if (node.matches(buttons) && css.textDecorationLine !== "none") failures.push(`Underlined button at rest: ${label}`);
       if (width <= 768 && (box.width < 44 || box.height < 44)) failures.push(`Small target: ${label} (${box.width}×${box.height})`);
       if (box.left < -1 || box.right > innerWidth + 1) failures.push(`Off-screen horizontally: ${label}`);
+      const bounds = visibleBounds(node);
       for (const other of visible.slice(index + 1)) {
         if (node.contains(other) || other.contains(node)) continue;
-        const next = other.getBoundingClientRect();
-        if (Math.min(box.right, next.right) - Math.max(box.left, next.left) > 1 &&
-            Math.min(box.bottom, next.bottom) - Math.max(box.top, next.top) > 1) {
+        const next = visibleBounds(other);
+        if (Math.min(bounds.right, next.right) - Math.max(bounds.left, next.left) > 1 &&
+            Math.min(bounds.bottom, next.bottom) - Math.max(bounds.top, next.top) > 1) {
           failures.push(`Overlapping controls: ${label} and ${describe(other)}`);
         }
       }
@@ -72,6 +89,10 @@ async function auditLayout(page: Page, width: number) {
 
 async function auditFocus(page: Page) {
   const unfocused = await page.evaluate(() => {
+    const panel = document.querySelector("dialog:modal, [data-picker-panel]");
+    const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const wasPickerFocused = focused?.matches("[data-picker-focus]");
+    if (panel || wasPickerFocused) focused?.blur();
     const styles = new Map<Element, string>();
     const describe = (element: Element) => {
       const css = getComputedStyle(element);
@@ -79,6 +100,8 @@ async function auditFocus(page: Page) {
     };
     for (const item of document.querySelectorAll("body *")) styles.set(item, describe(item));
     Object.assign(window, { auditFocusStyles: styles, auditFocusDescribe: describe });
+    if (panel) panel.querySelector<HTMLElement>("button")?.focus();
+    else if (wasPickerFocused) focused?.focus();
     return document.querySelectorAll("a[href],button,input,select,textarea,summary,[tabindex]").length + 2;
   });
   const seen = new Set<number>();
@@ -102,7 +125,8 @@ async function auditFocus(page: Page) {
         buttonDecoration: element.matches(buttons) ? css.textDecorationLine : "none",
       };
     }, buttons);
-    if (!focus || seen.has(focus.id)) break;
+    if (!focus) continue;
+    if (seen.has(focus.id)) break;
     seen.add(focus.id);
     expect(focus.ring, `Missing keyboard focus ring on ${focus.name}`).toBe(true);
     expect(focus.buttonDecoration, `Underlined button on focus: ${focus.name}`).toBe("none");
@@ -111,8 +135,15 @@ async function auditFocus(page: Page) {
 }
 
 async function auditHover(page: Page) {
-  const candidates = await page.locator(hoverables).all();
-  for (const target of candidates) {
+  const modal = page.locator("dialog:modal");
+  const candidates = await modal.count() > 0 ? modal.locator(hoverables) : page.locator(hoverables);
+  const visible = await candidates.evaluateAll((nodes) => nodes.flatMap((node, index) => {
+    const viewport = node.closest("[role=option]")?.closest("[role=listbox]")?.getBoundingClientRect();
+    const box = node.getBoundingClientRect();
+    return !viewport || (box.bottom > viewport.top && box.top < viewport.bottom) ? [index] : [];
+  }));
+  for (const index of visible) {
+    const target = candidates.nth(index);
     const box = await target.boundingBox();
     if (!box || box.width <= 1 || box.height <= 1) continue;
     const styles = () => target.evaluate((node, buttons) => {
@@ -137,6 +168,22 @@ async function auditHover(page: Page) {
       await page.mouse.move(0, 0);
       await page.mouse.up();
     }
+  }
+}
+
+async function openSchedulePicker(page: Page, route: string) {
+  const picker = /^\/(setup\/time|settings)\?review=(timezone|ask|alert|reminder)$/.exec(route);
+  if (!picker) return;
+  const labels: Record<string, RegExp> = {
+    timezone: /^My timezone/, ask: /^Ask me at/, alert: /^Tell my people after/,
+    reminder: picker[1] === "settings" ? /^Remind me at/ : /^Remind me after/,
+  };
+  await page.getByRole("button", { name: labels[picker[2]] }).first().click();
+  if (picker[2] === "timezone") {
+    await page.getByRole("combobox", { name: "Search city or country" }).fill("stan");
+    await expect(page.getByRole("option", { name: /Karachi.*Pakistan/ })).toBeVisible();
+  } else {
+    await expect(page.getByRole("listbox")).toBeVisible();
   }
 }
 
@@ -186,15 +233,18 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     }
     if (route === "/settings?review=phone") await page.getByText("Account and email", { exact: true }).click();
     if (route.endsWith("?review=delete")) await page.locator("summary").filter({ hasText: "Delete user" }).click();
+    await openSchedulePicker(page, route);
     expect(faults).toEqual([]);
     await auditLayout(page, width);
     await expectNoSeriousA11yViolations(page);
     if (width === 390 || width === 1440) {
-      await page.screenshot({ path: info.outputPath("review.png"), fullPage: true, animations: "disabled" });
+      const modal = await page.locator("dialog:modal").count() > 0;
+      await page.screenshot({ path: info.outputPath("review.png"), fullPage: !modal, animations: "disabled" });
     }
     await auditHover(page);
     await page.reload();
     await settle(page);
+    await openSchedulePicker(page, route);
     if (route === "/settings?review=phone") {
       await page.getByText("Account and email", { exact: true }).click();
       await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
