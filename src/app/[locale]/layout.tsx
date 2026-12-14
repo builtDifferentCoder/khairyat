@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { DEFAULT_LOCALE, localeConfig, LOCALE_CODES } from "@/i18n/locales";
@@ -40,10 +40,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
+export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = DEFAULT_LOCALE;
   setRequestLocale(locale);
   const config = localeConfig(locale);
+  const { admin, alerts, app, checkin, dev, login, settings, tabs } = await getMessages();
 
   return (
     <html
@@ -60,7 +61,7 @@ export default function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
       <body className="min-h-full">
         <ThemeSync />
         <Suspense><NavigationProgress /></Suspense>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={{ admin, alerts, app, checkin, dev, login, settings, tabs }}>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

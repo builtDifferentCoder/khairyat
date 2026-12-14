@@ -24,6 +24,8 @@ export function AccountControls({ email, pausedUntil, today, phone }: {
   const [phoneStatus, phoneAction, phonePending] = useActionState<Result, FormData>(sharePhone, { status: "idle" });
   const paused = Boolean(pausedUntil && pausedUntil >= today);
   const [editing, setEditing] = useState(false);
+  const [accountOpened, setAccountOpened] = useState(false);
+  const [deleteOpened, setDeleteOpened] = useState(false);
   return (
     <>
       <section className="flex flex-col gap-3 rounded-card bg-bg-warm p-4">
@@ -48,9 +50,10 @@ export function AccountControls({ email, pausedUntil, today, phone }: {
           <form action={pauseAction}><PauseSubmit disabled={pausePending} resume>{t("settings.resume")}</PauseSubmit></form>
         )}
       </section>
-      <details className="rounded-card border border-border bg-surface px-4">
+      <details className="rounded-card border border-border bg-surface px-4"
+        onToggle={(event) => { if (event.currentTarget.open) setAccountOpened(true); }}>
         <summary className="min-h-control py-3 font-bold">{t("settings.account")}</summary>
-        <div className="flex flex-col gap-3 pb-4">
+        {accountOpened && <div className="flex flex-col gap-3 pb-4">
           <p className="text-text-muted">{email}</p>
           <form action={phoneAction} className="flex flex-col gap-3">
             <FormField label={t("settings.phone")} hint={t("settings.phoneHint")}>
@@ -60,18 +63,19 @@ export function AccountControls({ email, pausedUntil, today, phone }: {
             <Button type="submit" pending={phonePending}>{t("settings.save")}</Button>
           </form>
           <SignOutForm outlined />
-        </div>
+        </div>}
       </details>
-      <details className="rounded-card border border-border bg-surface px-4">
+      <details className="rounded-card border border-border bg-surface px-4"
+        onToggle={(event) => { if (event.currentTarget.open) setDeleteOpened(true); }}>
         <summary className="min-h-control py-3 font-bold text-alert-text">{t("settings.delete")}</summary>
-        <form action={deleteAction} className="flex flex-col gap-3 pb-4">
+        {deleteOpened && <form action={deleteAction} className="flex flex-col gap-3 pb-4">
           <p className="text-sm text-text-muted">{t("settings.deleteHint")}</p>
           <FormField label={t("settings.confirm")}>
             {(field) => <Input {...field} name="email" type="email" required autoComplete="off" />}
           </FormField>
           <ActionNotice action="deleteAccount" status={deleteStatus.status} />
           <Button type="submit" variant="danger" disabled={deletePending}>{t("settings.delete")}</Button>
-        </form>
+        </form>}
       </details>
     </>
   );

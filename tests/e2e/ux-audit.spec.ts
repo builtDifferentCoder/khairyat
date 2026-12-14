@@ -291,7 +291,10 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
       await expect(page.getByRole("button", { name: "Turn on notifications" })).toBeVisible();
       await expect(page).toHaveTitle("Get alerts as notifications");
     }
-    if (route === "/settings?review=phone") await page.getByText("Account and email", { exact: true }).click();
+    if (route === "/settings?review=phone") {
+      await page.getByText("Account and email", { exact: true }).click();
+      await expect(page.getByLabel("Share a phone number")).toBeVisible();
+    }
     if (route === "/today?review=checkin-error") await submitStaleCheckIn(page);
     await openAdminReview(page, route);
     await openSchedulePicker(page, route);
@@ -310,6 +313,7 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     await openAdminReview(page, route);
     if (route === "/settings?review=phone") {
       await page.getByText("Account and email", { exact: true }).click();
+      await expect(page.getByLabel("Share a phone number")).toBeVisible();
       await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
     }
     if (route.endsWith("?review=delete")) {
