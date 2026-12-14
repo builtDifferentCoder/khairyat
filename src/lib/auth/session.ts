@@ -1,7 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { TEST_USER_COOKIE, testAuthEnabled, testUserFromCookie } from "./test-mode";
 
 export type SessionUser = { id: string; email: string; emailVerified: boolean };
@@ -13,6 +12,7 @@ export const getIdentity = cache(async () => {
   }
   if (!cookieStore.getAll().some(({ name }) => name.startsWith("sb-"))) return null;
   await connection();
+  const { createSupabaseServerClient } = await import("@/lib/supabase/server");
   const client = await createSupabaseServerClient();
   if (!client) return null;
   const { data, error } = await client.auth.getClaims();
@@ -37,6 +37,7 @@ export const getSession = cache(async () => {
 
   if (!cookieStore.getAll().some(({ name }) => name.startsWith("sb-"))) return null;
   await connection();
+  const { createSupabaseServerClient } = await import("@/lib/supabase/server");
   const client = await createSupabaseServerClient();
   if (!client) return null;
   const { data, error } = await client.auth.getUser();

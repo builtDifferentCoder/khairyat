@@ -39,28 +39,28 @@
               "error",
               {
                 "minScore": 0.95,
-                "aggregationMethod": "median-run"
+                "aggregationMethod": "median"
               }
             ],
             "categories:performance": [
               "error",
               {
                 "minScore": 0.95,
-                "aggregationMethod": "median-run"
+                "aggregationMethod": "median"
               }
             ],
             "largest-contentful-paint": [
               "error",
               {
                 "maxNumericValue": 1800,
-                "aggregationMethod": "median-run"
+                "aggregationMethod": "median"
               }
             ],
             "server-response-time": [
               "error",
               {
                 "maxNumericValue": 300,
-                "aggregationMethod": "median-run"
+                "aggregationMethod": "median"
               }
             ]
           }
@@ -72,7 +72,7 @@
               "error",
               {
                 "minScore": 0.95,
-                "aggregationMethod": "median-run"
+                "aggregationMethod": "median"
               }
             ]
           }
