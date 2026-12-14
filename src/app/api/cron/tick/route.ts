@@ -23,6 +23,8 @@ export async function POST(request: Request) {
     const { data: outcomes, error: ghostError } = await db.rpc("khairyat_ghost_sweep", { p_now: now.toISOString() });
     if (ghostError && ghostError.code !== "PGRST202") return Response.json({ status: "error" }, { status: 503 });
     if (Array.isArray(outcomes)) await Promise.allSettled(outcomes.map(({ room_id, outcome }) => publishGhostOutcome({ room: room_id, phase: outcome })));
+    const { error: boardError } = await db.rpc("khairyat_board_snapshot", { p_now: now.toISOString() });
+    if (boardError && boardError.code !== "PGRST202") return Response.json({ status: "error" }, { status: 503 });
     return Response.json({ status: "ok", ...counts });
   } catch {
     return Response.json({ status: "error" }, { status: 503 });

@@ -29,7 +29,8 @@ test("requires an adult birth date and rules consent", async ({ page, context, b
 test("requests, reports and blocks from the directory", async ({ page, context, baseURL }, info) => {
   await signIn(context, baseURL, freshEmail(info, "club-grid"));
   await page.goto("/club");
-  const brazil = page.getByRole("listitem").filter({ hasText: "Brazil" });
+  const directory = page.getByRole("list", { name: "Everyone", exact: true });
+  const brazil = directory.getByRole("listitem").filter({ hasText: "Brazil" });
   await brazil.getByRole("button", { name: "Send request" }).click();
   await expect(brazil.getByText("Request sent", { exact: true })).toBeVisible();
   await brazil.getByRole("button", { name: "Report B", exact: true }).click();
