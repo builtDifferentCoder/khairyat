@@ -78,6 +78,22 @@ export const tokens = {
       "light": "#7CF5C8",
       "dark": "#7CF5C8"
     },
+    "ghost-timer": {
+      "light": "#FF7A8A",
+      "dark": "#FF7A8A"
+    },
+    "ghost-black": {
+      "light": "#000000",
+      "dark": "#000000"
+    },
+    "ghost-room-avatar": {
+      "light": "#EDEAF5",
+      "dark": "#EDEAF5"
+    },
+    "ghost-room-closed": {
+      "light": "#2A2636",
+      "dark": "#2A2636"
+    },
     "ghost-avatar": {
       "light": "#EEE3F5",
       "dark": "#EDEAF5"
@@ -191,6 +207,8 @@ export const tokens = {
       "app": "17px",
       "page-mobile": "44px",
       "page": "52px",
+      "ghost-clock": "48px",
+      "ghost-clock-desktop": "72px",
       "hero": "74px",
       "hero-mobile": "42px",
       "ack-done": "46px",

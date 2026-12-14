@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth/session";
 import { testAuthEnabled, testNow } from "@/lib/auth/test-mode";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { clubFixture } from "./fixture";
+import { fixtureGhost } from "./ghost-fixture";
 import { type ClubView, connectionCountry, defaultClubSettings, directoryMember, settingsShape } from "./model";
 
 export const getClubSettings = cache(async () => {
@@ -38,7 +39,7 @@ export const showClubNavigation = cache(async () => {
   const [session, request] = await Promise.all([getSession(), headers()]);
   if (!session) return false;
   if (testAuthEnabled(process.env, request.get("host"))) {
-    return /^test-(?:club-|audit-club-|audit-speed@|audit-(?:today|people|looking-out-for|settings)-club-)/.test(session.user.id);
+    return /^test-(?:club-|ghost-|audit-ghost-|audit-club-|audit-speed@|audit-(?:today|people|looking-out-for|settings)-club-)/.test(session.user.id);
   }
   return (await getClubSettings())?.club_enabled === true;
 });
@@ -48,9 +49,15 @@ export async function clubOverview(context: NonNullable<Awaited<ReturnType<typeo
     const fixture = clubFixture(context.user.id);
     return {
       accepted: fixture.accepted, joined: fixture.joined, active: fixture.joined,
-      members: fixture.directory
+      members: fixture.directory.flatMap((member) => {
+        const room = fixtureGhost(context.user.id, member.public_id, +context.now)?.room;
+        if (!room) return [member];
+        if (room.blocked) return [];
+        const state = room.phase === "kept" || room.phase === "ghosted" ? room.phase : room.phase === "live" ? "in_room" : member.pair_state;
+        return [{ ...member, pair_state: state, can_request: false, incoming: state === "requested" && member.incoming }];
+      })
         .filter(({ pair_state }) => view === "everyone" || view === "buddies" && pair_state === "kept" ||
-          view === "requests" && (pair_state === "requested" || pair_state === "ready"))
+          view === "requests" && (pair_state === "requested" || pair_state === "ready" || pair_state === "in_room"))
         .map((member) => directoryMember.parse(member)), next: null,
     };
   }

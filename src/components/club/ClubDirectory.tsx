@@ -1,10 +1,12 @@
 "use client";
 
 import { useActionState, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 import { Ban, Flag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { respondToClub } from "@/app/actions/club";
 import { Button } from "@/components/ui/Button";
+import { Link } from "@/i18n/navigation";
 import { countryName, type ClubResult, type ClubView, type DirectoryMember } from "@/lib/club/model";
 import { GhostAvatar, GhostPattern } from "./GhostAvatar";
 import { ClubNotice } from "./ClubForms";
@@ -80,6 +82,9 @@ type MemberControls = { member: DirectoryMember; action: FormAction; pending: bo
 function Tile({ member, action, pending, onReport }: MemberControls) {
   const t = useTranslations("club");
   const variant = member.pair_state === "ghosted" ? "ghosted" : member.glowing ? "glowing" : member.pair_state === "kept" ? "buddy" : "default";
+  const destination = member.pair_state === "kept" ? `/club/buddy?peer=${member.public_id}` :
+    member.pair_state === "ready" || member.pair_state === "in_room" ? `/club/ghost/${member.public_id}` : null;
+  const stateStyle = "flex min-h-control w-full items-center justify-center text-sm text-text-muted";
   return (
     <li className="relative flex min-w-0 flex-col items-center gap-2 rounded-card border border-border bg-surface p-2 text-center">
       <GhostAvatar letter={member.letter} variant={variant} />
@@ -92,14 +97,29 @@ function Tile({ member, action, pending, onReport }: MemberControls) {
             {t("request")}
           </button>
         </TargetForm>
+      ) : member.pair_state && destination ? (
+        <Link href={destination} prefetch={null} className={`app-button rounded-control ${stateStyle}`}>
+          {t(`state.${member.pair_state}`)}
+        </Link>
       ) : member.pair_state && (
-        <p className="flex min-h-control w-full items-center justify-center text-sm text-text-muted">
+        <p className={stateStyle}>
           {member.incoming ? t("requestHeading") : t(`state.${member.pair_state}`)}
         </p>
       )}
       <div className="mt-auto w-full"><SafetyControls member={member} action={action} pending={pending} onReport={onReport} compact /></div>
     </li>
   );
+}
+
+function AcceptRequest({ disabled }: { disabled: boolean }) {
+  const t = useTranslations("club");
+  const form = useFormStatus();
+  const pending = form.pending && form.data.get("operation") === "accept";
+  return <button type="submit" name="operation" value="accept" disabled={disabled || pending} aria-busy={pending || undefined}
+    className="app-button min-h-control rounded-button bg-ghost-mint px-2 font-bold text-ghost-bg disabled:opacity-60">
+    {pending && <span aria-hidden="true" data-button-spinner className="button-spinner me-2 inline-block size-4 rounded-full align-middle" />}
+    {t("accept")}
+  </button>;
 }
 
 function RequestCard({ member, action, pending, onReport, canRespond }: MemberControls & { canRespond: boolean }) {
@@ -112,8 +132,7 @@ function RequestCard({ member, action, pending, onReport, canRespond }: MemberCo
       <h3 className="club-display text-xl">{t("requestTitle", { letter: member.letter })}</h3>
       <p className="text-ghost-muted">{countryName(member.country_code) ?? t("somewhere")}</p>
       {canRespond && <TargetForm member={member.public_id} action={action} className="grid w-full gap-2">
-        <button type="submit" name="operation" value="accept" disabled={pending}
-          className="app-button min-h-control rounded-button bg-ghost-mint px-2 font-bold text-ghost-bg disabled:opacity-60">{t("accept")}</button>
+        <AcceptRequest disabled={pending} />
         <button type="submit" name="operation" value="decline" disabled={pending}
           className="app-button min-h-control rounded-button bg-ghost-surface px-2 font-bold text-ghost-ink disabled:opacity-60">{t("decline")}</button>
       </TargetForm>}

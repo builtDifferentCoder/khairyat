@@ -1,4 +1,3 @@
-import { Space_Grotesk } from "next/font/google";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -11,9 +10,9 @@ import { Notice } from "@/components/ui/Notice";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { Link } from "@/i18n/navigation";
 import { clubOverview, getClubContext } from "@/lib/club/data";
+import { ghostDisplay } from "@/lib/club/fonts";
 import { clubView, countryName } from "@/lib/club/model";
 
-const space = Space_Grotesk({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-ghost-display" });
 type Props = PageProps<"/[locale]/club">;
 
 export async function generateMetadata() {
@@ -45,7 +44,7 @@ async function ClubPage({ searchParams }: Pick<Props, "searchParams">) {
       ) : !data.active ? (
         <Notice tone="info">{t("status.unavailable")}</Notice>
       ) : (
-        <div data-club-directory className={`flex min-w-0 flex-col gap-4 ${space.variable}`}>
+        <div data-club-directory className={`flex min-w-0 flex-col gap-4 ${ghostDisplay.variable}`}>
           <nav aria-label={t("title")} className="flex flex-wrap gap-2">
             {clubView.options.map((tab) => (
               <Link href={tab === "everyone" ? "/club" : `/club?view=${tab}`} key={tab} prefetch={null}
