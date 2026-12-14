@@ -5,6 +5,7 @@ import { freshEmail, seedLinkReview, settle, signIn, stabilizeDevNavigation, THE
 const tabs = [
   { key: "people", screen: "people", heading: "My people", path: "/people", ready: "[data-people-list]" },
   { key: "lookingOut", screen: "watching", heading: "Looking out for", path: "/looking-out-for", ready: null },
+  { key: "club", screen: "club", heading: "The Yep Club", path: "/club", ready: "[data-club-directory]" },
   { key: "settings", screen: "settings", heading: "Settings", path: "/settings", ready: '[aria-controls="settings-schedule-editor"]' },
   { key: "today", screen: "today", heading: "Still alive?", path: "/today", ready: null },
 ] as const;
@@ -170,6 +171,7 @@ test("captures every loading screen with a slow fixture", async ({ page, context
   const screens = [
     ["/today", "today", "audit-speed@example.test"],
     ["/people", "people", "audit-speed@example.test"],
+    ["/club", "club", "audit-speed@example.test"],
     ["/looking-out-for", "watching", "audit-speed@example.test"],
     ["/settings", "settings", "audit-speed@example.test"],
     ["/people/add", "add-person", "audit-add-speed@example.test"],
@@ -180,6 +182,7 @@ test("captures every loading screen with a slow fixture", async ({ page, context
     ["/admin/users", "admin-users", "owner-admin@example.test"],
     ["/admin/users/6c4617b9-4906-4cbb-b301-000000000001", "admin-detail", "owner-admin@example.test"],
     ["/admin/roles", "admin-roles", "owner-admin@example.test"],
+    ["/admin/club/settings", "admin-club-settings", "owner-admin@example.test"],
   ] as const;
   for (const [route, screen, email] of screens) {
     await signIn(context, baseURL, email);

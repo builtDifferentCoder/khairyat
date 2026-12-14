@@ -17,7 +17,7 @@ type PreparedMail = { recipient: string; notice: Notification };
 type Job = {
   id: number;
   delivery_key: string;
-  kind: "invite" | "ask" | "reminder" | "missed" | "reached" | "checked-in";
+  kind: "invite" | "ask" | "reminder" | "missed" | "reached" | "checked-in" | "club-request" | "club-accepted";
   owner_id: string;
   person_id: string | null;
   checkin_id: string | null;
@@ -92,6 +92,22 @@ async function sendMail(mail: PreparedMail) {
 }
 
 async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): Promise<Outcome> {
+  if (job.kind === "club-request" || job.kind === "club-accepted") {
+    const letter = dataOrThrow(await db.rpc("khairyat_club_notice", { p_job: job.id, p_lease: lease })) as string | null;
+    if (!letter) return skipped;
+    const body = job.kind === "club-request" ? t("club.notification.request", { letter }) : t("club.notification.accepted");
+    const idempotencyKey = job.delivery_key;
+    const url = new URL("/club?view=requests", siteUrl()).href;
+    if (await notifyDevices(db, job.owner_id, { body, url, idempotencyKey }) === "sent") return sent("push");
+    const { data, error } = await db.auth.admin.getUserById(job.owner_id);
+    if (error && error.code !== "user_not_found") throw error;
+    const email = data?.user?.email_confirmed_at && data.user.email;
+    if (!email) return skipped;
+    const message = emailNotice(body, undefined, { label: t("club.title"), url });
+    return sendMail({ recipient: email, notice: {
+      title: t("club.title"), idempotencyKey, html: message.html, body: message.text,
+    } });
+  }
   const [profile, person, checkin] = await Promise.all([
     db.from("profiles").select("*").eq("user_id", job.owner_id).is("deleted_at", null).maybeSingle(),
     job.person_id ? db.from("people").select("id,name,email,status,invited_at,contact_user_id").eq("id", job.person_id)

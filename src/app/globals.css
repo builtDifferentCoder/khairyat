@@ -28,6 +28,17 @@
   padding-block-end: env(safe-area-inset-bottom);
 }
 
+.club-display {
+  font-family: var(--font-ghost-display), var(--font-display);
+}
+
+.app-tab-grid:has([data-app-tab="club"]) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.app-tab-grid:has([data-app-tab="club"]) [data-tab-label="extended"] { display: none; }
+.app-tab-grid:has([data-app-tab="club"]) [data-tab-label="compact"] { display: inline; }
+
 .skeleton-block {
   position: relative;
   overflow: hidden;

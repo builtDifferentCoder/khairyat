@@ -1,10 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense, type ReactNode } from "react";
-import { AppTabs, TabAttention } from "@/components/ui/AppTabs";
+import { AppTabs, ClubTab, TabAttention } from "@/components/ui/AppTabs";
 import { Logo } from "@/components/ui/Logo";
 import { BrandIcon } from "@/components/ui/Wordmark";
 import { Link } from "@/i18n/navigation";
 import { getWatchList } from "@/lib/checkin/store";
+import { showClubNavigation } from "@/lib/club/data";
 import { DonateCard } from "./DonateCard";
 import { AppViewport } from "./AppViewport";
 
@@ -20,6 +21,10 @@ function WatchBadge({ id }: { id: string }) {
   return <Suspense><WatchAttention id={id} /></Suspense>;
 }
 
+async function AvailableClubTab({ sidebar = false }: { sidebar?: boolean }) {
+  return await showClubNavigation() ? <ClubTab sidebar={sidebar} /> : null;
+}
+
 export async function AppFrame({ children }: { children: ReactNode }) {
   const t = await getTranslations("nav");
   return (
@@ -29,7 +34,8 @@ export async function AppFrame({ children }: { children: ReactNode }) {
           <BrandIcon className="lg:hidden" />
           <span className="hidden lg:inline-flex"><Logo /></span>
         </Link>
-        <AppTabs sidebar links={links} attention={<WatchBadge id="sidebar-watch-attention" />} />
+        <AppTabs sidebar links={links} attention={<WatchBadge id="sidebar-watch-attention" />}
+          club={<Suspense><AvailableClubTab sidebar /></Suspense>} />
         <div className="mt-auto hidden lg:block"><DonateCard sidebar /></div>
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -39,7 +45,10 @@ export async function AppFrame({ children }: { children: ReactNode }) {
           </Link>
         </header>
         <AppViewport>{children}</AppViewport>
-        <div className="app-mobile-tabs shrink-0 bg-bg md:hidden"><AppTabs links={links} attention={<WatchBadge id="mobile-watch-attention" />} /></div>
+        <div className="app-mobile-tabs shrink-0 bg-bg md:hidden">
+          <AppTabs links={links} attention={<WatchBadge id="mobile-watch-attention" />}
+            club={<Suspense><AvailableClubTab /></Suspense>} />
+        </div>
       </div>
     </div>
   );

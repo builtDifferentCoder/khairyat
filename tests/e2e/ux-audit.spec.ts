@@ -16,12 +16,14 @@ const appRoutes = [
   "/setup/notifications", "/setup/notifications?from=today", "/setup/person", ...appLayoutRoutes,
 ];
 const alertRoutes = ["/invite/review", "/alert/review", "/alert/review-no-phone", "/unsubscribe/review", "/connect", "/connect?review=push"];
+const clubRoutes = ["/club", "/club?review=join", "/club?review=locked", "/club?view=requests", "/club?view=buddies", "/club?review=empty", "/club?review=report"];
+const clubShellReviewRoutes = ["/today?review=club", "/people?review=club", "/looking-out-for?review=club", "/settings?review=club"];
 const adminUserRoute = "/admin/users/6c4617b9-4906-4cbb-b301-000000000001";
-const adminRoutes = ["/admin?review=overview", "/admin/users", adminUserRoute, "/admin/users?review=delete", "/admin/roles"];
+const adminRoutes = ["/admin?review=overview", "/admin/users", adminUserRoute, "/admin/users?review=delete", "/admin/roles", "/admin/club/settings", "/admin?review=club"];
 const adminReviewRoutes = [
   "/admin/users?review=popup", "/admin/users?review=confirm", "/admin/users?q=deleted-fixture&deleted=1", `${adminUserRoute}?review=delete`,
 ];
-const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes.filter((route) => route !== "/today?review=checkin-error"), ...alertRoutes, "/admin", ...adminRoutes];
+const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes.filter((route) => route !== "/today?review=checkin-error"), ...alertRoutes, ...clubRoutes, "/admin", ...adminRoutes];
 const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
 const buttons = 'button,[role="button"],.app-button,[data-ui-button],summary';
 const controls = `a[href],${buttons},[role="switch"],[role="tab"],[role="radio"],label[for],select,input:not([type="hidden"]),[onclick],[data-interactive]`;
@@ -253,7 +255,7 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     await stabilizeDevNavigation(page);
     await page.setViewportSize({ width, height: width <= 768 ? 844 : 900 });
     await useTheme(context, baseURL, theme);
-    if (appRoutes.includes(route)) {
+    if (appRoutes.includes(route) || clubShellReviewRoutes.includes(route)) {
       const seed = route === "/people/add" ? "/add" : route.replace("?review=", "-").replace(/[?&=]/g, "-");
       await signIn(context, baseURL, `audit${seed.replaceAll("/", "-")}-${theme}-${width}@example.test`);
       if (["/today?review=done", "/today?review=first", "/today?review=after-deadline"].includes(route)) {
@@ -269,6 +271,9 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
       if (route === "/connect?review=push") await signIn(context, baseURL, "sara@example.test");
     }
     if (adminRoutes.includes(route) || adminReviewRoutes.includes(route)) await signIn(context, baseURL, "owner-admin@example.test");
+    if (route === "/admin?review=club") await context.addCookies([{ name: "khairyat-e2e-admin", value: "club-review", url: baseURL! }]);
+    if (clubRoutes.includes(route)) await signIn(context, baseURL,
+      `audit-club-${route.replace(/[^a-z0-9-]+/gi, "-")}-${theme}-${width}@example.test`);
     const faults: string[] = [];
     page.on("pageerror", (error) => faults.push(error.message));
     page.on("console", (event) => {
@@ -298,6 +303,7 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     if (route === "/today?review=checkin-error") await submitStaleCheckIn(page);
     await openAdminReview(page, route);
     await openSchedulePicker(page, route);
+    if (route === "/club?review=report") await page.getByRole("button", { name: "Report B", exact: true }).click();
     expect(faults).toEqual([]);
     await auditLayout(page, width);
     await auditPointerStyles(page);
@@ -311,6 +317,7 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     await settle(page);
     await openSchedulePicker(page, route);
     await openAdminReview(page, route);
+    if (route === "/club?review=report") await page.getByRole("button", { name: "Report B", exact: true }).click();
     if (route === "/settings?review=phone") {
       await page.getByText("Account and email", { exact: true }).click();
       await expect(page.getByLabel("Share a phone number")).toBeVisible();
