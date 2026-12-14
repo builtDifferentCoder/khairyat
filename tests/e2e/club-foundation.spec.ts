@@ -8,7 +8,7 @@ test("keeps the Club locked with only two accepted people", async ({ page, conte
   await page.goto("/club");
   await expect(page.getByText("2 of 3 people accepted")).toBeVisible();
   await expect(page.getByLabel("Date of birth", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "My people", exact: true })).toHaveAttribute("href", "/people");
+  await expect(page.getByRole("main").getByRole("link", { name: "My people", exact: true })).toHaveAttribute("href", "/people");
 });
 
 test("requires an adult birth date and rules consent", async ({ page, context, baseURL }, info) => {
