@@ -17,13 +17,17 @@ const appRoutes = [
 ];
 const alertRoutes = ["/invite/review", "/alert/review", "/alert/review-no-phone", "/unsubscribe/review", "/connect", "/connect?review=push"];
 const clubRoutes = ["/club", "/club?review=join", "/club?review=locked", "/club?view=requests", "/club?view=buddies", "/club?review=empty", "/club?review=report"];
+const ghostPeer = "33000000-1234-4000-a000-000000000001";
+const ghostRoute = `/club/ghost/${ghostPeer}`;
+const buddyRoute = `/club/buddy?peer=${ghostPeer}`;
+const ghostRoutes = ["ready", "live", "decide", "kept", "ghosted", "paused", "expired", "report"].map((state) => `${ghostRoute}?review=${state}`);
 const clubShellReviewRoutes = ["/today?review=club", "/people?review=club", "/looking-out-for?review=club", "/settings?review=club"];
 const adminUserRoute = "/admin/users/6c4617b9-4906-4cbb-b301-000000000001";
 const adminRoutes = ["/admin?review=overview", "/admin/users", adminUserRoute, "/admin/users?review=delete", "/admin/roles", "/admin/club/settings", "/admin?review=club"];
 const adminReviewRoutes = [
   "/admin/users?review=popup", "/admin/users?review=confirm", "/admin/users?q=deleted-fixture&deleted=1", `${adminUserRoute}?review=delete`,
 ];
-const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes.filter((route) => route !== "/today?review=checkin-error"), ...alertRoutes, ...clubRoutes, "/admin", ...adminRoutes];
+const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes.filter((route) => route !== "/today?review=checkin-error"), ...alertRoutes, ...clubRoutes, ...ghostRoutes, buddyRoute, "/admin", ...adminRoutes];
 const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
 const buttons = 'button,[role="button"],.app-button,[data-ui-button],summary';
 const controls = `a[href],${buttons},[role="switch"],[role="tab"],[role="radio"],label[for],select,input:not([type="hidden"]),[onclick],[data-interactive]`;
@@ -274,6 +278,10 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     if (route === "/admin?review=club") await context.addCookies([{ name: "khairyat-e2e-admin", value: "club-review", url: baseURL! }]);
     if (clubRoutes.includes(route)) await signIn(context, baseURL,
       `audit-club-${route.replace(/[^a-z0-9-]+/gi, "-")}-${theme}-${width}@example.test`);
+    if (ghostRoutes.includes(route) || route === buddyRoute) {
+      const state = route === buddyRoute ? "buddy" : new URL(route, baseURL).searchParams.get("review");
+      await signIn(context, baseURL, `audit-ghost-${state}-${theme}-${width}@example.test`);
+    }
     const faults: string[] = [];
     page.on("pageerror", (error) => faults.push(error.message));
     page.on("console", (event) => {

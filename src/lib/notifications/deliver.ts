@@ -17,7 +17,7 @@ type PreparedMail = { recipient: string; notice: Notification };
 type Job = {
   id: number;
   delivery_key: string;
-  kind: "invite" | "ask" | "reminder" | "missed" | "reached" | "checked-in" | "club-request" | "club-accepted";
+  kind: "invite" | "ask" | "reminder" | "missed" | "reached" | "checked-in" | "club-request" | "club-accepted" | "club-entered";
   owner_id: string;
   person_id: string | null;
   checkin_id: string | null;
@@ -92,10 +92,12 @@ async function sendMail(mail: PreparedMail) {
 }
 
 async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): Promise<Outcome> {
-  if (job.kind === "club-request" || job.kind === "club-accepted") {
-    const letter = dataOrThrow(await db.rpc("khairyat_club_notice", { p_job: job.id, p_lease: lease })) as string | null;
+  if (job.kind === "club-request" || job.kind === "club-accepted" || job.kind === "club-entered") {
+    const letter = dataOrThrow(await db.rpc(job.kind === "club-entered" ? "khairyat_ghost_entered_notice" : "khairyat_club_notice",
+      { p_job: job.id, p_lease: lease })) as string | null;
     if (!letter) return skipped;
-    const body = job.kind === "club-request" ? t("club.notification.request", { letter }) : t("club.notification.accepted");
+    const body = job.kind === "club-request" ? t("club.notification.request", { letter }) : job.kind === "club-entered"
+      ? t("club.notification.entered", { letter }) : t("club.notification.accepted");
     const idempotencyKey = job.delivery_key;
     const url = new URL("/club?view=requests", siteUrl()).href;
     if (await notifyDevices(db, job.owner_id, { body, url, idempotencyKey }) === "sent") return sent("push");

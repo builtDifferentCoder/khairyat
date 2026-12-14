@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getAdminContext } from "@/lib/auth/admin";
 import { getClubContext } from "@/lib/club/data";
@@ -43,24 +44,26 @@ export async function respondToClub(_state: ClubResult, form: FormData): Promise
     member: form.get("member"), operation: form.get("operation"), reason: form.get("reason") ?? undefined,
   });
   if (!parsed.success || parsed.data.operation === "report" && !parsed.data.reason) return { status: "invalid" };
+  const { member, operation, reason } = parsed.data;
+  let result: ClubResult;
   try {
     const context = await getClubContext();
     if (!context) return { status: "unavailable" };
-    const { member, operation, reason } = parsed.data;
     if (context.test) {
-      const result = fixtureClubAction(context.user.id, member, operation);
-      refresh();
-      return { status: result };
+      result = { status: fixtureClubAction(context.user.id, member, operation) };
+    } else {
+      const { data, error } = await context.db.rpc("khairyat_club_respond", {
+        p_user: context.user.id, p_public: member, p_action: operation, p_reason: reason ?? null,
+      });
+      if (error) return { status: "unavailable" };
+      result = clubResult(data);
     }
-    const { data, error } = await context.db.rpc("khairyat_club_respond", {
-      p_user: context.user.id, p_public: member, p_action: operation, p_reason: reason ?? null,
-    });
-    if (error) return { status: "unavailable" };
-    refresh();
-    return clubResult(data);
   } catch {
     return { status: "unavailable" };
   }
+  if (operation === "accept" && result.status === "ready") redirect(`/club/ghost/${member}`);
+  refresh();
+  return result;
 }
 
 export async function saveClubSettings(_state: ClubResult, form: FormData): Promise<ClubResult> {

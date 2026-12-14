@@ -27,6 +27,10 @@
   --k-ghost-ink: #F4F1FA;
   --k-ghost-muted: #A39CB5;
   --k-ghost-mint: #7CF5C8;
+  --k-ghost-timer: #FF7A8A;
+  --k-ghost-black: #000000;
+  --k-ghost-room-avatar: #EDEAF5;
+  --k-ghost-room-closed: #2A2636;
   --k-ghost-avatar: #EEE3F5;
   --k-ghost-buddy: #3CCB7F;
   --k-ghost-closed: #C9C1D0;
@@ -70,6 +74,10 @@
   --k-ghost-ink: #F4F1FA;
   --k-ghost-muted: #A39CB5;
   --k-ghost-mint: #7CF5C8;
+  --k-ghost-timer: #FF7A8A;
+  --k-ghost-black: #000000;
+  --k-ghost-room-avatar: #EDEAF5;
+  --k-ghost-room-closed: #2A2636;
   --k-ghost-avatar: #EDEAF5;
   --k-ghost-buddy: #3CCB7F;
   --k-ghost-closed: #2A2636;
@@ -114,6 +122,10 @@
     --k-ghost-ink: #F4F1FA;
     --k-ghost-muted: #A39CB5;
     --k-ghost-mint: #7CF5C8;
+    --k-ghost-timer: #FF7A8A;
+    --k-ghost-black: #000000;
+    --k-ghost-room-avatar: #EDEAF5;
+    --k-ghost-room-closed: #2A2636;
     --k-ghost-avatar: #EDEAF5;
     --k-ghost-buddy: #3CCB7F;
     --k-ghost-closed: #2A2636;
@@ -160,6 +172,10 @@
   --color-ghost-ink: var(--k-ghost-ink);
   --color-ghost-muted: var(--k-ghost-muted);
   --color-ghost-mint: var(--k-ghost-mint);
+  --color-ghost-timer: var(--k-ghost-timer);
+  --color-ghost-black: var(--k-ghost-black);
+  --color-ghost-room-avatar: var(--k-ghost-room-avatar);
+  --color-ghost-room-closed: var(--k-ghost-room-closed);
   --color-ghost-avatar: var(--k-ghost-avatar);
   --color-ghost-buddy: var(--k-ghost-buddy);
   --color-ghost-closed: var(--k-ghost-closed);
@@ -183,6 +199,8 @@
   --color-active-tab: var(--k-active-tab);
   --shadow-ledge: 0 var(--ledge-depth, var(--spacing-button-ledge)) 0 var(--k-coral-press);
   --shadow-notification: 0 16px 40px var(--k-notification-shadow);
+  --shadow-ghost-primary: 0 0 var(--spacing-4) color-mix(in srgb, var(--k-ghost-mint) 42%, transparent);
+  --shadow-ghost-ring-filter: drop-shadow(0 0 var(--spacing-2) currentColor);
 }
 @theme static {
   --font-sans: var(--font-nunito-sans), system-ui, sans-serif;
@@ -207,6 +225,8 @@
   --text-app: 17px;
   --text-page-mobile: 44px;
   --text-page: 52px;
+  --text-ghost-clock: 48px;
+  --text-ghost-clock-desktop: 72px;
   --text-hero: 74px;
   --text-hero-mobile: 42px;
   --text-ack-done: 46px;
@@ -293,6 +313,9 @@
   --spacing-dashboard-yep: 168px;
   --spacing-picker-list: 272px;
   --spacing-touch: 44px;
+  --spacing-ghost-clock: 200px;
+  --spacing-ghost-clock-desktop: 300px;
+  --spacing-ghost-visitor: 40px;
   --spacing-app-sun: 270px;
   --spacing-yep: 210px;
   --spacing-welcome-art: 330px;

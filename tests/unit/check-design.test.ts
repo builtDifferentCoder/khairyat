@@ -50,6 +50,12 @@ describe("lint:design", () => {
     expect(rules("messages/en.json", `{"a": "Add 3 people and you unlock the Yep Club, full of strangers who are just a letter."}`)).not.toContain("banned-phrase");
   });
 
+  it("only permits the Ghost Room glow on the Ghost Room screen", () => {
+    const markup = '<button className="shadow-ghost-primary" />';
+    expect(rules("src/components/club/GhostRoom.tsx", markup)).toEqual([]);
+    expect(rules("src/app/page.tsx", markup)).toContain("shadow-or-blur");
+  });
+
   it("flags raw pixels in CSS", () => {
     expect(rules("a.css", `a { margin: 13px; }`)).toContain("raw-px");
   });
