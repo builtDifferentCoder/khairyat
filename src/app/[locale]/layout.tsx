@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { DEFAULT_LOCALE, localeConfig, LOCALE_CODES } from "@/i18n/locales";
 import { display, sans } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site-url";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { ThemeSync } from "@/components/ui/ThemeSync";
+import { NavigationProgress } from "@/components/ui/NavigationProgress";
 import messages from "../../../messages/en.json";
 import "../globals.css";
 
@@ -38,10 +40,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
+export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = DEFAULT_LOCALE;
   setRequestLocale(locale);
   const config = localeConfig(locale);
+  const { admin, alerts, app, checkin, club, dev, login, settings, tabs } = await getMessages();
 
   return (
     <html
@@ -57,7 +60,8 @@ export default function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
       </head>
       <body className="min-h-full">
         <ThemeSync />
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <Suspense><NavigationProgress /></Suspense>
+        <NextIntlClientProvider messages={{ admin, alerts, app, checkin, club, dev, login, settings, tabs }}>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

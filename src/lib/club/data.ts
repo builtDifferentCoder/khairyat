@@ -38,7 +38,7 @@ export const showClubNavigation = cache(async () => {
   const [session, request] = await Promise.all([getSession(), headers()]);
   if (!session) return false;
   if (testAuthEnabled(process.env, request.get("host"))) {
-    return /^test-(?:club-|audit-club-|audit-(?:today|people|looking-out-for|settings)-club-)/.test(session.user.id);
+    return /^test-(?:club-|audit-club-|audit-speed@|audit-(?:today|people|looking-out-for|settings)-club-)/.test(session.user.id);
   }
   return (await getClubSettings())?.club_enabled === true;
 });

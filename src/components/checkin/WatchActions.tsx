@@ -10,7 +10,7 @@ export function WatchRequestActions({ id }: { id: string }) {
   const [state, action, pending] = useActionState<WatchActionResult, FormData>(answerWatchRequest.bind(null, id), { status: "idle" });
   return (
     <form action={action} className="flex min-w-0 flex-wrap gap-2">
-      <Button type="submit" name="answer" value="accepted" variant="brand" disabled={pending} className="px-3 text-sm active:brightness-90">
+      <Button type="submit" name="answer" value="accepted" variant="brand" pending={pending} className="px-3 text-sm active:brightness-90">
         {t("accept")}
       </Button>
       <Button type="submit" name="answer" value="declined" variant="secondary" disabled={pending} className="px-3 text-sm">

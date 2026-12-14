@@ -27,7 +27,7 @@ export function ClubJoinForm({ country }: { country: string }) {
       <h2 className="text-2xl">{t("join")}</h2>
       <p className="text-text-muted">{t("country", { country })}</p>
       <LabelledField title={t("birth")}>
-        <input name="birth" type="date" required aria-describedby="birth-help" className={inputStyle} />
+        <input name="birth" type="date" data-primary-action required aria-describedby="birth-help" className={inputStyle} />
       </LabelledField>
       <p id="birth-help" className="text-sm text-text-muted">{t("birthHelp")}</p>
       <section className="flex flex-col gap-2 rounded-card bg-surface-soft p-4">
@@ -41,7 +41,7 @@ export function ClubJoinForm({ country }: { country: string }) {
         <span>{t("agree")}</span>
       </label>
       <ClubNotice status={state.status} />
-      <Button type="submit" data-primary-action disabled={pending}>{t("join")}</Button>
+      <Button type="submit" data-primary-action pending={pending}>{t("join")}</Button>
     </form>
   );
 }
@@ -81,7 +81,7 @@ export function ClubSettingsForm({ settings }: { settings: ClubSettings }) {
         <span>{t("confirm")}</span>
       </label>
       <ClubNotice status={state.status} />
-      <Button type="submit" disabled={pending}>{t("save")}</Button>
+      <Button type="submit" pending={pending}>{t("save")}</Button>
     </form>
   );
 }

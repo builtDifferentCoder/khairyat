@@ -31,6 +31,8 @@ export type Checkin = {
   status: "pending" | "checked_in" | "missed" | "paused";
 };
 
+export type CheckinDay = Pick<Checkin, "id" | "local_date" | "status">;
+
 export type ProfileChanges = Partial<Omit<Profile, "user_id">>;
 
 export type WatchEntry = {

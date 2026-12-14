@@ -1,11 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import type { Profile } from "@/lib/checkin/types";
 import { usePickerMode } from "./PickerField";
-import { ScheduleForm, type SchedulePickerName } from "./ScheduleForm";
+import type { SchedulePickerName } from "./ScheduleForm";
+
+const ScheduleForm = lazy(async () => ({ default: (await import("./ScheduleForm")).ScheduleForm }));
 
 export function SettingsSchedule({ profile, zone, alertTime, reminderTime }: {
   profile: Profile; zone: string; alertTime: string; reminderTime: string;
@@ -31,6 +33,7 @@ export function SettingsSchedule({ profile, zone, alertTime, reminderTime }: {
       <div hidden={open} className="divide-y divide-border">
         {rows.map((row) => (
           <button key={row.field} type="button" className="flex min-h-control w-full items-center justify-between gap-3 py-3 text-start"
+            data-primary-action={row.field === "timezone" || undefined}
             aria-expanded={open && picker === row.field} aria-controls="settings-schedule-editor"
             disabled={!ready} onClick={(event) => {
               lastTrigger.current = event.currentTarget;
@@ -46,11 +49,15 @@ export function SettingsSchedule({ profile, zone, alertTime, reminderTime }: {
         ))}
       </div>
       <div id="settings-schedule-editor" hidden={!open} className="py-4">
-        {open && <ScheduleForm profile={profile} activePicker={picker} onPickerChange={setPicker} onCancel={() => {
+        {open && <Suspense fallback={<div aria-busy="true" className="grid gap-3">
+          <p role="status" className="text-sm text-text-muted">{t("forms.working")}</p>
+          <div aria-hidden="true" className="skeleton-block h-control rounded-input bg-surface-soft" />
+          <div aria-hidden="true" className="skeleton-block h-control rounded-input bg-surface-soft" />
+        </div>}><ScheduleForm profile={profile} activePicker={picker} onPickerChange={setPicker} onCancel={() => {
           setOpen(false);
           setPicker(null);
           window.requestAnimationFrame(() => lastTrigger.current?.focus());
-        }} />}
+        }} /></Suspense>}
       </div>
     </Card>
   );

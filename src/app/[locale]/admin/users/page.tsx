@@ -6,7 +6,7 @@ import { AdminFrame } from "@/components/admin/AdminFrame";
 import { adminDate } from "@/components/admin/AdminOverview";
 import { AdminUserDetails } from "@/components/admin/AdminUserDetails";
 import { AdminUserDialog } from "@/components/admin/AdminUserDialog";
-import { AppSkeleton } from "@/components/checkin/AppSkeleton";
+import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -113,5 +113,5 @@ async function Content({ searchParams }: { searchParams: PageProps<"/[locale]/ad
 
 export default function Page({ searchParams }: PageProps<"/[locale]/admin/users">) {
   setRequestLocale(DEFAULT_LOCALE);
-  return <Suspense fallback={<AppSkeleton />}><Content searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<RouteSkeleton screen="admin-users" />}><Content searchParams={searchParams} /></Suspense>;
 }

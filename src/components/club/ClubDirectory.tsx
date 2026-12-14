@@ -81,7 +81,7 @@ function Tile({ member, action, pending, onReport }: MemberControls) {
   const t = useTranslations("club");
   const variant = member.pair_state === "ghosted" ? "ghosted" : member.glowing ? "glowing" : member.pair_state === "kept" ? "buddy" : "default";
   return (
-    <li className="flex min-w-0 flex-col items-center gap-2 rounded-card border border-border bg-surface p-2 text-center">
+    <li className="relative flex min-w-0 flex-col items-center gap-2 rounded-card border border-border bg-surface p-2 text-center">
       <GhostAvatar letter={member.letter} variant={variant} />
       <span className="sr-only">{member.letter}</span>
       <p className="text-sm font-bold">{countryName(member.country_code) ?? t("somewhere")}</p>

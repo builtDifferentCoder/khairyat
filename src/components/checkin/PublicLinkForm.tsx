@@ -19,7 +19,7 @@ export function PublicLinkForm({ action, label, variant, decline, children }: {
   return (
     <form action={submit} className="flex flex-col gap-3">
       {state.status === "error" && <Notice tone="error">{t("app.error")}</Notice>}
-      <Button type="submit" name="operation" value="accepted" className="py-4" variant={variant} disabled={pending}>
+      <Button type="submit" name="operation" value="accepted" className="py-4" variant={variant} pending={pending}>
         {pending ? t("checkin.forms.working") : label}
       </Button>
       {decline && <Button type="submit" name="operation" value="declined" className="py-4" variant="surface" disabled={pending}>

@@ -3,8 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
-import { AppFrame } from "@/components/checkin/AppFrame";
-import { AppSkeleton } from "@/components/checkin/AppSkeleton";
+import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
 import { ClubDirectory } from "@/components/club/ClubDirectory";
 import { ClubJoinForm } from "@/components/club/ClubForms";
 import { ButtonLink } from "@/components/ui/Button";
@@ -29,8 +28,7 @@ async function ClubPage({ searchParams }: Pick<Props, "searchParams">) {
   const cursor = z.uuid().safeParse(query.after).data ?? null;
   const data = context.settings.club_enabled ? await clubOverview(context, cursor, view).catch(() => null) : null;
   return (
-    <AppFrame active="club">
-      <h1 className="text-app-heading tracking-heading md:text-page">{t("title")}</h1>
+    <>
       {data === null ? (
         <div data-clear-state className="grid max-w-app gap-3">
           <Notice tone="info">{t("status.unavailable")}</Notice>
@@ -47,10 +45,10 @@ async function ClubPage({ searchParams }: Pick<Props, "searchParams">) {
       ) : !data.active ? (
         <Notice tone="info">{t("status.unavailable")}</Notice>
       ) : (
-        <div className={`flex min-w-0 flex-col gap-4 ${space.variable}`}>
+        <div data-club-directory className={`flex min-w-0 flex-col gap-4 ${space.variable}`}>
           <nav aria-label={t("title")} className="flex flex-wrap gap-2">
             {clubView.options.map((tab) => (
-              <Link href={tab === "everyone" ? "/club" : `/club?view=${tab}`} key={tab}
+              <Link href={tab === "everyone" ? "/club" : `/club?view=${tab}`} key={tab} prefetch={null}
                 aria-current={view === tab ? "page" : undefined} data-primary-action={view === tab || undefined}
                 className={`app-button inline-flex min-h-control items-center rounded-control px-3 text-sm font-bold ${view === tab ? "bg-plum text-on-plum" : "bg-surface-soft text-text"}`}>
                 {t(tab)}
@@ -65,11 +63,15 @@ async function ClubPage({ searchParams }: Pick<Props, "searchParams">) {
           </div>}
         </div>
       )}
-    </AppFrame>
+    </>
   );
 }
 
-export default function Page({ searchParams }: Props) {
+export default async function Page({ searchParams }: Props) {
   setRequestLocale(DEFAULT_LOCALE);
-  return <Suspense fallback={<AppSkeleton />}><ClubPage searchParams={searchParams} /></Suspense>;
+  const t = await getTranslations("club");
+  return <>
+    <h1 className="text-app-heading tracking-heading md:text-page">{t("title")}</h1>
+    <Suspense fallback={<RouteSkeleton screen="club" showTitle={false} />}><ClubPage searchParams={searchParams} /></Suspense>
+  </>;
 }

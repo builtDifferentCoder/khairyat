@@ -1,12 +1,9 @@
-import { createServerClient } from "@supabase/ssr";
 import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
-import { resolveAdminRole, testAdminRole } from "./lib/auth/admin";
 import { TEST_USER_COOKIE, testAuthEnabled, testUserFromCookie } from "./lib/auth/test-mode";
 import { DEFAULT_LOCALE } from "./i18n/locales";
 import { routing } from "./i18n/routing";
 import { supabasePublicEnv } from "./lib/supabase/config";
-import { createSupabaseAdminClient } from "./lib/supabase/server";
 
 const intl = createMiddleware(routing);
 
@@ -18,6 +15,7 @@ export default async function proxy(request: NextRequest) {
   });
   if (admin && testAuthEnabled(process.env, request.headers.get("host"))) {
     const user = testUserFromCookie(request.cookies.get(TEST_USER_COOKIE)?.value);
+    const { testAdminRole } = await import("./lib/auth/admin");
     return user && !testAdminRole(user.email) ? blocked() : intl(request);
   }
 
@@ -25,6 +23,7 @@ export default async function proxy(request: NextRequest) {
   if (!env || !request.cookies.getAll().some(({ name }) => name.startsWith("sb-"))) return intl(request);
 
   let applyResponseCookies: ((response: ReturnType<typeof intl>) => void) | undefined;
+  const { createServerClient } = await import("@supabase/ssr");
   const client = createServerClient(env.url, env.anonKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
@@ -36,9 +35,17 @@ export default async function proxy(request: NextRequest) {
       },
     },
   });
-  const { data: { user } } = await client.auth.getUser();
-  const noAccess = admin && user && (!user.email || !user.email_confirmed_at ||
-    !(await resolveAdminRole(createSupabaseAdminClient(), user.email)));
+  let noAccess = false;
+  if (admin) {
+    const [{ resolveAdminRole }, { createSupabaseAdminClient }] = await Promise.all([
+      import("./lib/auth/admin"), import("./lib/supabase/server"),
+    ]);
+    const { data: { user } } = await client.auth.getUser();
+    noAccess = Boolean(user && (!user.email || !user.email_confirmed_at ||
+      !(await resolveAdminRole(createSupabaseAdminClient(), user.email))));
+  } else {
+    await client.auth.getClaims();
+  }
   const response = noAccess ? blocked() : intl(request);
   applyResponseCookies?.(response);
   response.headers.set("Cache-Control", "private, no-store");
@@ -46,5 +53,5 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|auth/|_next|_vercel|sw\\.js|manifest\\.webmanifest|opengraph-image|icon|.*\\..*).*)"],
+  matcher: ["/((?!(?:api|auth|_next|_vercel|brand|manifest|opengraph-image|twitter-image|icon)(?:/|$)|.*\\.[^/]+$).*)"],
 };

@@ -1,7 +1,7 @@
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
-import { AppSkeleton } from "@/components/checkin/AppSkeleton";
+import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
 import { NotificationPreview } from "@/components/checkin/NotificationPreview";
 import { PushSetup } from "@/components/checkin/PushSetup";
 import { SetupProgress } from "@/components/checkin/SetupProgress";
@@ -33,5 +33,5 @@ async function Mode({ searchParams }: { searchParams: PageProps<"/[locale]/setup
 
 export default function Page({ searchParams }: PageProps<"/[locale]/setup/notifications">) {
   setRequestLocale(DEFAULT_LOCALE);
-  return <Suspense fallback={<AppSkeleton />}><Mode searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<RouteSkeleton screen="setup-push" />}><Mode searchParams={searchParams} /></Suspense>;
 }

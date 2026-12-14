@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { AdminFrame } from "@/components/admin/AdminFrame";
 import { AdminUserDetails } from "@/components/admin/AdminUserDetails";
-import { AppSkeleton } from "@/components/checkin/AppSkeleton";
+import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
 import { TextLink } from "@/components/ui/TextLink";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { getUserDetail } from "@/lib/admin/data";
@@ -33,5 +33,5 @@ async function Content({ params, searchParams }: Pick<PageProps<"/[locale]/admin
 
 export default function Page({ params, searchParams }: PageProps<"/[locale]/admin/users/[id]">) {
   setRequestLocale(DEFAULT_LOCALE);
-  return <Suspense fallback={<AppSkeleton />}><Content params={params} searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<RouteSkeleton screen="admin-detail" />}><Content params={params} searchParams={searchParams} /></Suspense>;
 }

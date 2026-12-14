@@ -82,13 +82,15 @@ test("explains the check-in and links to the public legal pages", async ({ page 
   const privacyLink = page.getByRole("link", { name: "Privacy", exact: true });
   await expect(privacyLink).toHaveCSS("text-decoration-line", "none");
   await privacyLink.hover();
-  await expect(privacyLink).toHaveCSS("text-decoration-line", "underline");
+  await expect(privacyLink).toHaveCSS("text-decoration-line", "none");
   await privacyLink.click();
   await expect(page.getByRole("heading", { name: "Privacy", exact: true })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/privacy$/);
   await expect(page.getByText(/Supabase handles sign-in/)).toBeVisible();
   const email = page.locator('main p a[href^="mailto:"]');
   await page.mouse.move(0, 0);
+  await expect(email).toHaveCSS("text-decoration-line", "none");
+  await email.hover();
   await expect(email).toHaveCSS("text-decoration-line", "underline");
   await expectNoSeriousA11yViolations(page);
   await page.getByRole("link", { name: "Terms", exact: true }).click();

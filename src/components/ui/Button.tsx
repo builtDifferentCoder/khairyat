@@ -21,10 +21,14 @@ export function buttonClasses(variant: ButtonVariant = "primary", className?: st
   return cn(base, variants[variant], className);
 }
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; children: ReactNode };
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; children: ReactNode; pending?: boolean };
 
-export function Button({ variant = "primary", className, type = "button", ...props }: ButtonProps) {
-  return <button type={type} className={buttonClasses(variant, className)} {...props} />;
+export function Button({ variant = "primary", className, type = "button", pending, disabled, children, ...props }: ButtonProps) {
+  return <button type={type} data-ui-button disabled={disabled || pending} aria-busy={pending || undefined}
+    className={buttonClasses(variant, className)} {...props}>
+    {pending && <span aria-hidden="true" data-button-spinner className="button-spinner size-4 shrink-0 rounded-full" />}
+    {children}
+  </button>;
 }
 
 type ButtonLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
@@ -36,6 +40,6 @@ type ButtonLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
 /** A link styled as a button. Paths ("/privacy") keep the current language; anchors ("#waitlist") stay on the page. */
 export function ButtonLink({ variant = "primary", className, href, ...props }: ButtonLinkProps) {
   const classes = buttonClasses(variant, className);
-  if (href.startsWith("/")) return <Link href={href} className={classes} {...props} />;
-  return <a href={href} className={classes} {...props} />;
+  if (href.startsWith("/")) return <Link href={href} data-ui-button className={classes} {...props} />;
+  return <a href={href} data-ui-button className={classes} {...props} />;
 }

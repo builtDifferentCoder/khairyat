@@ -108,7 +108,7 @@ export function ScheduleForm({ profile, setup, activePicker, onPickerChange, onC
       ))}
       {alertTime && <p className="rounded-card bg-bg-warm p-4 text-text-muted">{t("setup.preview", { time, zone: city, alert: alertTime })}</p>}
       <ActionNotice action="schedule" status={clientInvalid ? "invalid" : state.status} />
-      <Button type="submit" disabled={pending}>{pending ? t("forms.working") : setup ? t("setup.continue") : t("settings.save")}</Button>
+      <Button type="submit" pending={pending}>{pending ? t("forms.working") : setup ? t("setup.continue") : t("settings.save")}</Button>
       {onCancel && <Button type="button" variant="secondary" onClick={onCancel}>{t("pickers.closeEditor")}</Button>}
     </form>
   );

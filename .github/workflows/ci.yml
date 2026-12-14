@@ -16,7 +16,7 @@ jobs:
   check:
     name: Lint, test, build, e2e
     runs-on: ubuntu-latest
-    # The full responsive UX audit can take over 25 minutes before Lighthouse runs.
+    # The full responsive UX audit can take over 25 minutes.
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
@@ -75,7 +75,21 @@ jobs:
         run: npx playwright install-deps chromium
 
       - name: E2E, accessibility and visual tests
+        env:
+          SPEED_CAPTURE: "1"
+          SPEED_VIDEO: "1"
         run: npm run test:e2e -- --update-snapshots=missing
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fast-3g-tab-evidence
+          path: |
+            test-results/e2e/**/speed-tabs.json
+            test-results/e2e/**/video/*.webm
+            test-results/e2e/**/skeleton-*.png
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Fail if visual baselines were missing
         run: |
@@ -89,23 +103,13 @@ jobs:
       - name: UX audit
         run: npm run ux:audit
 
-      - name: Lighthouse (mobile) — accessibility ≥ 95, performance ≥ 90, SEO ≥ 95
-        # Canonical and hreflang links point at NEXT_PUBLIC_SITE_URL. Rebuild with the
-        # local test address so Lighthouse sees the canonical URL of the page it loads
-        # (production uses https://khairyat.com; the e2e tests check that).
-        env:
-          NEXT_PUBLIC_SITE_URL: http://localhost:3200
-        run: |
-          npm run build
-          npx lhci autorun
-
-      - name: Upload Lighthouse reports
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: lighthouse
-          path: .lighthouseci/
-          include-hidden-files: true
+          name: responsive-screen-review
+          path: |
+            test-results/ux/*-390-ux/review.png
+            test-results/ux/*-1440-ux/review.png
           if-no-files-found: ignore
           retention-days: 14
 
@@ -124,4 +128,38 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report/
+          retention-days: 14
+
+  lighthouse:
+    name: Lighthouse (${{ matrix.device }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: mobile
+            config: lighthouserc.json
+          - device: desktop
+            config: lighthouserc.desktop.json
+    env:
+      NEXT_PUBLIC_SITE_URL: http://localhost:3200
+      E2E_AUTH_BYPASS: "1"
+      E2E_FIXED_NOW: "2026-12-12T08:42:00Z"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx lhci autorun --config=${{ matrix.config }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-${{ matrix.device }}
+          path: .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: ignore
           retention-days: 14

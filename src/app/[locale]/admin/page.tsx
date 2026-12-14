@@ -4,9 +4,8 @@ import { Suspense } from "react";
 import { sendAdminMagicLink } from "@/app/actions/auth";
 import { AdminFrame } from "@/components/admin/AdminFrame";
 import { AdminOverview } from "@/components/admin/AdminOverview";
-import { AppSkeleton } from "@/components/checkin/AppSkeleton";
 import { ButtonLink } from "@/components/ui/Button";
-import { FoundationHeader } from "@/components/sections/FoundationHeader";
+import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
 import { LoginForm, LoginNotices } from "@/components/sections/LoginForm";
 import { BrandIcon } from "@/components/ui/Wordmark";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
@@ -22,7 +21,6 @@ async function Content({ searchParams }: { searchParams: PageProps<"/[locale]/ad
     const { error } = await searchParams;
     return (
       <>
-        <FoundationHeader />
         <main id="main" className="mx-auto flex max-w-app flex-col gap-6 px-6 py-10 md:py-16">
           <BrandIcon className="size-16" />
           <LoginForm title={t("title")} lead={t("intro")} googleHref="/auth/google?intent=admin"
@@ -49,5 +47,5 @@ async function Content({ searchParams }: { searchParams: PageProps<"/[locale]/ad
 
 export default function Page({ searchParams }: PageProps<"/[locale]/admin">) {
   setRequestLocale(DEFAULT_LOCALE);
-  return <Suspense fallback={<AppSkeleton />}><Content searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<RouteSkeleton screen="admin-overview" />}><Content searchParams={searchParams} /></Suspense>;
 }
