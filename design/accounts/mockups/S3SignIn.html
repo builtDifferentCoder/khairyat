@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&amp;family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&amp;family=Outfit:wght@800&amp;family=IBM+Plex+Mono:wght@600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:inherit}
+</style>
+</helmet>
+<div style="font-family: 'Nunito Sans', sans-serif; color: #2B1640; width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; display: flex; flex-direction: column; overflow: hidden">
+<div style="flex: 1; display: flex; flex-direction: column; padding: 26px 24px 30px; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px"><svg width="28" height="28" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#2B1640"/><path d="M33 20v60" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/><path d="M36 60l30-27" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/><path d="M47 52l22 28" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/><circle cx="74" cy="26" r="11" fill="#FFC547"/></svg><span style="font-family: Outfit, sans-serif; font-weight: 800; font-size: 21px">khairyat</span></div>
+<h1 style="margin: 18px 0 0; font-family: Nunito, sans-serif; font-weight: 900; font-size: 34px">Welcome back</h1>
+<button type="button" style="display: block; width: 100%; box-sizing: border-box; text-align: center; text-decoration: none; border: 0; font: inherit; font-weight: 700; cursor: pointer; background: #F6EEFB; color: #2B1640; padding: 16px; border-radius: 18px; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #FFFFFF; border: 2px solid #EFE7F4"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#2B1640" stroke-width="2.2"/><path d="M12 11h8.5M12 11v2.5" stroke="#2B1640" stroke-width="2.2" stroke-linecap="round"/></svg>Continue with Google</button>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 14px; color: #76668A"><span style="flex: 1; height: 1px; background: #EFE7F4"></span>or<span style="flex: 1; height: 1px; background: #EFE7F4"></span></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700">Username<input type="text" value="sunnyhamza" style="font: inherit; font-weight: 400; font-size: 17px; padding: 14px 16px; border: 2px solid #EFE7F4; border-radius: 14px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700">Password<input type="password" value="••••••••••" style="font: inherit; font-weight: 400; font-size: 17px; padding: 14px 16px; border: 2px solid #EFE7F4; border-radius: 14px"></label>
+<a href="#" style="align-self: flex-end; text-decoration: none; font-weight: 700; color: #E9562B; font-size: 15px">Forgot password? Use your recovery key</a>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<button type="button" style="display: block; width: 100%; box-sizing: border-box; text-align: center; text-decoration: none; border: 0; font: inherit; font-weight: 700; cursor: pointer; background: #FF6A3D; color: #2B1640; padding: 18px; border-radius: 18px; font-size: 18px; box-shadow: 0 6px 0 #D94E24">Sign in</button>
+<p style="margin: 0; text-align: center; font-size: 15px">New here? <a href="S1SignUp.dc.html" style="font-weight: 700; text-decoration: none; color: #E9562B">Create an account</a></p>
+</div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
