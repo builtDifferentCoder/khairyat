@@ -106,7 +106,7 @@ export function GhostRoom({ initial, now, test, terms, preview, initialLines }: 
   initial: GhostRoomState; now: number; test: boolean; terms: string[]; preview?: string; initialLines: GhostLine[];
 }) {
   const t = useTranslations("club.ghost");
-  const live = useGhostRoom(initial, now, test, Boolean(preview), initialLines);
+  const live = useGhostRoom(initial, now, test, Boolean(preview), initialLines, terms);
   const [action, setAction] = useState<"enter" | "keep" | "ghost" | null>(null);
   const [notice, setNotice] = useState("");
   const state = live.state;

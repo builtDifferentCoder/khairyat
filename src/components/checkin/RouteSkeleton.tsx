@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 
 type Screen = "today" | "people" | "watching" | "settings" | "club" | "add-person" |
   "setup-time" | "setup-push" | "setup-person" | "admin-overview" | "admin-users" | "admin-detail" | "admin-roles" |
-  "admin-club-settings";
+  "admin-club" | "admin-club-settings";
 
 function Block({ className }: { className: string }) {
   return <div className={cn("skeleton-block rounded-card bg-surface-soft", className)} />;
@@ -49,6 +49,11 @@ export function RouteSkeleton({ screen, showTitle = true }: { screen: Screen; sh
         <>
           <Block className="h-control w-4/5 md:w-1/2" />
           <Rows count={9} className="grid-cols-3 lg:grid-cols-4" />
+        </>
+      ) : screen === "admin-club" ? (
+        <>
+          <div className="flex flex-wrap gap-2"><Block className="h-control w-24" /><Block className="h-control w-24" /><Block className="h-control w-24" /></div>
+          <Rows count={6} className="lg:grid-cols-3" />
         </>
       ) : admin ? (
         <Rows count={screen === "admin-overview" ? 8 : 5} className={screen === "admin-overview" ? "grid-cols-2 lg:grid-cols-4" : ""} />

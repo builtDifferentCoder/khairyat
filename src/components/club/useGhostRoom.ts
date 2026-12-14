@@ -1,14 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createGhostKeyPair, decryptGhostMessage, deriveGhostKey, encryptGhostMessage, type GhostCiphertext } from "@/lib/club/ghost-message";
+import { recordGhostFilter } from "@/app/actions/ghost";
+import { createGhostKeyPair, decryptGhostMessage, deriveGhostKey, encryptGhostMessage, filterGhostMessage, type GhostCiphertext } from "@/lib/club/ghost-message";
 import { ghostReportTime, ghostRoomState, ghostWireEvent, type GhostRelayInput, type GhostRoomState, type GhostWireEvent } from "@/lib/club/ghost-model";
 import { supabasePublicEnv } from "@/lib/supabase/config";
 
 export type GhostLine = { id: string; text: string; own: boolean };
 type Keys = { pair: ReturnType<typeof createGhostKeyPair>; shared?: CryptoKey; remote?: string; seen: Set<string> };
 
-export function useGhostRoom(initial: GhostRoomState, serverNow: number, test: boolean, preview: boolean, initialLines: GhostLine[]) {
+export function useGhostRoom(initial: GhostRoomState, serverNow: number, test: boolean, preview: boolean, initialLines: GhostLine[], terms: string[]) {
   const [state, setState] = useState<GhostRoomState | null>(initial);
   const [now, setNow] = useState(serverNow);
   const [connectedRoom, setConnectedRoom] = useState(preview ? initial.room : null);
@@ -191,7 +192,10 @@ export function useGhostRoom(initial: GhostRoomState, serverNow: number, test: b
     let body: GhostCiphertext;
     try { body = await encryptGhostMessage(active.shared, room, self, text); } catch { return "retry"; }
     const status = await relay({ event: "message", room, body });
-    if (status === "sent") setMessages((lines) => [...lines, { id: body.iv, text, own: true }]);
+    if (status === "sent") {
+      setMessages((lines) => [...lines, { id: body.iv, text, own: true }]);
+      if (!test && filterGhostMessage(text, terms).warnings) void recordGhostFilter(room, self).catch(() => {});
+    }
     return status;
   }
 

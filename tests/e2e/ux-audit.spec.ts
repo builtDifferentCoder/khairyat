@@ -24,11 +24,17 @@ const buddyRoute = `/club/buddy?peer=${ghostPeer}`;
 const ghostRoutes = ["ready", "live", "decide", "kept", "ghosted", "paused", "expired", "report"].map((state) => `${ghostRoute}?review=${state}`);
 const clubShellReviewRoutes = ["/today?review=club", "/people?review=club", "/looking-out-for?review=club", "/settings?review=club"];
 const adminUserRoute = "/admin/users/6c4617b9-4906-4cbb-b301-000000000001";
+const adminClubReport = "/admin/club?view=reports&report=5c4617b9-4906-4cbb-b301-000000000001";
+const adminClubRoutes = [
+  "/admin/club", "/admin/club?view=reports", adminClubReport, "/admin/club?view=flagged",
+  "/admin/club?view=leaderboard", "/admin/club?view=leaderboard&week=2026-12-07",
+  `${adminUserRoute}?review=club`, "/admin/users?review=club",
+];
 const adminRoutes = ["/admin?review=overview", "/admin/users", adminUserRoute, "/admin/users?review=delete", "/admin/roles", "/admin/club/settings", "/admin?review=club"];
 const adminReviewRoutes = [
   "/admin/users?review=popup", "/admin/users?review=confirm", "/admin/users?q=deleted-fixture&deleted=1", `${adminUserRoute}?review=delete`,
 ];
-const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes.filter((route) => route !== "/today?review=checkin-error"), ...alertRoutes, ...clubRoutes, ...leaderboardRoutes, ...ghostRoutes, buddyRoute, "/admin", ...adminRoutes];
+const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes.filter((route) => route !== "/today?review=checkin-error"), ...alertRoutes, ...clubRoutes, ...leaderboardRoutes, ...ghostRoutes, buddyRoute, "/admin", ...adminRoutes, ...adminClubRoutes];
 const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
 const buttons = 'button,[role="button"],.app-button,[data-ui-button],summary';
 const controls = `a[href],${buttons},[role="switch"],[role="tab"],[role="radio"],label[for],select,input:not([type="hidden"]),[onclick],[data-interactive]`;
@@ -231,12 +237,15 @@ async function openSchedulePicker(page: Page, route: string) {
   }
 }
 
-const isAdminPopupReview = (route: string) => /^\/admin\/users\?review=(popup|delete|confirm)$/.test(route);
+const isAdminPopupReview = (route: string) => /^\/admin\/users\?review=(popup|delete|confirm|club)$/.test(route);
 
 async function openAdminReview(page: Page, route: string) {
   if (isAdminPopupReview(route)) {
     await page.getByRole("link", { name: /Alexandria Marguerite/ }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
+    if (route.endsWith("?review=club")) {
+      await page.getByRole("dialog").getByRole("heading", { name: "Yep Club", exact: true }).scrollIntoViewIfNeeded();
+    }
   }
   const confirm = route.endsWith("?review=confirm");
   if (confirm || route.endsWith("?review=delete")) {
@@ -275,8 +284,12 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
       await seedLinkReview(context, baseURL, `${prefix}${route.slice(1).replace(/[^a-z0-9-]/g, "-")}-${theme}-${width}`, route.startsWith("/connect"));
       if (route === "/connect?review=push") await signIn(context, baseURL, "sara@example.test");
     }
-    if (adminRoutes.includes(route) || adminReviewRoutes.includes(route)) await signIn(context, baseURL, "owner-admin@example.test");
-    if (route === "/admin?review=club") await context.addCookies([{ name: "khairyat-e2e-admin", value: "club-review", url: baseURL! }]);
+    if (adminRoutes.includes(route) || adminReviewRoutes.includes(route) || adminClubRoutes.includes(route)) {
+      await signIn(context, baseURL, "owner-admin@example.test");
+    }
+    if (route === "/admin?review=club" || adminClubRoutes.includes(route)) {
+      await context.addCookies([{ name: "khairyat-e2e-admin", value: `club-admin-review-${theme}-${width}`, url: baseURL! }]);
+    }
     if (clubRoutes.includes(route)) await signIn(context, baseURL,
       `audit-club-${route.replace(/[^a-z0-9-]+/gi, "-")}-${theme}-${width}@example.test`);
     if (leaderboardRoutes.includes(route)) await signIn(context, baseURL,
