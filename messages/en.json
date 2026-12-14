@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Khairyat",
-    "description": "Free daily check-in for people who live alone.",
+    "description": "A free daily check-in. One tap tells your people you're good.",
     "ogAlt": "Khairyat: Still alive? Prove it. Once a day."
   },
   "nav": {
@@ -15,8 +15,8 @@
     }
   },
   "foundation": {
-    "title": "Live alone? Someone should know you're okay.",
-    "lead": "Free daily check-in for people who live alone.",
+    "title": "Still alive? Prove it. Once a day.",
+    "lead": "A free daily check-in. One tap tells your people you're good.",
     "signIn": "Sign in",
     "signedIn": "Signed in as {email}.",
     "safety": "Khairyat is not an emergency service. If you're in danger, call your local emergency number.",
@@ -95,8 +95,8 @@
   },
   "checkin": {
     "welcome": {
-      "title": "Live alone? Someone should know you're okay.",
-      "body": "Every day we ask \"Still alive?\" One tap says yes. Miss it, and your people get a heads-up.",
+      "title": "Still alive? <phrase>Prove it.</phrase> <phrase>Once a day.</phrase>",
+      "body": "One tap tells your people you're good. Skip it, and they come looking. Add 3 people and you unlock the Yep Club, full of strangers who are just a letter.",
       "start": "Get started, it's free",
       "signIn": "I already have an account"
     },
@@ -293,8 +293,8 @@
   "website": {
     "navigation": "Website",
     "hero": {
-      "headline": "Live alone? Someone should know <accent>you're okay.</accent>",
-      "lead": "Every day we ask \"Still alive?\" One tap says yes. Miss it, and your people get a heads-up.",
+      "headline": "Still alive? <accent>Prove it.</accent> <phrase>Once a day.</phrase>",
+      "lead": "One tap tells your people you're good. Skip it, and they come looking. Add 3 people and you unlock the Yep Club, full of strangers who are just a letter.",
       "details": "See how it works",
       "previewName": "Ali",
       "previewTime": "11:00",
@@ -308,10 +308,11 @@
     },
     "people": {
       "title": "Who it's for",
-      "students": "Students abroad",
+      "intro": "Anyone who wants someone to notice if they go quiet.",
+      "students": "Students",
       "work": "People who moved for work",
-      "travellers": "Solo travellers",
-      "solo": "Anyone living alone"
+      "travellers": "Travellers",
+      "nightShift": "Night-shift workers"
     },
     "timeline": {
       "title": "Silence doesn't go unnoticed.",
@@ -353,7 +354,7 @@
     },
     "terms": {
       "title": "Terms",
-      "intro": "Khairyat is a free daily check-in for people who live alone.",
+      "intro": "Khairyat is a free daily check-in. One tap tells your people you're good.",
       "checkins": { "title": "Daily check-ins", "body": "You choose when you want Khairyat to ask if you're okay. Tap Yep to check in. If you miss your deadline, Khairyat sends a heads-up to the people who accepted your invitation." },
       "contacts": { "title": "Your people", "body": "Choose people you want to hear about a missed check-in. They choose whether to accept your invitation, and they can opt out any time. They can tell the other people when they have reached you." },
       "control": { "title": "Your account", "body": "You can change your schedule, pause check-ins, or delete your account in Settings." },

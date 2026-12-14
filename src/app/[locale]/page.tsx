@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, Check, Clock3, GraduationCap, House, Luggage, UsersRound } from "lucide-react";
+import { BriefcaseBusiness, Check, Clock3, GraduationCap, Luggage, MoonStar, UsersRound } from "lucide-react";
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { NotificationPreview } from "@/components/checkin/NotificationPreview";
@@ -28,7 +28,7 @@ const audiences = [
   { key: "students", icon: GraduationCap },
   { key: "work", icon: BriefcaseBusiness },
   { key: "travellers", icon: Luggage },
-  { key: "solo", icon: House },
+  { key: "nightShift", icon: MoonStar },
 ] as const;
 
 const questions = ["free", "emergency", "away", "alerts", "delete"] as const;
@@ -65,8 +65,11 @@ async function Hero() {
     <section className="py-8 lg:pb-24 lg:pt-12">
       <Container className="flex flex-col items-center gap-6 lg:flex-row lg:gap-12">
         <div className="flex w-full min-w-0 flex-col gap-6 lg:flex-1">
-          <h1 className="text-hero-mobile font-heavy leading-poster tracking-hero lg:text-hero">
-            {t.rich("website.hero.headline", { accent: (text) => <span className="text-coral-text">{text}</span> })}
+          <h1 className="text-hero-mobile text-balance font-heavy leading-poster tracking-hero lg:text-hero">
+            {t.rich("website.hero.headline", {
+              accent: (text) => <span className="whitespace-nowrap text-coral-text">{text}</span>,
+              phrase: (text) => <span className="whitespace-nowrap">{text}</span>,
+            })}
           </h1>
           <p className="max-w-hero-copy text-lg text-text-muted lg:text-xl">{t("website.hero.lead")}</p>
           <Suspense fallback={
@@ -130,6 +133,7 @@ async function HowItWorks() {
         </div>
         <div>
           <h2 className="text-center text-3xl tracking-heading lg:text-4xl">{t("people.title")}</h2>
+          <p className="mt-3 text-center text-text-muted">{t("people.intro")}</p>
           <ul className="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             {audiences.map(({ key, icon: Icon }) => (
               <li key={key} className="flex min-w-0 items-center gap-3 rounded-card bg-surface p-4 font-bold">

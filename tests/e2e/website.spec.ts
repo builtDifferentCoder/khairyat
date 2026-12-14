@@ -53,12 +53,18 @@ test("serves the new browser, install and link preview assets", async ({ page, r
 });
 
 test("takes visitors from the home page to sign-up", async ({ page }) => {
+  const title = "Still alive? Prove it. Once a day.";
+  const description = "One tap tells your people you're good. Skip it, and they come looking. Add 3 people and you unlock the Yep Club, full of strangers who are just a letter.";
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Live alone? Someone should know you're okay." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  await expect(page.getByText(description, { exact: true })).toBeVisible();
   await settle(page);
   await page.getByRole("link", { name: "Get started, it's free", exact: true }).click();
   await expect(page).toHaveURL(/\/welcome$/);
-  await expect(page.getByRole("link", { name: "Get started, it's free", exact: true })).toHaveAttribute("href", "/login");
+  const welcome = page.getByRole("main", { name: title, exact: true });
+  await expect(welcome.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  await expect(welcome.getByText(description, { exact: true })).toBeVisible();
+  await expect(welcome.getByRole("link", { name: "Get started, it's free", exact: true })).toHaveAttribute("href", "/login");
 });
 
 test("explains the check-in and links to the public legal pages", async ({ page }) => {
@@ -67,6 +73,8 @@ test("explains the check-in and links to the public legal pages", async ({ page 
   await page.getByRole("link", { name: "See how it works" }).click();
   await expect(page).toHaveURL(/#how-it-works$/);
   await expect(page.getByRole("heading", { name: "Pick your time" })).toBeVisible();
+  await expect(page.getByText("Anyone who wants someone to notice if they go quiet.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Night-shift workers", { exact: true })).toBeVisible();
   const question = page.getByText("What if I'm on holiday?", { exact: true });
   await question.focus();
   await page.keyboard.press("Enter");
