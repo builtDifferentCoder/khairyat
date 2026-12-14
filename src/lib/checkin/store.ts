@@ -35,7 +35,7 @@ type Store = {
 
 const inviteCooldown = 15 * 60_000;
 const personColumns = "id,name,email,relationship,status,invited_at,contact_user_id";
-const profileColumns = "user_id,display_name,timezone,checkin_time,reminder_after_minutes,alert_after_minutes,paused_until,shared_phone";
+const profileColumns = "user_id,display_name,timezone,checkin_time,reminder_after_minutes,alert_after_minutes,paused_until";
 
 function queryData<T>(result: { data: T; error: unknown }): T {
   if (result.error) throw result.error;
@@ -46,7 +46,12 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
   const nowIso = now.toISOString();
   return {
     async profile() {
-      return queryData(await db.from("profiles").select(profileColumns).eq("user_id", user).is("deleted_at", null).maybeSingle()) as Profile | null;
+      const selectProfile = (columns: string) => db.from("profiles").select(columns).eq("user_id", user).is("deleted_at", null).maybeSingle();
+      const result = await selectProfile(`${profileColumns},shared_phone`);
+      if (result.error && ["42703", "PGRST204"].includes(result.error.code) && result.error.message.includes("shared_phone")) {
+        return queryData(await selectProfile(profileColumns)) as Profile | null;
+      }
+      return queryData(result) as Profile | null;
     },
     async saveProfile(changes) {
       return queryData(await db.rpc("khairyat_save_profile", { p_user: user, p_changes: changes, p_now: nowIso }));
