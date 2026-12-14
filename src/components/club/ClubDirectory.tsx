@@ -177,7 +177,7 @@ export function ClubDirectory({ members, canRespond, view, board, heading }: {
           </aside>
         )}
         {members.length ? (
-          <ul className="club-directory-members grid min-w-0 auto-rows-min grid-cols-2 gap-2 club-grid:grid-cols-3 lg:grid-cols-4">
+          <ul aria-label={t(view)} className="club-directory-members grid min-w-0 auto-rows-min grid-cols-2 gap-2 club-grid:grid-cols-3 lg:grid-cols-4">
             {members.map((member) => <Tile key={member.public_id} member={member} action={action} pending={pending} onReport={openReport} />)}
           </ul>
         ) : <p className="club-directory-members w-full max-w-app self-start rounded-card bg-surface-soft p-4 text-text-muted">{t("empty")}</p>}
