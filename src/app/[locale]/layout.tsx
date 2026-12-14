@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { DEFAULT_LOCALE, localeConfig, LOCALE_CODES } from "@/i18n/locales";
 import { display, sans } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site-url";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { ThemeSync } from "@/components/ui/ThemeSync";
+import { NavigationProgress } from "@/components/ui/NavigationProgress";
 import messages from "../../../messages/en.json";
 import "../globals.css";
 
@@ -57,6 +59,7 @@ export default function LocaleLayout({ children }: LayoutProps<"/[locale]">) {
       </head>
       <body className="min-h-full">
         <ThemeSync />
+        <Suspense><NavigationProgress /></Suspense>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

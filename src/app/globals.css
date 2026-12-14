@@ -19,6 +19,74 @@
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
+
+.app-shell:has([data-warm-screen]) {
+  background-color: var(--k-bg-warm);
+}
+
+.app-mobile-tabs {
+  padding-block-end: env(safe-area-inset-bottom);
+}
+
+.skeleton-block {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-block::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 32%;
+  background: var(--k-bg);
+  opacity: .55;
+  content: "";
+  animation: skeleton-shimmer calc(var(--motion-base) * 7) ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(320%); }
+}
+
+.route-progress {
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 auto;
+  block-size: var(--border-block);
+  background: var(--k-coral);
+  transform: scaleX(0);
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.route-progress[data-active] {
+  transform: scaleX(.7);
+  animation: route-loading calc(var(--motion-base) * 5) ease-out forwards;
+}
+
+@keyframes route-loading {
+  from { transform: scaleX(.08); }
+  to { transform: scaleX(.92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block::after, .route-progress[data-active] { animation: none; }
+}
+
+.button-spinner {
+  border: var(--border-strong) solid currentColor;
+  border-inline-end-color: transparent;
+  animation: button-spin calc(var(--motion-base) * 4) linear infinite;
+}
+
+@keyframes button-spin {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button-spinner { animation: none; }
+}
 @utility accordion-panel {
   display: grid;
   grid-template-rows: 0fr;
@@ -82,13 +150,21 @@
     filter: brightness(0.88);
   }
 
-  :is(a[href], button, [role="button"], summary, .app-button) {
-    text-decoration-line: none;
+  a {
+    text-decoration: none;
   }
 
-  a[href]:not(.app-button, [role="button"]):is(:hover, :focus-visible),
-  .legal-copy p a[href]:not(.app-button, [role="button"]) {
-    text-decoration-line: underline;
+  :is(button, [role="button"], summary, .app-button, [data-ui-button]) {
+    text-decoration: none;
+  }
+
+  p a.text-link {
+    font-weight: var(--font-weight-bold);
+  }
+
+  p a.text-link:not(.app-button, [role="button"], [data-ui-button]):is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: var(--spacing-1);
   }
 
   :focus-visible {

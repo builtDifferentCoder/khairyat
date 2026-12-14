@@ -2,7 +2,7 @@ import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 
-const textLinkClasses = "text-action-text underline-offset-3 hover:text-plum-raised";
+const textLinkClasses = "text-link text-action-text hover:text-plum-raised";
 
 type TextLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & { href: string; children: ReactNode };
 

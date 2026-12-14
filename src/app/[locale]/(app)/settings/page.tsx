@@ -1,9 +1,8 @@
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
-import { AppSkeleton } from "@/components/checkin/AppSkeleton";
+import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
 import { AccountControls } from "@/components/checkin/AccountControls";
-import { AppFrame } from "@/components/checkin/AppFrame";
 import { DonateCard } from "@/components/checkin/DonateCard";
 import { PushSetup } from "@/components/checkin/PushSetup";
 import { SettingsSchedule } from "@/components/checkin/SettingsSchedule";
@@ -21,7 +20,7 @@ async function Content() {
     .formatToParts(new Date(schedule.ask_at)).find(({ type }) => type === "timeZoneName")?.value;
   const zone = shortZone && shortZone !== city ? t("checkin.settings.zoneValue", { city, zone: shortZone }) : city;
   return (
-    <AppFrame active="settings">
+    <>
       <h1 className="text-app-heading">{t("tabs.settings")}</h1>
       <div className="grid items-start gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-12">
         <div className="flex min-w-0 flex-col gap-5 lg:col-span-7">
@@ -38,11 +37,11 @@ async function Content() {
       </div>
       <div className="lg:hidden"><DonateCard /></div>
       <p className="mt-auto pt-3 text-sm text-text-subtle">{t("foundation.safety")}</p>
-    </AppFrame>
+    </>
   );
 }
 
 export default function Page() {
   setRequestLocale(DEFAULT_LOCALE);
-  return <Suspense fallback={<AppSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<RouteSkeleton screen="settings" />}><Content /></Suspense>;
 }

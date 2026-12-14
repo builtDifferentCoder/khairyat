@@ -1,13 +1,33 @@
 import { cookies, headers } from "next/headers";
+import { connection } from "next/server";
 import { cache } from "react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { TEST_USER_COOKIE, testAuthEnabled, testUserFromCookie } from "./test-mode";
 
 export type SessionUser = { id: string; email: string; emailVerified: boolean };
 
+export const getIdentity = cache(async () => {
+  const [requestHeaders, cookieStore] = await Promise.all([headers(), cookies()]);
+  if (testAuthEnabled(process.env, requestHeaders.get("host"))) {
+    return testUserFromCookie(cookieStore.get(TEST_USER_COOKIE)?.value);
+  }
+  if (!cookieStore.getAll().some(({ name }) => name.startsWith("sb-"))) return null;
+  await connection();
+  const client = await createSupabaseServerClient();
+  if (!client) return null;
+  const { data, error } = await client.auth.getClaims();
+  const claims = data?.claims;
+  if (error || !claims?.sub || typeof claims.email !== "string") return null;
+  return { id: claims.sub, email: claims.email.toLowerCase() };
+});
+
 export const getSession = cache(async () => {
   const [requestHeaders, cookieStore] = await Promise.all([headers(), cookies()]);
   if (testAuthEnabled(process.env, requestHeaders.get("host"))) {
+    const delay = Number(cookieStore.get("khairyat-e2e-render-delay")?.value ?? 0);
+    if (Number.isInteger(delay) && delay > 0 && delay <= 3_000) {
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
     const user = testUserFromCookie(cookieStore.get(TEST_USER_COOKIE)?.value);
     return user ? {
       user: { ...user, emailVerified: true },
@@ -16,6 +36,7 @@ export const getSession = cache(async () => {
   }
 
   if (!cookieStore.getAll().some(({ name }) => name.startsWith("sb-"))) return null;
+  await connection();
   const client = await createSupabaseServerClient();
   if (!client) return null;
   const { data, error } = await client.auth.getUser();

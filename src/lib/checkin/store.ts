@@ -7,7 +7,7 @@ import { getSession } from "@/lib/auth/session";
 import { testAuthEnabled, testNow } from "@/lib/auth/test-mode";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { localDay, scheduleForDay } from "./schedule";
-import type { Checkin, Person, Profile, ProfileChanges, WatchEntry } from "./types";
+import type { Checkin, CheckinDay, Person, Profile, ProfileChanges, WatchEntry } from "./types";
 
 type NewPerson = Pick<Person, "email" | "name" | "relationship">;
 type Delivery = { person_id: string; sent_at: string };
@@ -17,7 +17,7 @@ type Store = {
   profile(): Promise<Profile | null>;
   saveProfile(changes: ProfileChanges): Promise<Profile>;
   today(): Promise<Checkin | null>;
-  history(limit: number): Promise<Checkin[]>;
+  history(limit: number): Promise<CheckinDay[]>;
   checkIn(id: string): Promise<Checkin | null>;
   alertedPeople(id: string): Promise<Delivery[]>;
   people(): Promise<Person[]>;
@@ -35,6 +35,7 @@ type Store = {
 
 const inviteCooldown = 15 * 60_000;
 const personColumns = "id,name,email,relationship,status,invited_at,contact_user_id";
+const profileColumns = "user_id,display_name,timezone,checkin_time,reminder_after_minutes,alert_after_minutes,paused_until,shared_phone";
 
 function queryData<T>(result: { data: T; error: unknown }): T {
   if (result.error) throw result.error;
@@ -45,7 +46,7 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
   const nowIso = now.toISOString();
   return {
     async profile() {
-      return queryData(await db.from("profiles").select("*").eq("user_id", user).is("deleted_at", null).maybeSingle());
+      return queryData(await db.from("profiles").select(profileColumns).eq("user_id", user).is("deleted_at", null).maybeSingle()) as Profile | null;
     },
     async saveProfile(changes) {
       return queryData(await db.rpc("khairyat_save_profile", { p_user: user, p_changes: changes, p_now: nowIso }));
@@ -55,7 +56,9 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
       return row?.id ? row : null;
     },
     async history(limit) {
-      return queryData(await db.from("checkins").select("*").eq("user_id", user).order("local_date", { ascending: false }).limit(limit)) ?? [];
+      const rows = queryData(await db.from("checkins").select("id,local_date,status").eq("user_id", user)
+        .order("local_date", { ascending: false }).limit(limit));
+      return (rows ?? []) as CheckinDay[];
     },
     async checkIn(id) {
       const row = queryData(await db.rpc("khairyat_check_in", { p_user: user, p_id: id, p_now: nowIso }));

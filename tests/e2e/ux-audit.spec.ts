@@ -23,16 +23,73 @@ const adminReviewRoutes = [
 ];
 const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes.filter((route) => route !== "/today?review=checkin-error"), ...alertRoutes, "/admin", ...adminRoutes];
 const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
-const buttons = 'button,[role="button"],.app-button,summary';
+const buttons = 'button,[role="button"],.app-button,[data-ui-button],summary';
 const controls = `a[href],${buttons},[role="switch"],[role="tab"],[role="radio"],label[for],select,input:not([type="hidden"]),[onclick],[data-interactive]`;
 const hoverables = `a[href],:is(${buttons}):not(:disabled,[aria-disabled="true"]),[data-interactive]`;
+
+async function auditPointerStyles(page: Page) {
+  const selector = `a[href],${buttons},[data-interactive]`;
+  const cdp = await page.context().newCDPSession(page);
+  const observations: string[] = [];
+  const states = [
+    ["rest", []], ["hover", ["hover"]], ["focus", ["focus", "focus-visible"]],
+    ["active", ["hover", "active"]], ["visited", ["visited"]],
+  ] as const;
+  let ids: number[] = [];
+  const treatments = new Map<number, { rest: string; hover?: string }>();
+  try {
+    await cdp.send("DOM.enable");
+    await cdp.send("CSS.enable");
+    const { root } = await cdp.send("DOM.getDocument");
+    const { nodeIds } = await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector });
+    ids = nodeIds;
+    for (const [state, pseudoClasses] of states) {
+      await Promise.all(ids.map((nodeId) => cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [...pseudoClasses] })));
+      const styles = await page.evaluate(({ selector, buttons, hoverables }) =>
+        [...document.querySelectorAll<HTMLElement>(selector)].flatMap((element, index) => {
+          if (!element.getClientRects().length) return [];
+          const inlineTextLink = element.matches("p a.text-link") && !element.matches(buttons);
+          const css = getComputedStyle(element);
+          const box = element.getBoundingClientRect();
+          const modal = document.querySelector("dialog:modal");
+          const checkHover = element.matches(hoverables) && (!modal || modal.contains(element)) && box.width > 1 && box.height > 1;
+          const name = element.getAttribute("aria-label") || element.textContent?.trim().slice(0, 60) || element.tagName;
+          const treatment = [css.color, css.backgroundColor, css.borderColor, css.filter, css.textDecorationLine, css.transform, css.opacity].join("|");
+          return [{ index, inlineTextLink, name, checkHover, treatment, decoration: css.textDecorationLine }];
+        }), { selector, buttons, hoverables });
+      for (const style of styles) {
+        const expected = style.inlineTextLink && (state === "hover" || state === "focus" || state === "active") ? "underline" : "none";
+        if (style.decoration !== expected) {
+          observations.push(`${state}: ${style.name} uses ${style.decoration}, expected ${expected}`);
+        }
+        if (!style.checkHover) continue;
+        if (state === "rest") treatments.set(style.index, { rest: style.treatment });
+        const prior = treatments.get(style.index);
+        if (state === "hover" && prior) {
+          if (style.treatment === prior.rest) observations.push(`Missing hover treatment on ${style.name}`);
+          prior.hover = style.treatment;
+        }
+        if (state === "active" && style.treatment === prior?.hover) {
+          observations.push(`Missing active treatment on ${style.name}`);
+        }
+      }
+    }
+  } finally {
+    await Promise.all(ids.map((nodeId) => cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] })));
+    await cdp.detach();
+  }
+  expect(observations, "Unexpected decoration or missing pointer treatment").toEqual([]);
+}
 
 async function auditLayout(page: Page, width: number) {
   const findings = await page.evaluate(({ buttons, controls, width }) => {
     const failures: string[] = [];
     const modal = document.querySelector("dialog:modal");
-    const scrollViewport = (node: HTMLElement) => (node.closest("[role=option]")?.closest("[role=listbox]") ??
-      node.closest("[data-dialog-scroll]"))?.getBoundingClientRect();
+    const scrollViewport = (node: HTMLElement) => {
+      const app = node.closest("[data-app-scroll]");
+      return (node.closest("[role=option]")?.closest("[role=listbox]") ??
+        node.closest("[data-dialog-scroll]") ?? (app && getComputedStyle(app).overflowY === "auto" ? app : null))?.getBoundingClientRect();
+    };
     const visibleBounds = (node: HTMLElement) => {
       const box = node.getBoundingClientRect();
       const viewport = scrollViewport(node);
@@ -56,6 +113,7 @@ async function auditLayout(page: Page, width: number) {
       failures.push("App content uses less than 70% of the desktop viewport");
     }
     const root = document.querySelector("main") ?? document.body;
+    if (root.scrollWidth - root.clientWidth > 1) failures.push("Main content scrolls horizontally");
     const actionScope = modal ?? root;
     const primary = [
       ...actionScope.querySelectorAll<HTMLElement>('button[type="submit"], a.pressable[href], button.pressable, [role="listbox"] [role="option"]'),
@@ -149,43 +207,6 @@ async function auditFocus(page: Page) {
   expect(seen.size).toBeGreaterThan(0);
 }
 
-async function auditHover(page: Page) {
-  const modal = page.locator("dialog:modal");
-  const candidates = await modal.count() > 0 ? modal.locator(hoverables) : page.locator(hoverables);
-  const visible = await candidates.evaluateAll((nodes) => nodes.flatMap((node, index) => {
-    const viewport = node.closest("[role=option]")?.closest("[role=listbox]")?.getBoundingClientRect();
-    const box = node.getBoundingClientRect();
-    return !viewport || (box.bottom > viewport.top && box.top < viewport.bottom) ? [index] : [];
-  }));
-  for (const index of visible) {
-    const target = candidates.nth(index);
-    const box = await target.boundingBox();
-    if (!box || box.width <= 1 || box.height <= 1) continue;
-    const styles = () => target.evaluate((node, buttons) => {
-      const c = getComputedStyle(node);
-      return {
-        treatment: [c.color, c.backgroundColor, c.borderColor, c.filter, c.textDecorationLine, c.transform, c.opacity],
-        buttonDecoration: node.matches(buttons) ? c.textDecorationLine : "none",
-      };
-    }, buttons);
-    await page.mouse.move(0, 0);
-    const before = await styles();
-    await target.hover();
-    const hovered = await styles();
-    expect(hovered.treatment, `Missing hover treatment on ${(await target.innerText()).slice(0, 80)}`).not.toEqual(before.treatment);
-    expect(hovered.buttonDecoration, "Underlined button on hover").toBe("none");
-    await page.mouse.down();
-    try {
-      const active = await styles();
-      expect(active.treatment, "Missing active treatment").not.toEqual(hovered.treatment);
-      expect(active.buttonDecoration, "Underlined button while pressed").toBe("none");
-    } finally {
-      await page.mouse.move(0, 0);
-      await page.mouse.up();
-    }
-  }
-}
-
 async function openSchedulePicker(page: Page, route: string) {
   const picker = /^\/(setup\/time|settings)\?review=(timezone|ask|alert|reminder)$/.exec(route);
   if (!picker) return;
@@ -275,12 +296,12 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     await openSchedulePicker(page, route);
     expect(faults).toEqual([]);
     await auditLayout(page, width);
+    await auditPointerStyles(page);
     await expectNoSeriousA11yViolations(page);
     if (width === 390 || width === 1440) {
       const modal = await page.locator("dialog:modal").count() > 0;
       await page.screenshot({ path: info.outputPath("review.png"), fullPage: !modal, animations: "disabled" });
     }
-    await auditHover(page);
     if (isAdminPopupReview(route)) await page.goto(route);
     else await page.reload();
     await settle(page);

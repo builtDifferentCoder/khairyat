@@ -1,22 +1,23 @@
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
-import { AppSkeleton } from "@/components/checkin/AppSkeleton";
+import { redirect } from "next/navigation";
+import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
 import { Plus } from "lucide-react";
-import { AppFrame } from "@/components/checkin/AppFrame";
 import { PeopleActions } from "@/components/checkin/PeopleActions";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { requireProfile } from "@/lib/checkin/session";
+import { requireApp } from "@/lib/checkin/session";
 
 async function Content() {
-  const [app, t] = await Promise.all([requireProfile(), getTranslations()]);
-  const people = await app.store.people();
+  const [app, t] = await Promise.all([requireApp(), getTranslations()]);
+  const [profile, people] = await Promise.all([app.store.profile(), app.store.people()]);
+  if (!profile) redirect("/setup/time");
   const pending = people.find((person) => person.status === "invited");
   const hasRoom = people.filter(({ status }) => status === "invited" || status === "accepted").length < 5;
   return (
-    <AppFrame active="people">
+    <>
       <div>
         <h1 className="text-app-heading">{t("tabs.people")}</h1>
         <p className="mt-2 text-text-muted">{t("checkin.people.intro")}</p>
@@ -47,11 +48,11 @@ async function Content() {
       ) : <Card data-clear-state><p>{t("checkin.people.empty")}</p></Card>}
       {hasRoom && <ButtonLink data-primary-action variant="secondary" href="/people/add"><Plus className="size-5" aria-hidden="true" />{t("checkin.people.add")}</ButtonLink>}
       {pending && <p className="mt-auto rounded-notification bg-bg-warm p-4 text-sm md:mt-0 md:self-start md:bg-surface">{t("checkin.people.pending", { name: pending.name })}</p>}
-    </AppFrame>
+    </>
   );
 }
 
 export default function Page() {
   setRequestLocale(DEFAULT_LOCALE);
-  return <Suspense fallback={<AppSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<RouteSkeleton screen="people" />}><Content /></Suspense>;
 }

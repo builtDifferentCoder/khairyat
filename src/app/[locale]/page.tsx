@@ -11,7 +11,7 @@ import { Logo } from "@/components/ui/Logo";
 import { SunIllustration } from "@/components/ui/SunIllustration";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { Link } from "@/i18n/navigation";
-import { getSession } from "@/lib/auth/session";
+import { getIdentity } from "@/lib/auth/session";
 import { pageAlternates } from "@/lib/site-url";
 
 export function generateMetadata() {
@@ -34,16 +34,16 @@ const audiences = [
 const questions = ["free", "emergency", "away", "alerts", "delete"] as const;
 
 async function GuestSignIn() {
-  const [session, t] = await Promise.all([getSession(), getTranslations("foundation")]);
-  return session ? null : <Link href="/login" className="inline-flex min-h-control items-center font-semibold">{t("signIn")}</Link>;
+  const [user, t] = await Promise.all([getIdentity(), getTranslations("foundation")]);
+  return user ? null : <Link href="/login" className="inline-flex min-h-control items-center font-semibold">{t("signIn")}</Link>;
 }
 
 async function HeroActions() {
-  const [session, t] = await Promise.all([getSession(), getTranslations()]);
-  if (session) {
+  const [user, t] = await Promise.all([getIdentity(), getTranslations()]);
+  if (user) {
     return (
       <div className="flex flex-col gap-3">
-        <p className="text-sm text-text-muted">{t("foundation.signedIn", { email: session.user.email })}</p>
+        <p className="text-sm text-text-muted">{t("foundation.signedIn", { email: user.email })}</p>
         <div className="flex flex-wrap gap-3">
           <ButtonLink href="/today">{t("foundation.openApp")}</ButtonLink>
           <SignOutForm outlined />

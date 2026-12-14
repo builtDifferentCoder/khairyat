@@ -1,24 +1,23 @@
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import { AppSkeleton } from "@/components/checkin/AppSkeleton";
+import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
 import { Check } from "lucide-react";
-import { AppFrame } from "@/components/checkin/AppFrame";
 import { CheckInButton } from "@/components/checkin/CheckInButton";
 import { DonateCard } from "@/components/checkin/DonateCard";
 import { LookingOutList } from "@/components/checkin/LookingOutList";
 import { PushWarning } from "@/components/checkin/PushWarning";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
-import { Logo } from "@/components/ui/Logo";
 import { Card } from "@/components/ui/Card";
 import { TextLink } from "@/components/ui/TextLink";
 import { dayShift, displayTime, localDay, localGreeting, nextSchedule, streak } from "@/lib/checkin/schedule";
-import { requireProfile } from "@/lib/checkin/session";
+import { requireApp } from "@/lib/checkin/session";
 import { getWatchList } from "@/lib/checkin/store";
-import type { Checkin, Person } from "@/lib/checkin/types";
+import type { CheckinDay, Person } from "@/lib/checkin/types";
 
-async function Week({ day, history }: { day: string; history: Checkin[] }) {
+async function Week({ day, history }: { day: string; history: CheckinDay[] }) {
   const t = await getTranslations("checkin.today");
   const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
   const start = dayShift(day, -((weekday + 6) % 7));
@@ -80,11 +79,14 @@ async function DashboardPeople({ people }: { people: Person[] }) {
 }
 
 async function Content() {
-  const [app, t, tabs] = await Promise.all([requireProfile(), getTranslations("checkin"), getTranslations("tabs")]);
-  const [today, history, people, push, watched] = await Promise.all([
-    app.store.today(), app.store.history(365), app.store.people(), app.store.hasPush(), getWatchList(),
+  const [app, t, tabs] = await Promise.all([requireApp(), getTranslations("checkin"), getTranslations("tabs")]);
+  const membership = app.store.profile();
+  const [profile, today, history, people, push, watched] = await Promise.all([
+    membership, membership.then((result) => result ? app.store.today() : null),
+    app.store.history(365), app.store.people(), app.store.hasPush(), getWatchList(),
   ]);
-  const { timezone } = app.profile;
+  if (!profile) redirect("/setup/time");
+  const { timezone } = profile;
   const day = today?.local_date ?? localDay(app.now, timezone);
   const rows = today ? [today, ...history.filter(({ id }) => id !== today.id)] : history;
   const count = streak(rows, day);
@@ -95,7 +97,7 @@ async function Content() {
   const deliveries = today?.status === "missed" ? await app.store.alertedPeople(today.id) : [];
   const deliveredIds = new Set(deliveries.map(({ person_id }) => person_id));
   const alerted = new Intl.ListFormat("en").format(people.filter(({ id }) => deliveredIds.has(id)).map(({ name }) => name));
-  const next = nextSchedule(day, app.profile);
+  const next = nextSchedule(day, profile);
   const tomorrow = next.local_date === dayShift(day, 1);
   const when = tomorrow ? t("today.tomorrow") : t("today.onDate", {
     date: new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: timezone })
@@ -104,23 +106,21 @@ async function Content() {
   const zone = timezone.split("/").at(-1)?.replaceAll("_", " ") ?? timezone;
   const bold = (text: ReactNode) => <strong className="tabular">{text}</strong>;
   return (
-    <AppFrame active="today" warm={!done}>
-      <div className="flex flex-wrap items-center justify-between gap-2 md:hidden">
-        <Logo className="text-xl" />
-        {count > 0 && <Badge tone={done ? "success" : "neutral"}>{t("today.streak", { count })}</Badge>}
-      </div>
+    <>
+      <span data-warm-screen={!done || undefined} hidden />
+      {count > 0 && <div className="flex justify-end md:hidden"><Badge tone={done ? "success" : "neutral"}>{t("today.streak", { count })}</Badge></div>}
       <PushWarning registered={push} />
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           {!paused && <p className={`text-lg text-text-muted ${done && !afterDeadline ? "hidden md:block" : ""}`}>
-            {t(`today.${localGreeting(app.now, timezone)}`, { name: app.profile.display_name })}
+            {t(`today.${localGreeting(app.now, timezone)}`, { name: profile.display_name })}
           </p>}
           <h1 data-clear-state={done || (!paused && !today) ? true : undefined} className={`text-app-title tracking-heading ${!today ? "text-balance" : ""}`}>
             {t(afterDeadline ? "today.doneForToday" : done ? "today.done" : paused ? "today.paused" : today ? "today.heading" : "today.firstHeading")}
           </h1>
         </div>
         <p className="hidden rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold md:block">
-          {t("today.localTime", { time: displayTime(app.now.toISOString(), app.profile.timezone), zone })}
+          {t("today.localTime", { time: displayTime(app.now.toISOString(), timezone), zone })}
         </p>
       </header>
       <div className="grid gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-12">
@@ -165,10 +165,10 @@ async function Content() {
                 <p className="text-xs text-text-subtle">{zone}</p>
                 {today.status === "missed" ? (
                   <p className="text-alert-text">{alerted && deliveries[0]
-                    ? t("today.missed", { names: alerted, time: displayTime(deliveries[0].sent_at, app.profile.timezone) })
+                    ? t("today.missed", { names: alerted, time: displayTime(deliveries[0].sent_at, timezone) })
                     : t("today.missedNoPeople")}</p>
                 ) : names ? <p className="text-sm text-text-muted">{t("today.notify", { names })}</p>
-                  : <TextLink href="/people/add">{t("today.noPeople")}</TextLink>}
+                  : <p><TextLink href="/people/add">{t("today.noPeople")}</TextLink></p>}
               </Card>
             </div>
           ) : (
@@ -184,15 +184,15 @@ async function Content() {
             <h2 className="text-2xl">{tabs("lookingOut")}</h2>
             <p className="text-sm text-text-muted">{t("lookingOut.intro")}</p>
           </div>
-          <LookingOutList entries={watched} timezone={app.profile.timezone} dashboard />
+          <LookingOutList entries={watched} timezone={timezone} dashboard />
         </section>
       </div>
       {done && <div className="mt-auto lg:hidden"><DonateCard /></div>}
-    </AppFrame>
+    </>
   );
 }
 
 export default function Page() {
   setRequestLocale(DEFAULT_LOCALE);
-  return <Suspense fallback={<AppSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<RouteSkeleton screen="today" />}><Content /></Suspense>;
 }

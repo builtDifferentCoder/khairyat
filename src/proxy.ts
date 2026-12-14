@@ -36,9 +36,14 @@ export default async function proxy(request: NextRequest) {
       },
     },
   });
-  const { data: { user } } = await client.auth.getUser();
-  const noAccess = admin && user && (!user.email || !user.email_confirmed_at ||
-    !(await resolveAdminRole(createSupabaseAdminClient(), user.email)));
+  let noAccess = false;
+  if (admin) {
+    const { data: { user } } = await client.auth.getUser();
+    noAccess = Boolean(user && (!user.email || !user.email_confirmed_at ||
+      !(await resolveAdminRole(createSupabaseAdminClient(), user.email))));
+  } else {
+    await client.auth.getClaims();
+  }
   const response = noAccess ? blocked() : intl(request);
   applyResponseCookies?.(response);
   response.headers.set("Cache-Control", "private, no-store");
@@ -46,5 +51,5 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|auth/|_next|_vercel|sw\\.js|manifest\\.webmanifest|opengraph-image|icon|.*\\..*).*)"],
+  matcher: ["/((?!(?:api|auth|_next|_vercel|brand|manifest|opengraph-image|twitter-image|icon)(?:/|$)|.*\\.[^/]+$).*)"],
 };
