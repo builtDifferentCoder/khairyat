@@ -38,6 +38,8 @@
 .ghost-bubble { border-end-start-radius: var(--radius-tail); }
 .ghost-own { border-end-start-radius: var(--radius-control); border-end-end-radius: var(--radius-tail); }
 .ghost-timer circle:last-child { filter: var(--shadow-ghost-ring-filter); }
+.club-top-avatar { color: var(--k-ghost-mint); filter: var(--shadow-ghost-ring-filter); }
+.club-top-avatar > span { color: var(--k-ghost-bg); }
 .ghost-room-scope { --k-ghost-avatar: var(--k-ghost-room-avatar); --k-ghost-closed: var(--k-ghost-room-closed); }
 .ghost-kept-avatar svg { fill: var(--k-ghost-mint); }
 .ghost-kept-avatar { color: var(--k-ghost-bg); }
@@ -47,6 +49,19 @@
 .ghost-time { font-size: var(--text-ghost-clock); line-height: 1; }
 .ghost-visitor { inline-size: var(--spacing-ghost-visitor); block-size: var(--spacing-ghost-visitor); }
 .club-icon-button { padding-inline: 0; }
+.club-directory-layout { grid-template-areas: "heading" "members"; }
+.club-directory-layout:has([data-club-request-visible]) { grid-template-areas: "heading" "aside" "members"; }
+.club-directory-heading { grid-area: heading; }
+.club-directory-members { grid-area: members; }
+.club-directory-aside { grid-area: aside; }
+
+@media (width >= 80rem) {
+  .club-directory-layout:has(.club-directory-aside) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-areas: "heading aside" "members aside";
+    grid-template-rows: auto 1fr;
+  }
+}
 
 @media (width >= 64rem) {
   .ghost-live-layout {

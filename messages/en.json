@@ -412,6 +412,16 @@
       "addBuddy": "Add as one of my people",
       "loading": "Loading the Ghost Room…"
     },
+    "board": {
+      "title": "Most Kept",
+      "week": "This week · Resets Monday",
+      "resets": "Resets Monday",
+      "description": "{count, plural, =0 {Ghost Rooms where both people picked Keep.} one {Ghost Rooms where both people picked Keep. The top spot gets a glowing ring for a week.} other {Ghost Rooms where both people picked Keep. Top # get a glowing ring for a week.}}",
+      "you": "{letter} (you)",
+      "keptCount": "{count, plural, one {# room kept} other {# rooms kept}}",
+      "privacy": "Only letters and countries are shown. Always."
+    },
+    "intro": "Everyone here is just a letter. Send a request. If they accept, you get one Ghost Room: 5 minutes, then it's gone.",
     "admin": {
       "title": "Club settings",
       "club": "Yep Club enabled",

@@ -29,8 +29,8 @@ function SafetyControls({ member, action, pending, onReport, compact = false }: 
 }) {
   const t = useTranslations("club");
   return (
-    <div className={compact ? "relative flex w-full min-w-0 items-start justify-center gap-1" : "flex w-full min-w-0 flex-col gap-1"}>
-      <TargetForm member={member.public_id} action={action}>
+    <div className={compact ? "relative flex w-full min-w-0 items-start justify-center gap-1" : "flex w-full min-w-0 flex-col gap-1 xl:flex-row"}>
+      <TargetForm member={member.public_id} action={action} className={compact ? undefined : "w-full"}>
         <button type="submit" name="operation" value="block" disabled={pending}
           className={`app-button inline-flex items-center justify-center rounded-button text-sm font-bold disabled:opacity-60 ${compact ? "size-touch bg-bg" : "min-h-control w-full bg-ghost-surface px-2 text-ghost-ink"}`}
           aria-label={t("blockMember", { letter: member.letter })}>{compact ? <Ban aria-hidden="true" className="size-4 shrink-0" /> : t("block")}</button>
@@ -116,7 +116,7 @@ function AcceptRequest({ disabled }: { disabled: boolean }) {
   const form = useFormStatus();
   const pending = form.pending && form.data.get("operation") === "accept";
   return <button type="submit" name="operation" value="accept" disabled={disabled || pending} aria-busy={pending || undefined}
-    className="app-button min-h-control rounded-button bg-ghost-mint px-2 font-bold text-ghost-bg disabled:opacity-60">
+    className="app-button min-h-control w-full rounded-button bg-ghost-mint px-2 font-bold text-ghost-bg disabled:opacity-60 xl:col-span-full">
     {pending && <span aria-hidden="true" data-button-spinner className="button-spinner me-2 inline-block size-4 rounded-full align-middle" />}
     {t("accept")}
   </button>;
@@ -125,24 +125,30 @@ function AcceptRequest({ disabled }: { disabled: boolean }) {
 function RequestCard({ member, action, pending, onReport, canRespond }: MemberControls & { canRespond: boolean }) {
   const t = useTranslations("club");
   return (
-    <article className="relative isolate grid min-w-0 justify-items-center gap-3 overflow-hidden rounded-block bg-ghost-bg p-5 text-center text-ghost-ink">
+    <article className="relative isolate grid min-w-0 justify-items-center gap-3 overflow-hidden rounded-block bg-ghost-bg p-5 text-center text-ghost-ink xl:grid-cols-3 xl:gap-2 xl:p-4">
       <GhostPattern />
-      <h2 className="club-display text-sm font-bold uppercase text-ghost-mint">{t("requestHeading")}</h2>
-      <GhostAvatar letter={member.letter} className="size-24 text-4xl" />
-      <h3 className="club-display text-xl">{t("requestTitle", { letter: member.letter })}</h3>
-      <p className="text-ghost-muted">{countryName(member.country_code) ?? t("somewhere")}</p>
-      {canRespond && <TargetForm member={member.public_id} action={action} className="grid w-full gap-2">
+      <h2 className="club-display text-sm font-bold uppercase text-ghost-mint xl:col-span-full xl:justify-self-start">{t("requestHeading")}</h2>
+      <GhostAvatar letter={member.letter} className="size-24 text-4xl xl:size-16 xl:text-2xl" />
+      <div className="grid min-w-0 content-center gap-2 xl:col-span-2 xl:text-start">
+        <h3 className="club-display text-xl">{t("requestTitle", { letter: member.letter })}</h3>
+        <p className="text-ghost-muted">{countryName(member.country_code) ?? t("somewhere")}</p>
+      </div>
+      {canRespond && <TargetForm member={member.public_id} action={action} className="grid w-full gap-2 xl:contents">
         <AcceptRequest disabled={pending} />
         <button type="submit" name="operation" value="decline" disabled={pending}
-          className="app-button min-h-control rounded-button bg-ghost-surface px-2 font-bold text-ghost-ink disabled:opacity-60">{t("decline")}</button>
+          className="app-button min-h-control rounded-button bg-ghost-surface px-2 font-bold text-ghost-ink disabled:opacity-60 xl:w-full">{t("decline")}</button>
       </TargetForm>}
-      <div className="w-full"><SafetyControls member={member} action={action} pending={pending} onReport={onReport} /></div>
-      <p className="text-sm text-ghost-muted">{t("requestSafety")}</p>
+      <div className={`w-full ${canRespond ? "xl:col-span-2" : "xl:col-span-full"}`}>
+        <SafetyControls member={member} action={action} pending={pending} onReport={onReport} />
+      </div>
+      <p className="text-sm text-ghost-muted xl:col-span-full">{t("requestSafety")}</p>
     </article>
   );
 }
 
-export function ClubDirectory({ members, canRespond, view }: { members: DirectoryMember[]; canRespond: boolean; view: ClubView }) {
+export function ClubDirectory({ members, canRespond, view, board, heading }: {
+  members: DirectoryMember[]; canRespond: boolean; view: ClubView; board?: ReactNode; heading: ReactNode;
+}) {
   const t = useTranslations("club");
   const [result, action, pending] = useActionState<ClubResult, FormData>(respondToClub, { status: "idle" });
   const [reportTarget, setReportTarget] = useState<DirectoryMember | null>(null);
@@ -152,6 +158,8 @@ export function ClubDirectory({ members, canRespond, view }: { members: Director
     setReportTarget(member);
   }
   const requests = members.filter(({ incoming }) => incoming);
+  const hasAside = requests.length > 0 || Boolean(board);
+  const showRequest = view === "requests" && requests.length > 0;
   return (
     <div className="grid gap-4">
       <ClubNotice status={result.status} />
@@ -160,17 +168,19 @@ export function ClubDirectory({ members, canRespond, view }: { members: Director
         setReportTarget(null);
         setReportSent(sent);
       }} />}
-      <div data-clear-state={members.length === 0 || undefined} className={requests.length ? "grid min-w-0 gap-5 xl:grid-cols-3" : "grid min-w-0 gap-5"}>
+      <div data-clear-state={members.length === 0 || undefined} className="club-directory-layout grid min-w-0 gap-5">
+        <div className="club-directory-heading grid min-w-0 content-start gap-4">{heading}</div>
+        {hasAside && (
+          <aside data-club-request-visible={showRequest || undefined} className={`club-directory-aside min-w-0 content-start gap-3 ${showRequest ? "grid" : "hidden xl:grid"}`}>
+            {requests.map((member) => <RequestCard key={member.public_id} member={member} action={action} canRespond={canRespond} pending={pending} onReport={openReport} />)}
+            {board && <div className="hidden xl:block">{board}</div>}
+          </aside>
+        )}
         {members.length ? (
-          <ul className={`grid min-w-0 auto-rows-min grid-cols-2 gap-2 club-grid:grid-cols-3 lg:grid-cols-4 ${requests.length ? "xl:col-span-2" : ""}`}>
+          <ul className="club-directory-members grid min-w-0 auto-rows-min grid-cols-2 gap-2 club-grid:grid-cols-3 lg:grid-cols-4">
             {members.map((member) => <Tile key={member.public_id} member={member} action={action} pending={pending} onReport={openReport} />)}
           </ul>
-        ) : <p className="w-full max-w-app rounded-card bg-surface-soft p-4 text-text-muted">{t("empty")}</p>}
-        {requests.length > 0 && (
-          <div className={`order-first min-w-0 content-start gap-3 xl:order-last ${view === "requests" ? "grid" : "hidden xl:grid"}`}>
-            {requests.map((member) => <RequestCard key={member.public_id} member={member} action={action} canRespond={canRespond} pending={pending} onReport={openReport} />)}
-          </div>
-        )}
+        ) : <p className="club-directory-members w-full max-w-app self-start rounded-card bg-surface-soft p-4 text-text-muted">{t("empty")}</p>}
       </div>
     </div>
   );
