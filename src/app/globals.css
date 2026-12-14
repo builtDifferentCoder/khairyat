@@ -19,6 +19,14 @@
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
+
+.club-display {
+  font-family: var(--font-ghost-display), var(--font-display);
+}
+
+.club-mobile-nav {
+  padding-block-end: env(safe-area-inset-bottom);
+}
 @utility accordion-panel {
   display: grid;
   grid-template-rows: 0fr;

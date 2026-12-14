@@ -64,6 +64,10 @@
     "people": "My people",
     "lookingOut": "Looking out for",
     "lookingOutAttention": "{count, plural, one {# check-in needs attention} other {# check-ins need attention}}",
+    "club": "Yep Club",
+    "clubMobile": "Club",
+    "peopleMobile": "People",
+    "lookingOutMobile": "Watching",
     "settings": "Settings"
   },
   "dev": {
@@ -288,6 +292,90 @@
       "working": "Saving…",
       "cancel": "Cancel",
       "retry": "Try again"
+    }
+  },
+  "club": {
+    "title": "The Yep Club",
+    "everyone": "Everyone",
+    "buddies": "My buddies",
+    "requests": "Requests",
+    "locked": "Add 3 accepted people to join the Yep Club.",
+    "progress": "{count} of 3 people accepted",
+    "people": "My people",
+    "join": "Join the Yep Club",
+    "birth": "Date of birth",
+    "birthHelp": "You must be 18 or older. We only store your birth year and whether you’re 18 or older.",
+    "country": "Showing as: {country} (detected from your connection)",
+    "somewhere": "Somewhere",
+    "rulesHeading": "Club rules",
+    "rules": {
+      "kind": "Be kind.",
+      "address": "Never share your address.",
+      "money": "No money talk.",
+      "harassment": "No harassment.",
+      "reports": "Reports are reviewed."
+    },
+    "agree": "I accept the Club rules and confirm that I’m 18 or older.",
+    "empty": "There’s nobody to show here yet.",
+    "request": "Send request",
+    "accept": "Enter the Ghost Room",
+    "decline": "Not now",
+    "requestTitle": "{letter} wants a Ghost Room with you.",
+    "requestHeading": "Ghost Room request",
+    "requestSafety": "18+ only. Never share your address. Report or block anytime.",
+    "block": "Block",
+    "report": "Report",
+    "reason": "Reason",
+    "reasons": {
+      "harassment": "Harassment",
+      "contact": "Sharing contact details",
+      "money": "Money or scams",
+      "other": "Something else"
+    },
+    "blockMember": "Block {letter}",
+    "reportMember": "Report {letter}",
+    "next": "Next page",
+    "first": "First page",
+    "loading": "Loading the Yep Club",
+    "refresh": "Try again",
+    "state": {
+      "requested": "Request sent",
+      "declined": "Declined",
+      "ready": "Ready",
+      "in_room": "In a Ghost Room",
+      "kept": "Buddy",
+      "ghosted": "Ghosted",
+      "expired": "Expired"
+    },
+    "status": {
+      "invalid": "Check the form and try again.",
+      "unavailable": "The Yep Club is unavailable right now.",
+      "paused": "The Ghost Room is paused right now.",
+      "locked": "You need 3 accepted people to join the Yep Club.",
+      "underage": "You must be 18 or older to join the Yep Club.",
+      "limit": "You’ve reached the daily limit. Try again tomorrow.",
+      "saved": "Saved.",
+      "requested": "Request sent.",
+      "declined": "Request declined.",
+      "ready": "Request accepted.",
+      "blocked": "Member blocked.",
+      "reported": "Report sent."
+    },
+    "notification": {
+      "request": "{letter} wants a Ghost Room with you",
+      "accepted": "Your request was accepted. Enter the Ghost Room together within 10 minutes."
+    },
+    "admin": {
+      "title": "Club settings",
+      "club": "Yep Club enabled",
+      "rooms": "Ghost Room enabled",
+      "requests": "Requests per day",
+      "dailyRooms": "Rooms per day",
+      "days": "Days before another request",
+      "terms": "Blocked terms, one per line",
+      "badges": "Leaderboard ring badges",
+      "confirm": "I confirm these changes to the Club settings.",
+      "save": "Save Club settings"
     }
   },
   "website": {

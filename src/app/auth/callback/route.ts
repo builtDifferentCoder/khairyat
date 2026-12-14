@@ -5,6 +5,7 @@ import { TEST_USER_COOKIE, testAuthEnabled, testUserFromCookie } from "@/lib/aut
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { CONNECT_COOKIE, readLink } from "@/lib/notifications/links";
 import { ADMIN_INTENT_COOKIE } from "@/lib/auth/admin";
+import { recordClubSignIn } from "@/lib/club/data";
 
 const OTP_TYPES: ReadonlyArray<EmailOtpType> = ["email", "magiclink", "signup"];
 
@@ -39,6 +40,7 @@ export async function GET(request: NextRequest) {
   if (!result || result.error || !result.data.session || !result.data.user?.email) return toLogin("link");
   if (result.data.user.email_confirmed_at) {
     await createSupabaseAdminClient()?.rpc("khairyat_link_verified_contact", { p_viewer: result.data.user.id });
+    await recordClubSignIn(result.data.user.id, result.data.user.last_sign_in_at, request.headers).catch(() => undefined);
   }
   return toLanding();
 }

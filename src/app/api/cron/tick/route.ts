@@ -16,6 +16,8 @@ export async function POST(request: Request) {
   if (error) return Response.json({ status: "error" }, { status: 503 });
   try {
     const counts = await runNotificationTick(db, new Date());
+    const { error: clubError } = await db.rpc("khairyat_club_housekeeping", { p_now: new Date().toISOString() });
+    if (clubError && clubError.code !== "PGRST202") return Response.json({ status: "error" }, { status: 503 });
     return Response.json({ status: "ok", ...counts });
   } catch {
     return Response.json({ status: "error" }, { status: 503 });

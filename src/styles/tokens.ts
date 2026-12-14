@@ -58,6 +58,38 @@ export const tokens = {
       "light": "#FFFFFF",
       "dark": "#2B1640"
     },
+    "ghost-bg": {
+      "light": "#07060B",
+      "dark": "#07060B"
+    },
+    "ghost-surface": {
+      "light": "#14121C",
+      "dark": "#14121C"
+    },
+    "ghost-ink": {
+      "light": "#F4F1FA",
+      "dark": "#F4F1FA"
+    },
+    "ghost-muted": {
+      "light": "#A39CB5",
+      "dark": "#A39CB5"
+    },
+    "ghost-mint": {
+      "light": "#7CF5C8",
+      "dark": "#7CF5C8"
+    },
+    "ghost-avatar": {
+      "light": "#EEE3F5",
+      "dark": "#EDEAF5"
+    },
+    "ghost-buddy": {
+      "light": "#3CCB7F",
+      "dark": "#3CCB7F"
+    },
+    "ghost-closed": {
+      "light": "#C9C1D0",
+      "dark": "#2A2636"
+    },
     "on-bright": {
       "light": "#2B1640",
       "dark": "#2B1640"

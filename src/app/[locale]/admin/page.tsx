@@ -5,6 +5,7 @@ import { sendAdminMagicLink } from "@/app/actions/auth";
 import { AdminFrame } from "@/components/admin/AdminFrame";
 import { AdminOverview } from "@/components/admin/AdminOverview";
 import { AppSkeleton } from "@/components/checkin/AppSkeleton";
+import { ButtonLink } from "@/components/ui/Button";
 import { FoundationHeader } from "@/components/sections/FoundationHeader";
 import { LoginForm, LoginNotices } from "@/components/sections/LoginForm";
 import { BrandIcon } from "@/components/ui/Wordmark";
@@ -13,6 +14,7 @@ import { getOverview } from "@/lib/admin/data";
 import { getAdminContext, syncEnvironmentOwner } from "@/lib/auth/admin";
 import { getSession } from "@/lib/auth/session";
 import { LOGIN_ERRORS } from "@/lib/auth/redirects";
+import { getClubSettings } from "@/lib/club/data";
 
 async function Content({ searchParams }: { searchParams: PageProps<"/[locale]/admin">["searchParams"] }) {
   const [session, t] = await Promise.all([getSession(), getTranslations("admin")]);
@@ -33,10 +35,14 @@ async function Content({ searchParams }: { searchParams: PageProps<"/[locale]/ad
   const context = await getAdminContext();
   if (!context) notFound();
   await syncEnvironmentOwner(context);
-  const overview = await getOverview(context);
+  const [overview, settings, club] = await Promise.all([
+    getOverview(context), context.test ? null : getClubSettings(), getTranslations("club"),
+  ]);
+  const showSettings = Boolean(settings || context.test && context.testKey.startsWith("club"));
   return (
     <AdminFrame active="overview" title={t("overview.title")}>
       <AdminOverview data={overview} now={context.now} />
+      {showSettings && <div><ButtonLink href="/admin/club/settings" variant="secondary">{club("admin.title")}</ButtonLink></div>}
     </AdminFrame>
   );
 }

@@ -77,9 +77,6 @@ jobs:
       - name: E2E, accessibility and visual tests
         run: npm run test:e2e -- --update-snapshots=missing
 
-      - name: UX audit
-        run: npm run ux:audit
-
       - name: Fail if visual baselines were missing
         run: |
           NEW=$(git status --porcelain -- tests/e2e | grep '\.png' || true)
@@ -88,6 +85,9 @@ jobs:
             echo "::error::New Linux visual baselines were created. Download the 'linux-snapshots' artifact, review and commit them."
             exit 1
           fi
+
+      - name: UX audit
+        run: npm run ux:audit
 
       - name: Lighthouse (mobile) — accessibility ≥ 95, performance ≥ 90, SEO ≥ 95
         # Canonical and hreflang links point at NEXT_PUBLIC_SITE_URL. Rebuild with the
