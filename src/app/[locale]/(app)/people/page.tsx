@@ -18,12 +18,8 @@ async function Content() {
   const hasRoom = people.filter(({ status }) => status === "invited" || status === "accepted").length < 5;
   return (
     <>
-      <div>
-        <h1 className="text-app-heading">{t("tabs.people")}</h1>
-        <p className="mt-2 text-text-muted">{t("checkin.people.intro")}</p>
-      </div>
       {people.length ? (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul data-people-list className="grid gap-3 md:grid-cols-2">
           {people.map((person) => (
             <li key={person.id}>
               <PeopleActions id={person.id} name={person.name} resend={person.status !== "accepted"}>
@@ -45,14 +41,23 @@ async function Content() {
             </li>
           ))}
         </ul>
-      ) : <Card data-clear-state><p>{t("checkin.people.empty")}</p></Card>}
+      ) : <Card data-people-list data-clear-state><p>{t("checkin.people.empty")}</p></Card>}
       {hasRoom && <ButtonLink data-primary-action variant="secondary" href="/people/add"><Plus className="size-5" aria-hidden="true" />{t("checkin.people.add")}</ButtonLink>}
       {pending && <p className="mt-auto rounded-notification bg-bg-warm p-4 text-sm md:mt-0 md:self-start md:bg-surface">{t("checkin.people.pending", { name: pending.name })}</p>}
     </>
   );
 }
 
-export default function Page() {
+export default async function Page() {
   setRequestLocale(DEFAULT_LOCALE);
-  return <Suspense fallback={<RouteSkeleton screen="people" />}><Content /></Suspense>;
+  const t = await getTranslations();
+  return (
+    <>
+      <div>
+        <h1 className="text-app-heading">{t("tabs.people")}</h1>
+        <p className="mt-2 text-text-muted">{t("checkin.people.intro")}</p>
+      </div>
+      <Suspense fallback={<RouteSkeleton screen="people" showTitle={false} />}><Content /></Suspense>
+    </>
+  );
 }

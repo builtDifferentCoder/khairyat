@@ -3,10 +3,10 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { freshEmail, seedLinkReview, settle, signIn, stabilizeDevNavigation, THEMES, useTheme as setTheme } from "./helpers";
 
 const tabs = [
-  { key: "people", screen: "people", heading: "My people", path: "/people" },
-  { key: "lookingOut", screen: "watching", heading: "Looking out for", path: "/looking-out-for" },
-  { key: "settings", screen: "settings", heading: "Settings", path: "/settings" },
-  { key: "today", screen: "today", heading: "Still alive?", path: "/today" },
+  { key: "people", screen: "people", heading: "My people", path: "/people", ready: "[data-people-list]" },
+  { key: "lookingOut", screen: "watching", heading: "Looking out for", path: "/looking-out-for", ready: null },
+  { key: "settings", screen: "settings", heading: "Settings", path: "/settings", ready: '[aria-controls="settings-schedule-editor"]' },
+  { key: "today", screen: "today", heading: "Still alive?", path: "/today", ready: null },
 ] as const;
 
 test("the shell stays mounted while every tab shows a skeleton or content on Fast 3G", async ({ browser, baseURL }, info) => {
@@ -30,7 +30,7 @@ test("the shell stays mounted while every tab shows a skeleton or content on Fas
   try {
     const performance = [];
     for (const tab of tabs) {
-      const timing = page.evaluate(({ key, screen, heading }) => new Promise<{
+      const timing = page.evaluate(({ key, screen, heading, ready }) => new Promise<{
         feedback: number; content: number; blank: boolean; replaced: boolean; progress: boolean;
       }>((resolve, reject) => {
         const chrome = "[data-app-shell], [data-app-shell] > div > header, [data-app-shell] > aside, [data-app-shell] > aside > nav, .app-mobile-tabs > nav";
@@ -54,7 +54,8 @@ test("the shell stays mounted while every tab shows a skeleton or content on Fas
             const main = document.querySelector("main");
             const skeleton = main?.querySelector(`[data-route-skeleton="${screen}"]`);
             const title = main?.querySelector("h1");
-            const complete = visible(title) && title?.textContent?.trim() === heading;
+            const contentReady = !ready || visible(main?.querySelector(ready));
+            const complete = visible(title) && title?.textContent?.trim() === heading && contentReady;
             if (feedback < 0 && (visible(skeleton) || complete)) feedback = elapsed;
             blank ||= !visible(main?.querySelector("h1, [data-route-skeleton]"));
             replaced ||= shell.some((node, index) => node !== document.querySelectorAll(chrome)[index]);
@@ -99,14 +100,17 @@ async function expectSingleSave(page: Page, path: string, button: Locator, succe
   const timing = button.evaluate((element: HTMLButtonElement) => new Promise<number>((resolve) => {
     element.addEventListener("click", () => {
       const start = performance.now();
-      function frame() {
-        const elapsed = performance.now() - start;
+      const observer = new MutationObserver(() => {
         const spinner = element.querySelector("[data-button-spinner]");
-        if (element.disabled && spinner?.getClientRects().length) resolve(elapsed);
-        else if (elapsed > 100) resolve(elapsed);
-        else requestAnimationFrame(frame);
+        if (element.disabled && spinner?.getClientRects().length) finish();
+      });
+      const timeout = setTimeout(finish, 2_000);
+      function finish() {
+        clearTimeout(timeout);
+        observer.disconnect();
+        resolve(performance.now() - start);
       }
-      requestAnimationFrame(frame);
+      observer.observe(element, { attributes: true, childList: true, subtree: true });
     }, { capture: true, once: true });
   }));
   await button.click();

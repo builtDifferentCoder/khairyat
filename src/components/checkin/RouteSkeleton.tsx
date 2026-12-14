@@ -12,7 +12,7 @@ function Rows({ count, className }: { count: number; className: string }) {
     <Block key={index} className="h-20" />)}</div>;
 }
 
-export function RouteSkeleton({ screen }: { screen: Screen }) {
+export function RouteSkeleton({ screen, showTitle = true }: { screen: Screen; showTitle?: boolean }) {
   const admin = screen.startsWith("admin-");
   const setup = screen.startsWith("setup-");
   return (
@@ -23,7 +23,7 @@ export function RouteSkeleton({ screen }: { screen: Screen }) {
         screen === "add-person" && "max-w-app")}>
       {setup && <Block className="h-8 w-32" />}
       {screen === "today" && <Block className="h-5 w-2/3 min-w-24 md:w-1/3" />}
-      <Block className="h-10 w-2/3 min-w-24 md:h-12 md:w-1/3" />
+      {showTitle && <Block className="h-10 w-2/3 min-w-24 md:h-12 md:w-1/3" />}
       {screen === "today" ? (
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-12">
           <div className="flex flex-col items-center gap-5 md:rounded-card md:bg-surface md:p-6 lg:col-span-7 xl:flex-row">
@@ -40,7 +40,7 @@ export function RouteSkeleton({ screen }: { screen: Screen }) {
         </div>
       ) : screen === "people" || screen === "watching" ? (
         <>
-          <Block className="h-5 w-4/5 md:w-1/2" />
+          {showTitle && <Block className="h-5 w-4/5 md:w-1/2" />}
           <Rows count={screen === "people" ? 5 : 3} className="md:grid-cols-2" />
           {screen === "people" && <Block className="h-control" />}
         </>

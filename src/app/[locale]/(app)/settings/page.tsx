@@ -21,7 +21,6 @@ async function Content() {
   const zone = shortZone && shortZone !== city ? t("checkin.settings.zoneValue", { city, zone: shortZone }) : city;
   return (
     <>
-      <h1 className="text-app-heading">{t("tabs.settings")}</h1>
       <div className="grid items-start gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-12">
         <div className="flex min-w-0 flex-col gap-5 lg:col-span-7">
           <SettingsSchedule profile={app.profile} zone={zone}
@@ -41,7 +40,13 @@ async function Content() {
   );
 }
 
-export default function Page() {
+export default async function Page() {
   setRequestLocale(DEFAULT_LOCALE);
-  return <Suspense fallback={<RouteSkeleton screen="settings" />}><Content /></Suspense>;
+  const t = await getTranslations("tabs");
+  return (
+    <>
+      <h1 className="text-app-heading">{t("settings")}</h1>
+      <Suspense fallback={<RouteSkeleton screen="settings" showTitle={false} />}><Content /></Suspense>
+    </>
+  );
 }
