@@ -8,8 +8,8 @@ import { TextLink } from "@/components/ui/TextLink";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 const sections = {
-  privacy: ["data", "use", "providers", "control"],
-  terms: ["checkins", "contacts", "control", "emergency"],
+  privacy: ["data", "use", "club", "providers", "control"],
+  terms: ["checkins", "contacts", "club", "control", "emergency"],
 } as const;
 
 async function RequestBoundary() {

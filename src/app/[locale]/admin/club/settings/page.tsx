@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminFrame } from "@/components/admin/AdminFrame";
+import { ClubAdminNav } from "@/components/admin/ClubAdmin";
 import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
 import { ClubSettingsForm } from "@/components/club/ClubForms";
 import { Notice } from "@/components/ui/Notice";
@@ -18,6 +19,7 @@ async function Content() {
   const settings = context.test ? clubFixture(context.testKey).settings : await getClubSettings();
   return (
     <AdminFrame active="overview" title={t("admin.title")}>
+      <ClubAdminNav view="settings" />
       {settings ? <ClubSettingsForm settings={settings} /> : <Notice tone="error">{t("status.unavailable")}</Notice>}
     </AdminFrame>
   );

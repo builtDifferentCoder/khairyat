@@ -3,11 +3,13 @@ import { manageUser } from "@/app/actions/admin";
 import { AdminActionForm } from "@/components/admin/AdminActionForm";
 import { AdminDeleteUser } from "@/components/admin/AdminDeleteUser";
 import { adminDate } from "@/components/admin/AdminOverview";
+import { ClubMemberDetails } from "@/components/admin/ClubAdmin";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { TextLink } from "@/components/ui/TextLink";
 import { canDeleteAdminUser, moveMonth, type AdminUserDetail } from "@/lib/admin/data";
+import { getClubAdminMember } from "@/lib/admin/club";
 import { adminUsersUrl, type AdminUserFilters } from "@/lib/admin/users-url";
 import type { AdminContext } from "@/lib/auth/admin";
 import { dayShift, localDay } from "@/lib/checkin/schedule";
@@ -67,7 +69,7 @@ export async function AdminUserDetails({ context, detail, month, filters }: {
   context: AdminContext; detail: AdminUserDetail; month?: string; filters?: AdminUserFilters;
 }) {
   const { user, profile, people, checkins, alerts, subscriptions } = detail;
-  const [t, canDelete] = await Promise.all([getTranslations(), canDeleteAdminUser(context, user)]);
+  const [t, canDelete, member] = await Promise.all([getTranslations(), canDeleteAdminUser(context, user), getClubAdminMember(context, user.id)]);
   const today = localDay(context.now, profile?.timezone ?? "UTC");
   const action = manageUser.bind(null, filters);
   const Heading = filters ? "h3" : "h2";
@@ -153,6 +155,7 @@ export async function AdminUserDetails({ context, detail, month, filters }: {
           <p className="text-sm text-text-muted">{t("admin.user.audit")}</p>
         </Card>
       </div>
+      {member && <ClubMemberDetails member={member} title={t("adminClub.memberTitle")} heading={Heading} canModerate={context.user.id !== user.id} />}
     </>
   );
 }

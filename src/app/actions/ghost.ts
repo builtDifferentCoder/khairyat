@@ -16,6 +16,15 @@ const operation = z.discriminatedUnion("type", [
     transcript: z.union([ghostTranscript, buddyTranscript]).optional() }).strict(),
 ]);
 
+export async function recordGhostFilter(room: string, sender: string) {
+  if (!z.uuid().safeParse(room).success || !z.uuid().safeParse(sender).success) return;
+  const context = await getClubContext();
+  if (!context || context.test) return;
+  await context.db.rpc("khairyat_club_admin_filter_count", {
+    p_user: context.user.id, p_room: room, p_sender: sender, p_now: new Date().toISOString(),
+  });
+}
+
 export async function actInGhostRoom(peer: string, data: unknown) {
   const action = operation.safeParse(data);
   if (!action.success || !z.uuid().safeParse(peer).success) return { status: "unavailable" } as const;

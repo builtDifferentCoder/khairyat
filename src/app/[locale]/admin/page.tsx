@@ -33,14 +33,17 @@ async function Content({ searchParams }: { searchParams: PageProps<"/[locale]/ad
   const context = await getAdminContext();
   if (!context) notFound();
   await syncEnvironmentOwner(context);
-  const [overview, settings, club] = await Promise.all([
-    getOverview(context), context.test ? null : getClubSettings(), getTranslations("club"),
+  const [overview, settings, club, clubAdmin] = await Promise.all([
+    getOverview(context), context.test ? null : getClubSettings(), getTranslations("club"), getTranslations("adminClub"),
   ]);
   const showSettings = Boolean(settings || context.test && context.testKey.startsWith("club"));
   return (
     <AdminFrame active="overview" title={t("overview.title")}>
       <AdminOverview data={overview} now={context.now} />
-      {showSettings && <div><ButtonLink href="/admin/club/settings" variant="secondary">{club("admin.title")}</ButtonLink></div>}
+      {showSettings && <div className="flex flex-wrap gap-2">
+        <ButtonLink href="/admin/club" variant="secondary">{clubAdmin("title")}</ButtonLink>
+        <ButtonLink href="/admin/club/settings" variant="secondary">{club("admin.title")}</ButtonLink>
+      </div>}
     </AdminFrame>
   );
 }

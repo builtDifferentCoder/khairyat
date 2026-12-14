@@ -42,7 +42,8 @@ export const getSession = cache(async () => {
   if (!client) return null;
   const { data, error } = await client.auth.getUser();
   if (error || !data.user?.email) return null;
-  const { id, email, email_confirmed_at } = data.user;
+  const { id, email, email_confirmed_at, banned_until } = data.user;
+  if (banned_until && new Date(banned_until) > new Date()) return null;
   return {
     user: { id, email: email.toLowerCase(), emailVerified: Boolean(email_confirmed_at) },
     async signOut() {
