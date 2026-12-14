@@ -521,7 +521,7 @@
     "views": { "overview": "Club overview", "reports": "Reports", "flagged": "Flagged", "leaderboard": "Leaderboard", "settings": "Club settings" },
     "groups": { "membership": "Membership", "requestActivity": "Requests", "roomActivity": "Ghost Rooms" },
     "metrics": {
-      "members": "Members", "unlocked": "Unlocked this week", "reports": "Open reports", "sanctions": "Active sanctions",
+      "members": "Members", "eligible": "Newly eligible this week", "reports": "Open reports", "sanctions": "Active sanctions",
       "requests": "Sent", "accepted": "Accepted", "declined": "Declined", "ignored": "Ignored after 24 hours",
       "opened": "Opened", "finished": "Finished", "noShows": "No-shows", "kept": "Kept", "ghosted": "Ghosted", "rate": "Keep rate"
     },

@@ -26,7 +26,7 @@ const member = z.object({
 export type ClubAdminMember = z.infer<typeof member>;
 
 const overview = z.object({
-  members: count, unlocked: count, requests: count, accepted: count, declined: count, ignored: count, opened: count,
+  members: count, eligible: count, requests: count, accepted: count, declined: count, ignored: count, opened: count,
   finished: count, noShows: count, kept: count, ghosted: count, reports: count, sanctions: count,
   hours: z.array(z.object({ hour: count, total: count })), countries: z.array(z.object({ country_code: z.string(), total: count })),
 });
@@ -87,7 +87,7 @@ export async function getClubAdminMember(context: AdminContext, id: string) {
 
 export async function getClubAdminOverview(context: AdminContext) {
   if (context.test) return overview.parse({
-    members: 24, unlocked: 8, requests: 38, accepted: 25, declined: 8, ignored: 5, opened: 22,
+    members: 24, eligible: 8, requests: 38, accepted: 25, declined: 8, ignored: 5, opened: 22,
     finished: 20, noShows: 2, kept: 13, ghosted: 7, reports: 2, sanctions: 1,
     hours: [{ hour: 19, total: 11 }, { hour: 20, total: 7 }, { hour: 18, total: 4 }],
     countries: [{ country_code: "GB", total: 12 }, { country_code: "CA", total: 9 }, { country_code: "PK", total: 6 }],

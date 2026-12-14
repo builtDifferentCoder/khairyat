@@ -43,7 +43,7 @@ export async function ClubAdminNav({ view }: { view: ClubAdminView }) {
 }
 
 const overviewGroups = {
-  membership: ["members", "unlocked", "reports", "sanctions"],
+  membership: ["members", "eligible", "reports", "sanctions"],
   requestActivity: ["requests", "accepted", "declined", "ignored"],
   roomActivity: ["opened", "finished", "noShows", "kept", "ghosted", "rate"],
 } as const;

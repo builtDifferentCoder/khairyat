@@ -79,7 +79,7 @@ language sql stable set search_path = '' as $$
   )
   select jsonb_build_object(
     'members', (select count(*) from public.club_members),
-    'unlocked', (select count(*) from accepted where accepted_number = 3
+    'eligible', (select count(*) from accepted where accepted_number = 3
       and accepted_at >= (public.khairyat_board_week(p_now)::timestamp at time zone 'UTC') and accepted_at <= p_now),
     'requests', (select count(*) from public.club_requests),
     'accepted', (select count(*) from public.club_pairs p where
