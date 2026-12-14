@@ -1,7 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
-import { AppFrame } from "@/components/checkin/AppFrame";
 import { PersonForm } from "@/components/checkin/PersonForm";
 import { SetupProgress } from "@/components/checkin/SetupProgress";
 import { ButtonLink } from "@/components/ui/Button";
@@ -32,8 +31,6 @@ export async function AddPersonScreen({ setup }: { setup: boolean }) {
   return setup ? (
     <main className="mx-auto flex min-h-dvh max-w-app flex-col gap-4 px-5 py-6 md:px-6 md:py-10">{content}</main>
   ) : (
-    <AppFrame active="people">
-      <div className="flex w-full max-w-app flex-col gap-4">{content}</div>
-    </AppFrame>
+    <div className="flex w-full max-w-app flex-col gap-4">{content}</div>
   );
 }

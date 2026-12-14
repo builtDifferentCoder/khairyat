@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { manageAdmin } from "@/app/actions/admin";
 import { AdminActionForm } from "@/components/admin/AdminActionForm";
 import { AdminFrame } from "@/components/admin/AdminFrame";
-import { AppSkeleton } from "@/components/checkin/AppSkeleton";
+import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -56,5 +56,5 @@ async function Content() {
 
 export default function Page() {
   setRequestLocale(DEFAULT_LOCALE);
-  return <Suspense fallback={<AppSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<RouteSkeleton screen="admin-roles" />}><Content /></Suspense>;
 }

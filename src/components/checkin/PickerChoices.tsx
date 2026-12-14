@@ -149,7 +149,11 @@ export function ZoneChoices({ title, value, detected, onSave, onClose }: {
           }}>{t("retry")}</Button>
         </div>
       )}
-      {catalog === undefined && <p role="status" className="text-sm text-text-muted">{t("loading")}</p>}
+      {catalog === undefined && <div aria-busy="true" className="grid gap-3">
+        <p role="status" className="text-sm text-text-muted">{t("loading")}</p>
+        <div aria-hidden="true" className="skeleton-block h-control rounded-control bg-surface-soft" />
+        <div aria-hidden="true" className="skeleton-block h-control rounded-control bg-surface-soft" />
+      </div>}
       {catalog && !matches.length && <p role="status" className="text-sm text-text-muted">{t("noMatches")}</p>}
       <ul ref={ref} id={list.id} role="listbox" hidden={!matches.length} aria-label={t("timezones")} aria-busy={catalog === undefined}
         className={listClasses}>

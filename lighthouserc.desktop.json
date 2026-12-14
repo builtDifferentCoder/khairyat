@@ -1,0 +1,87 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "npm run start -- -p 3200",
+      "startServerReadyPattern": "Ready",
+      "url": [
+        "http://localhost:3200/",
+        "http://localhost:3200/today",
+        "http://localhost:3200/people",
+        "http://localhost:3200/settings"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "formFactor": "desktop",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "cpuSlowdownMultiplier": 1
+        },
+        "chromeFlags": "--no-sandbox --headless=new",
+        "extraHeaders": {
+          "Cookie": "khairyat-e2e-user=audit-speed%40example.test"
+        }
+      }
+    },
+    "assert": {
+      "assertMatrix": [
+        {
+          "matchingUrlPattern": "^http://localhost:3200/",
+          "assertions": {
+            "categories:accessibility": [
+              "error",
+              {
+                "minScore": 0.95,
+                "aggregationMethod": "median"
+              }
+            ],
+            "categories:performance": [
+              "error",
+              {
+                "minScore": 0.95,
+                "aggregationMethod": "median"
+              }
+            ],
+            "largest-contentful-paint": [
+              "error",
+              {
+                "maxNumericValue": 1800,
+                "aggregationMethod": "median"
+              }
+            ],
+            "server-response-time": [
+              "error",
+              {
+                "maxNumericValue": 300,
+                "aggregationMethod": "median"
+              }
+            ]
+          }
+        },
+        {
+          "matchingUrlPattern": "^http://localhost:3200/$",
+          "assertions": {
+            "categories:seo": [
+              "error",
+              {
+                "minScore": 0.95,
+                "aggregationMethod": "median"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": ".lighthouseci"
+    }
+  }
+}

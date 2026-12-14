@@ -1,7 +1,7 @@
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
-import { AppSkeleton } from "@/components/checkin/AppSkeleton";
+import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
 import { ScheduleForm } from "@/components/checkin/ScheduleForm";
 import { SetupProgress } from "@/components/checkin/SetupProgress";
 import { requireApp } from "@/lib/checkin/session";
@@ -20,5 +20,5 @@ async function Content() {
 
 export default function Page() {
   setRequestLocale(DEFAULT_LOCALE);
-  return <Suspense fallback={<AppSkeleton />}><Content /></Suspense>;
+  return <Suspense fallback={<RouteSkeleton screen="setup-time" />}><Content /></Suspense>;
 }

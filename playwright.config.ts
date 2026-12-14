@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 const port = 3100;
 const isCI = Boolean(process.env.CI);
+const production = isCI || process.env.PLAYWRIGHT_PRODUCTION === "1";
 const isAudit = process.env.UX_AUDIT === "1";
 const resultsRoot = isCI ? "test-results" : join(tmpdir(), "khairyat-playwright");
 
@@ -15,7 +16,7 @@ export default defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   // Concurrent development requests can corrupt Next.js's local prerender manifest.
-  workers: isCI ? 2 : 1,
+  workers: isCI ? 2 : production && isAudit ? 4 : 1,
   reporter: isCI ? [["html", { open: "never", outputFolder: isAudit ? "playwright-report/ux" : "playwright-report/e2e" }], ["github"]] : [["list"]],
   outputDir: join(resultsRoot, isAudit ? "ux" : "e2e"),
   use: {
@@ -29,7 +30,7 @@ export default defineConfig({
     { name: "desktop-1440", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
-    command: isCI ? `npm run start -- -p ${port}` : `npm run dev -- --port ${port}`,
+    command: production ? `npm run start -- -p ${port}` : `npm run dev -- --port ${port}`,
     url: `http://localhost:${port}/robots.txt`,
     reuseExistingServer: false,
     timeout: 120_000,
