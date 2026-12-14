@@ -33,6 +33,7 @@ export function SettingsSchedule({ profile, zone, alertTime, reminderTime }: {
       <div hidden={open} className="divide-y divide-border">
         {rows.map((row) => (
           <button key={row.field} type="button" className="flex min-h-control w-full items-center justify-between gap-3 py-3 text-start"
+            data-primary-action={row.field === "timezone" || undefined}
             aria-expanded={open && picker === row.field} aria-controls="settings-schedule-editor"
             disabled={!ready} onClick={(event) => {
               lastTrigger.current = event.currentTarget;

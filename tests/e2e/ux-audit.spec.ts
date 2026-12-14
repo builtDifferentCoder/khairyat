@@ -28,6 +28,7 @@ const controls = `a[href],${buttons},[role="switch"],[role="tab"],[role="radio"]
 const hoverables = `a[href],:is(${buttons}):not(:disabled,[aria-disabled="true"]),[data-interactive]`;
 
 async function auditPointerStyles(page: Page) {
+  await page.mouse.move(0, 0);
   const selector = `a[href],${buttons},[data-interactive]`;
   const cdp = await page.context().newCDPSession(page);
   const observations: string[] = [];
