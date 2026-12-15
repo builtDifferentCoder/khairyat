@@ -70,6 +70,16 @@ beforeEach(() => {
 });
 afterEach(() => vi.clearAllMocks());
 
+it("cleans up a failed signup and explains a disabled provider without disclosing account existence", async () => {
+  mock.signInWithPassword.mockResolvedValue({ error: { code: "email_provider_disabled" } });
+  expect(await submitAccount(form("signup"))).toEqual({ problem: "provider" });
+  expect(mock.deleteUser).toHaveBeenCalledWith(user);
+  expect(await submitAccount(form("login"))).toEqual({ problem: "provider" });
+  const missing = form("login");
+  missing.set("username", "nobody");
+  expect(await submitAccount(missing)).toEqual({ problem: "provider" });
+});
+
 it("creates a confirmed UUID address internally and sends no address, password or hash to the owner", async () => {
   const result = await submitAccount(form("signup"));
   expect(mock.createUser).toHaveBeenCalledWith({ id: user, email: user + "@users.khairyat.invalid", email_confirm: true, password });

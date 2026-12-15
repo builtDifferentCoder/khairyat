@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { WatchAlertActions } from "@/components/checkin/WatchActions";
+import { AddBack, WatchAlertActions } from "@/components/checkin/WatchActions";
 import { LookingOutEmpty } from "@/components/checkin/LookingOutEmpty";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -64,6 +64,7 @@ async function WatchCard({ entry, timezone, heading: Heading }: { entry: WatchEn
       {status === "missed" && entry.checkin_id && (entry.resolved_at
         ? <p className="text-sm font-bold text-text-muted">{t("reached")}</p>
         : <WatchAlertActions id={entry.person_id} checkin={entry.checkin_id} phone={entry.phone} name={entry.name} />)}
+      <AddBack id={entry.person_id} name={entry.name} reciprocal={entry.reciprocal} />
     </Card>
   );
 }

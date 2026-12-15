@@ -25,7 +25,7 @@ async function Content() {
         <ul data-people-list className="grid gap-3 md:grid-cols-2">
           {people.map((person, index) => (
             <li key={person.id}>
-              <PeopleActions id={person.id} name={person.name} resend={person.status !== "accepted"}>
+              <PeopleActions id={person.id} name={person.name} resend={person.status !== "accepted" && (Boolean(person.email) || person.status === "invited")}>
                 <span className="flex w-full min-w-0 items-center gap-3">
                   <span className="grid size-control shrink-0 place-items-center rounded-control bg-sun font-display text-xl font-heavy text-on-bright" aria-hidden="true">
                     {Array.from(person.name)[0]?.toUpperCase()}

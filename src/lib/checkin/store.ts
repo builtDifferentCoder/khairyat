@@ -23,6 +23,7 @@ type Store = {
   people(): Promise<Person[]>;
   addPerson(person: NewPerson): Promise<void>;
   changeInvite(id: string, operation: "resend" | "remove"): Promise<boolean>;
+  addBack(id: string): Promise<"sent" | "added" | "full" | "unavailable">;
   watchList(): Promise<WatchEntry[]>;
   answerWatchRequest(id: string, answer: "accepted" | "declined"): Promise<boolean>;
   resolveWatchAlert(id: string, checkinId: string): Promise<boolean>;
@@ -91,10 +92,17 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
       let query = db.from("people").update(update).eq("owner_id", user).eq("id", id);
       query = operation === "remove" ? query.neq("status", "removed")
         : query.in("status", ["invited", "declined"]).lt("invited_at", new Date(now.getTime() - inviteCooldown).toISOString());
+      if (operation === "resend") query = query.or("email.not.is.null,status.eq.invited");
       return Boolean(queryData(await query.select("id").maybeSingle()));
     },
+    async addBack(id) {
+      const result = await db.rpc("khairyat_add_back", { p_viewer: user, p_person: id });
+      return queryData(result);
+    },
     async watchList() {
-      const result = await db.rpc("khairyat_looking_out_for", { p_viewer: user, p_now: nowIso });
+      const params = { p_viewer: user, p_now: nowIso };
+      let result = await db.rpc("khairyat_watch_cards", params);
+      if (result.error?.code === "PGRST202") result = await db.rpc("khairyat_looking_out_for", params);
       // The application can deploy before the production migration is applied.
       if (result.error?.code === "PGRST202") return [];
       return (queryData(result) ?? []).map((item: WatchEntry) => ({ ...item, name: item.name.trim().split(/\s+/)[0] }));
@@ -161,6 +169,7 @@ function fixture(id: string, now: Date): Memory {
   if (id.startsWith("test-audit-today-invited-")) data.people = data.people.slice(2);
   if (id.startsWith("test-audit-setup-time-")) data.profile = null;
   if (id.includes("-watching-") || id.includes("-reached-")) {
+    if (id.includes("-return-")) data.people = data.people.slice(0, 2);
     const entry: WatchEntry = {
       person_id: randomUUID(), name: "Omar", request: true, timezone: null,
       paused: null, checkin_id: null, status: null, asked_at: null, alert_at: null,
@@ -174,11 +183,11 @@ function fixture(id: string, now: Date): Memory {
       { ...entry, person_id: randomUUID(), name: "Zara", request: false, timezone: "Asia/Karachi",
         checkin_id: randomUUID(), status: "missed", alert_at: at(-5),
         resolved_at: reached ? at(-1) : null, phone: reached ? null : "+442079460000" },
-      { ...entry, person_id: randomUUID(), name: "Bilal", request: false, timezone: "America/Toronto",
+      { ...entry, person_id: randomUUID(), name: "Bilal", reciprocal: "added", request: false, timezone: "America/Toronto",
         checkin_id: randomUUID(), status: "pending", asked_at: at(-10), alert_at: at(110) },
-      { ...entry, person_id: randomUUID(), name: "Sara", request: false, timezone: "Asia/Dubai",
+      { ...entry, person_id: randomUUID(), name: "Sara", reciprocal: "added", request: false, timezone: "Asia/Dubai",
         checkin_id: randomUUID(), status: "checked_in", checked_in_at: at(-30) },
-      { ...entry, person_id: randomUUID(), name: "Dina", request: false, timezone: "Europe/London", paused: true },
+      { ...entry, person_id: randomUUID(), name: "Dina", reciprocal: "sent", request: false, timezone: "Europe/London", paused: true },
       { ...entry, person_id: randomUUID(), name: "Alexandria Marguerite Fitzgerald Anderson",
         request: false, timezone: "Europe/London" },
     ];
@@ -304,6 +313,16 @@ function memoryStore(id: string, now: Date): Store {
         person.invited_at = now.toISOString();
       }
       return true;
+    },
+    async addBack(personId) {
+      const card = data.watch.find(item => !item.request && item.person_id === personId);
+      if (!card) return "unavailable";
+      if (card.reciprocal) return card.reciprocal;
+      if (data.people.filter(item => ["invited", "accepted"].includes(item.status)).length >= 5) return "full";
+      data.people.push({ id: randomUUID(), name: card.name, status: "invited", email: null, relationship: null,
+        invited_at: now.toISOString(), contact_user_id: personId });
+      card.reciprocal = "sent";
+      return "sent";
     },
     async watchList() { return data.watch; },
     async answerWatchRequest(personId, answer) {

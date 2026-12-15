@@ -5,24 +5,28 @@ import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/actions/auth";
 import { Link } from "@/i18n/navigation";
 
-export function AccountMenu({ name, username }: { name: string; username: string }) {
+export function AccountMenu({ name, username, sidebar = false }: { sidebar?: boolean; name: string; username: string }) {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const firstName = name.trim().split(/\s+/)[0];
   const avatar = <span aria-hidden className="grid size-control shrink-0 place-items-center rounded-full bg-sun font-display text-xl font-heavy text-on-bright">{Array.from(name)[0]?.toUpperCase()}</span>;
   const item = "app-button flex w-full min-h-control items-center rounded-control px-3 text-start font-bold hover:bg-bg-warm";
   useEffect(() => {
     if (!open) return;
     const content = document.querySelector<HTMLElement>("[data-app-content]");
     if (content) content.inert = true;
+    const resize = () => { if (!trigger.current?.getClientRects().length) setOpen(false); };
+    window.addEventListener("resize", resize);
     const outside = (e: Event) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
     root.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
     document.addEventListener("pointerdown", outside);
     document.addEventListener("focusin", outside);
     return () => {
       if (content) content.inert = false;
+      window.removeEventListener("resize", resize);
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("focusin", outside);
     };
@@ -39,9 +43,15 @@ export function AccountMenu({ name, username }: { name: string; username: string
         (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
     }
   }}>
-    <button ref={trigger} type="button" aria-label={t("login.account.menu")} aria-haspopup="menu" aria-expanded={open}
-      onClick={() => setOpen(!open)} className="flex rounded-full">{avatar}</button>
-    {open && <div className="absolute end-0 top-full z-30 mt-2 w-hero-phone max-w-full-menu rounded-card border border-border bg-surface p-3 shadow-notification">
+    <button ref={trigger} type="button" aria-label={sidebar ? undefined : t("login.account.menu")} aria-haspopup="menu" aria-expanded={open}
+      onClick={() => setOpen(!open)} className={sidebar
+        ? "flex w-full min-w-0 items-center justify-center gap-3 rounded-control py-2 hover:bg-surface-soft lg:justify-start lg:px-2"
+        : "flex rounded-full"}>
+      {sidebar && <span className="sr-only">{t("login.account.menu")}</span>}
+      {avatar}
+      {sidebar && <span className="hidden min-w-0 text-start font-bold wrap-anywhere lg:block">{firstName}</span>}
+    </button>
+    {open && <div className={`absolute z-30 w-hero-phone max-w-full-menu rounded-card border border-border bg-surface p-3 shadow-notification ${sidebar ? "start-full bottom-0 ms-5" : "end-0 top-full mt-2"}`}>
       <div className="flex items-center gap-3 p-2">{avatar}
         <div className="min-w-0 wrap-anywhere"><strong>{name}</strong><p className="text-text-muted">{"@"}{username}</p></div>
       </div>

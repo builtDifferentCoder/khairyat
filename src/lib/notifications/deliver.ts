@@ -167,6 +167,14 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
     return skipped;
   }
 
+  if (job.kind === "invite" && !contact.email) {
+    if (!contact.contact_user_id) return skipped;
+    const outcome = await notifyDevices(db, contact.contact_user_id, {
+      body: t("alerts.email.invited", { name }), idempotencyKey: key, url: new URL("/invites", siteUrl()).href,
+    });
+    return outcome === "sent" ? sent("push") : outcome === "failed" ? failed("push") : skipped;
+  }
+
   // Keep the exact same request when a provider may have accepted an earlier attempt.
   if (job.mail_payload) return sendMail(job.mail_payload, db, job);
   if (!signingSecret) return failed(null);

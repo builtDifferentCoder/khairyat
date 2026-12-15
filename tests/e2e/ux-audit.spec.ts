@@ -3,7 +3,7 @@ import { expectNoSeriousA11yViolations, seedLinkReview, settle, signIn, stabiliz
 
 const viewportWidths = [320, 375, 390, 768, 1024, 1440];
 const appLayoutRoutes = [
-  "/invites", "/invites?review=watching",
+  "/invites", "/invites?review=watching", "/invites?review=direct-watching",
   "/today?review=solo", "/today?review=invited",
   "/today", "/today?review=done", "/today?review=paused", "/today?review=missed",
   "/today?review=watching", "/people", "/people?review=watching", "/people/add",

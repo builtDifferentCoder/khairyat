@@ -15,6 +15,7 @@ import { supabasePublicEnv } from "@/lib/supabase/config";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 
 const unavailable = { problem: "unavailable" } as const;
+const provider = { problem: "provider" } as const;
 const wrong = { problem: "wrong" } as const;
 
 async function find(db: SupabaseClient, username: string) {
@@ -60,9 +61,10 @@ async function register(db: SupabaseClient, username: string, name: string, zone
       return unavailable;
     }
     const client = await createSupabaseServerClient();
-    if (!client || (await client.auth.signInWithPassword({ email, password })).error) {
+    const login = client && await client.auth.signInWithPassword({ email, password });
+    if (!login || login.error) {
       await db.auth.admin.deleteUser(id);
-      return unavailable;
+      return login?.error?.code === "email_provider_disabled" ? provider : unavailable;
     }
   }
   return { next: "/setup/time", key, username };
@@ -167,7 +169,7 @@ export async function submitAccount(form: FormData): Promise<Outcome> {
     const email = id ? await credentials(db, id) : randomUUID() + syntheticDomain;
     if (!email) return wrong;
     const result = await client.auth.signInWithPassword({ email, password });
-    if (result.error) return wrong;
+    if (result.error) return result.error.code === "email_provider_disabled" ? provider : wrong;
     if (!id || result.data.user?.id !== id) {
       await client.auth.signOut({ scope: "local" });
       return wrong;
