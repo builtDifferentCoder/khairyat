@@ -16,7 +16,6 @@ jobs:
   check:
     name: Lint, test, build, e2e
     runs-on: ubuntu-latest
-    # The full responsive UX audit can take over 25 minutes.
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
@@ -100,19 +99,6 @@ jobs:
             exit 1
           fi
 
-      - name: UX audit
-        run: npm run ux:audit
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: responsive-screen-review
-          path: |
-            test-results/ux/*-390-ux/review.png
-            test-results/ux/*-1440-ux/review.png
-          if-no-files-found: ignore
-          retention-days: 14
-
       - name: Upload new Linux snapshots
         if: failure()
         uses: actions/upload-artifact@v4
@@ -128,6 +114,44 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report/
+          retention-days: 14
+
+  # Run the complete viewport/theme matrix independently of the browser suite.
+  ux:
+    name: UX audit (${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: UX audit
+        env:
+          UX_AUDIT: "1"
+        run: npx playwright test ux-audit.spec.ts --project=ux --shard=${{ matrix.shard }}/3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: responsive-screen-review-${{ matrix.shard }}
+          path: |
+            test-results/ux/*-390-ux/review.png
+            test-results/ux/*-1440-ux/review.png
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ux-report-${{ matrix.shard }}
+          path: playwright-report/ux/
           retention-days: 14
 
   lighthouse:
