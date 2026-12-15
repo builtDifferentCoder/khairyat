@@ -3,6 +3,7 @@ import { expectNoSeriousA11yViolations, seedLinkReview, settle, signIn, stabiliz
 
 const viewportWidths = [320, 375, 390, 768, 1024, 1440];
 const appLayoutRoutes = [
+  "/invites", "/invites?review=watching",
   "/today?review=solo", "/today?review=invited",
   "/today", "/today?review=done", "/today?review=paused", "/today?review=missed",
   "/today?review=watching", "/people", "/people?review=watching", "/people/add",
@@ -12,11 +13,12 @@ const appLayoutRoutes = [
   "/settings?review=timezone", "/settings?review=ask", "/settings?review=alert", "/settings?review=reminder",
 ];
 const appRoutes = [
+  "/i/00000000-0000-4000-8000-000000000001?review=signed",
   "/streaks", "/today?review=account", "/setup/time", "/setup/time?review=timezone", "/setup/time?review=ask",
   "/setup/time?review=alert", "/setup/time?review=reminder",
   "/setup/notifications", "/setup/notifications?from=today", "/setup/person", ...appLayoutRoutes,
 ];
-const alertRoutes = ["/invite/review", "/alert/review", "/alert/review-no-phone", "/unsubscribe/review", "/connect", "/connect?review=push"];
+const alertRoutes = ["/invite/review?decline=1", "/invite/review", "/alert/review", "/alert/review-no-phone", "/unsubscribe/review", "/connect", "/connect?review=push"];
 const clubRoutes = ["/club", "/club?review=join", "/club?review=locked", "/club?view=requests", "/club?view=buddies", "/club?review=empty", "/club?review=report"];
 const leaderboardRoutes = ["/club/leaderboard", "/club/leaderboard?review=empty"];
 const ghostPeer = "33000000-1234-4000-a000-000000000001";
@@ -35,7 +37,7 @@ const adminRoutes = ["/admin?review=overview", "/admin/users", adminUserRoute, "
 const adminReviewRoutes = [
   "/admin/users?review=popup", "/admin/users?review=confirm", "/admin/users?q=deleted-fixture&deleted=1", `${adminUserRoute}?review=delete`,
 ];
-const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/signup", "/signup?review=key", "/recover", "/setup/account", "/dev/ui", "/retired-route", "/welcome", ...appRoutes.filter((route) => route !== "/today?review=checkin-error"), ...alertRoutes, ...clubRoutes, ...leaderboardRoutes, ...ghostRoutes, buddyRoute, "/admin", ...adminRoutes, ...adminClubRoutes];
+const defaultRoutes = ["/i/00000000-0000-4000-8000-000000000001", "/", "/privacy", "/terms", "/login", "/signup", "/signup?review=key", "/recover", "/setup/account", "/dev/ui", "/retired-route", "/welcome", ...appRoutes.filter((route) => route !== "/today?review=checkin-error"), ...alertRoutes, ...clubRoutes, ...leaderboardRoutes, ...ghostRoutes, buddyRoute, "/admin", ...adminRoutes, ...adminClubRoutes];
 const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
 const buttons = 'button,[role="button"],.app-button,[data-ui-button],summary';
 const controls = `a[href],${buttons},[role="switch"],[role="tab"],[role="radio"],label[for],select,input:not([type="hidden"]),[onclick],[data-interactive]`;

@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 async function Content() {
   const [link, t, app] = await Promise.all([getConnectionInvite(), getTranslations("alerts.invite"), getAppContext()]);
   if (!link) return <InactiveLink />;
-  const matching = app?.session.user.emailVerified && app.session.user.email === link.person.email.toLowerCase();
+  const matching = app?.session.user.emailVerified && app.session.user.email === link.person.email?.toLowerCase();
   const linked = matching && link.person.contact_user_id === app.session.user.id;
   const continueWithEmail = (
     <form action={finishConnecting} className="flex flex-col">

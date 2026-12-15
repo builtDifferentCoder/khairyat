@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { WatchAlertActions, WatchRequestActions } from "@/components/checkin/WatchActions";
+import { WatchAlertActions } from "@/components/checkin/WatchActions";
 import { LookingOutEmpty } from "@/components/checkin/LookingOutEmpty";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -69,31 +69,14 @@ async function WatchCard({ entry, timezone, heading: Heading }: { entry: WatchEn
 }
 
 export async function LookingOutList({ entries, timezone, dashboard = false }: { entries: WatchEntry[]; timezone: string; dashboard?: boolean }) {
-  const t = await getTranslations("checkin.lookingOut");
-  const requests = entries.filter(({ request }) => request);
   const accepted = entries.filter(({ request }) => !request);
   const Heading = dashboard ? "h3" : "h2";
-  if (!entries.length) return <LookingOutEmpty />;
+  if (!accepted.length) return <LookingOutEmpty />;
   return (
     <div className="flex flex-col gap-4">
-      {requests.length > 0 && (
-        <section aria-labelledby="watch-requests" className="flex flex-col gap-2">
-          <Heading id="watch-requests" className="font-sans text-lg font-bold">{t("requests")}</Heading>
-          <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {requests.map(({ person_id, name }) => (
-              <li key={person_id} className="rule-control flex min-w-0 flex-col justify-between gap-3 rounded-card border-border bg-bg-warm p-4">
-                <p className="font-bold wrap-anywhere">{t("request", { name })}</p>
-                <WatchRequestActions id={person_id} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {accepted.length > 0 && (
-        <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {accepted.map((entry) => <li key={entry.person_id} className="min-w-0"><WatchCard entry={entry} timezone={timezone} heading={Heading} /></li>)}
-        </ul>
-      )}
+      <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        {accepted.map((entry) => <li key={entry.person_id} className="min-w-0"><WatchCard entry={entry} timezone={timezone} heading={Heading} /></li>)}
+      </ul>
     </div>
   );
 }

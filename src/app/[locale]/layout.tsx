@@ -44,7 +44,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   const locale = DEFAULT_LOCALE;
   setRequestLocale(locale);
   const config = localeConfig(locale);
-  const { admin, alerts, app, checkin, club, dev, login, settings, tabs } = await getMessages();
+  const { admin, alerts, app, checkin, club, dev, invites, login, settings, tabs } = await getMessages();
 
   return (
     <html
@@ -61,7 +61,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
       <body className="min-h-full">
         <ThemeSync />
         <Suspense><NavigationProgress /></Suspense>
-        <NextIntlClientProvider messages={{ admin, alerts, app, checkin, club, dev, login, settings, tabs }}>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={{ admin, alerts, app, checkin, club, dev, invites, login, settings, tabs }}>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

@@ -1,0 +1,77 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+const migration = (name: string) => readFileSync(new URL(`../../supabase/migrations/${name}.sql`, import.meta.url), "utf8");
+const db = new PGlite();
+const a = "475ba7d6-a309-4400-ae2d-451fcb726a62";
+const b = "575ba7d6-a309-4400-ae2d-451fcb726a62";
+const stranger = "675ba7d6-a309-4400-ae2d-451fcb726a62";
+const publicA = "12300000-0000-4000-a000-000000000001";
+const publicB = "12300000-0000-4000-a000-000000000002";
+const publicStranger = "12300000-0000-4000-a000-000000000003";
+
+async function result<T>(query: string, values: unknown[] = []) {
+  return (await db.query<{ result: T }>(`select ${query} as result`, values)).rows[0]?.result;
+}
+
+describe("Private invite inbox", () => {
+  beforeAll(async () => {
+    await db.exec(`
+      create role anon;
+      create role authenticated;
+      create role service_role;
+      create schema auth;
+      create schema realtime;
+      create table realtime.messages (extension text);
+      alter table realtime.messages enable row level security;
+      create function realtime.topic() returns text language sql stable as $$ select current_setting('test.topic', true) $$;
+      create table auth.users (id uuid primary key, email text, created_at timestamptz, last_sign_in_at timestamptz,
+        email_confirmed_at timestamptz default now());
+      create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.member', true), '')::uuid $$;
+    `);
+    const foundation = migration("20261212000100_still_alive");
+    await db.exec(foundation.slice(foundation.indexOf("create table public.profiles"), foundation.indexOf("-- Remove the old WhatsApp-era job")));
+    for (const name of ["20261212000200_app_checkin_operations", "20261212000300_people_delivery", "20261213000100_admin",
+      "20261214000100_club_foundation", "20261214000200_ghost_room", "20261214000300_club_leaderboard", "20261214000400_club_admin","20261213000200_looking_out_for","20261215000100_username_accounts","20261215000200_invites"]) await db.exec(migration(name));
+    await db.query(`insert into auth.users (id, email)
+      values ($1, 'alex@example.test'), ($2, 'bilal@example.test'), ($3, 'tess@example.test')`, [a, b, stranger]);
+    await db.query(`insert into public.profiles(user_id, display_name, timezone, username, setup_pending)
+      values ($1, 'Alex Private', 'Asia/Karachi','alex_secret',false), ($2, 'Bilal Private', 'America/Toronto','bilal_secret',false), ($3, 'Tess Private', 'America/Toronto','tess_secret',false)`, [a, b, stranger]);
+    await db.query(`insert into people (owner_id, name, email, status)
+      select owner, 'Person listed as an accepted connection', 'person' || i || '@example.test', 'accepted'
+      from (values ($1::uuid), ($2::uuid), ($3::uuid)) ids(owner), generate_series(1, 3) as i`, [a, b, stranger]);
+    await db.exec("update app_settings set club_enabled = true, ghost_room_enabled = true");
+    await db.query(`insert into club_members(user_id, public_id, letter, country_code, is_adult, birth_year, rules_accepted_at)
+      values ($1, $4, 'A', 'PK', true, 1990, now()), ($2, $5, 'B', 'CA', true, 1990, now()), ($3, $6, 'T', null, true, 1990, now())`,
+    [a, b, stranger, publicA, publicB, publicStranger]);
+  }, 30_000);
+  afterAll(() => db.close());
+
+  it("returns newest first, hides private identities and excludes unrelated users", async () => {
+    await db.query("insert into people(owner_id,email,name,invited_at) values ($1,'bilal@example.test','B',now()-interval '1 hour')",[a]);
+    await db.query("insert into club_pairs(member_a,member_b,requested_by,state) values ($1,$2,$1,'requested')",[a,b]);
+    const data = await result<{requests: unknown[]}>("khairyat_inbox($1)", [b]);
+    expect(data.requests).toEqual([{kind:"club", id: publicA, name:"A", country:"PK"},
+      {kind:"person", id:expect.any(String), name:"Alex", country:null}]);
+    expect(JSON.stringify(data)).not.toMatch(/secret|Private|@/);
+    expect(await result("khairyat_inbox($1)->'requests'",[stranger])).toEqual([]);
+    expect(await result("has_function_privilege('authenticated','khairyat_inbox(uuid)','execute')")).toBe(false);
+  });
+  it("rejects self, stale links and missing channels, and never accepts unverified email", async () => {
+    const token = await result<string>("khairyat_inbox($1)->>'token'",[b]);
+    const accept = (user: string, email: string | null = null) => result("khairyat_accept_personal($1,$2,$3)",[user,token,email]);
+    expect(await accept(b)).toBe("invalid");
+    expect(await accept(a)).toBe("channel");
+    expect(await accept(a,"test@example.test")).toBe("confirm");
+    expect(await result("(select status from people where email='test@example.test')")).toBe("invited");
+    await db.query("insert into push_subscriptions(user_id,endpoint,p256dh,auth) values ($1,'https://example.test','k','a')",[stranger]);
+    expect(await accept(stranger)).toBe("accepted");
+    expect(await result("(select count(*)::int from khairyat_looking_out_for($1,now()))",[stranger])).toBe(1);
+    await db.query("update invite_links set token=gen_random_uuid() where user_id=$1",[b]);
+    expect(await accept(stranger)).toBe("invalid");
+    await db.query("delete from push_subscriptions where user_id=$1", [stranger]);
+    expect(await result("(select count(*)::int from khairyat_looking_out_for($1,now()))", [stranger])).toBe(0);
+  });
+});

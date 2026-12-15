@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Ghost, Settings, Sun, UsersRound, type LucideIcon } from "lucide-react";
+import { Inbox, Ghost, Settings, Sun, UsersRound, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useRef, type ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -9,14 +9,14 @@ import { navigateAppTab } from "@/components/checkin/AppViewport";
 const tabs = [
   { id: "today", icon: Sun },
   { id: "people", icon: UsersRound },
-  { id: "lookingOut", icon: Eye },
+  { id: "invites", icon: Inbox },
   { id: "settings", icon: Settings },
 ] as const;
 
 type CoreTab = (typeof tabs)[number]["id"];
 export type AppTab = CoreTab | "club";
 
-export function TabAttention({ id, count, description }: { id: string; count: number; description: string }) {
+export function TabAttention({ id, count, description, invite }: { id: string; count: number; description: string; invite?: boolean }) {
   const badge = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const link = badge.current?.closest("a");
@@ -25,21 +25,21 @@ export function TabAttention({ id, count, description }: { id: string; count: nu
     return () => link.removeAttribute("aria-describedby");
   }, [id]);
   return <>
-    <span ref={badge} aria-hidden="true" className="absolute end-1 top-0 rounded-full bg-alert-soft px-2 text-xs text-alert-text lg:static lg:ms-auto">{count}</span>
+    <span ref={badge} aria-hidden="true" className={`absolute end-0 top-0 grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs font-heavy lg:static lg:ms-auto ${invite ? "bg-invite-count text-ghost-black" : "bg-alert-soft text-alert-text"}`}>{invite && count > 9 ? "9+" : count}</span>
     <span id={id} hidden>{description}</span>
   </>;
 }
 
 type TabsProps = {
-  active?: AppTab; links: Record<CoreTab, string>; sidebar?: boolean; attention?: ReactNode; club?: ReactNode;
+  active?: AppTab; links: Record<CoreTab, string>; sidebar?: boolean; attention?: ReactNode; inbox?: ReactNode; club?: ReactNode;
 };
 
 function TabLink({ id, icon: Icon, href, current, sidebar, children }: {
   id: AppTab; icon: LucideIcon; href: string; current: boolean; sidebar: boolean; children?: ReactNode;
 }) {
   const t = useTranslations("tabs");
-  const compact = { people: "peopleMobile", lookingOut: "lookingOutMobile", club: "clubMobile" } as const;
-  const mobileLabel = id === "people" || id === "lookingOut" || id === "club" ? compact[id] : null;
+  const compact = { people: "peopleMobile", club: "clubMobile" } as const;
+  const mobileLabel = id === "people" || id === "club" ? compact[id] : null;
   return (
     <Link href={href} prefetch={null} onNavigate={() => { if (!current) navigateAppTab(href); }}
       aria-current={current ? "page" : undefined} data-app-tab={id}
@@ -66,13 +66,14 @@ export function ClubTab({ sidebar = false }: { sidebar?: boolean }) {
   </Suspense>;
 }
 
-function TabLinks({ active, links, sidebar = false, attention, club, pathname = "" }: TabsProps & { pathname?: string }) {
+function TabLinks({ active, links, sidebar = false, attention, inbox, club, pathname = "" }: TabsProps & { pathname?: string }) {
   const t = useTranslations("tabs");
   const entries = tabs.map(({ id, icon }) => {
     const href = links[id];
-    const current = active ? id === active : pathname === href || pathname.startsWith(`${href}/`);
+    const current = active ? id === active : (id === "people" && pathname === "/looking-out-for") || pathname === href || pathname.startsWith(`${href}/`);
     return <TabLink key={id} id={id} icon={icon} href={href} current={current} sidebar={sidebar}>
-      {id === "lookingOut" && attention}
+      {id === "people" && attention}
+      {id === "invites" && inbox}
     </TabLink>;
   });
   return (

@@ -2,7 +2,9 @@ import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { PeopleSegments } from "@/components/checkin/PeopleSegments";
 import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
+import { deliveryStatus } from "@/lib/notifications/status";
 import { Plus } from "lucide-react";
 import { PeopleActions } from "@/components/checkin/PeopleActions";
 import { Badge } from "@/components/ui/Badge";
@@ -14,13 +16,14 @@ async function Content() {
   const [app, t] = await Promise.all([requireApp(), getTranslations()]);
   const [profile, people] = await Promise.all([app.store.profile(), app.store.people()]);
   if (!profile || profile.setup_pending) redirect("/setup/time");
+  const statuses = people.map(person => deliveryStatus(person, app.test));
   const pending = people.find((person) => person.status === "invited");
   const hasRoom = people.filter(({ status }) => status === "invited" || status === "accepted").length < 5;
   return (
     <>
       {people.length ? (
         <ul data-people-list className="grid gap-3 md:grid-cols-2">
-          {people.map((person) => (
+          {people.map((person, index) => (
             <li key={person.id}>
               <PeopleActions id={person.id} name={person.name} resend={person.status !== "accepted"}>
                 <span className="flex w-full min-w-0 items-center gap-3">
@@ -32,6 +35,7 @@ async function Content() {
                     <span className="block text-sm text-text-muted">
                       {[person.relationship, person.contact_user_id ? t("checkin.people.push") : t("checkin.people.viaEmail")].filter(Boolean).join(" · ")}
                     </span>
+                    {statuses[index] && <span className="block text-sm font-bold">{t(`invites.${statuses[index]}`)}</span>}
                   </span>
                   <Badge tone={person.status === "accepted" ? "success" : person.status === "declined" ? "error" : "warning"}>
                     {t(`checkin.people.${person.status}`)}
@@ -55,6 +59,7 @@ export default async function Page() {
     <>
       <div>
         <h1 className="text-app-heading">{t("tabs.people")}</h1>
+        <PeopleSegments watching={false} />
         <p className="mt-2 text-text-muted">{t("checkin.people.intro")}</p>
       </div>
       <Suspense fallback={<RouteSkeleton screen="people" showTitle={false} />}><Content /></Suspense>

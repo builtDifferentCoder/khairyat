@@ -47,8 +47,7 @@ export function AccountMenu({ name, username }: { name: string; username: string
       </div>
       <p className="border-b border-border px-2 pb-3 text-sm text-text-muted">{t("login.account.private")}</p>
       <div role="menu" aria-label={t("login.account.menu")} className="mt-1">
-        <Link role="menuitem" tabIndex={-1} href="/streaks" className={item} onClick={close}>{t("login.account.streaks")}</Link>
-        <Link data-primary-action role="menuitem" tabIndex={-1} href="/settings" className={item} onClick={close}>{t("tabs.settings")}</Link>
+        <Link data-primary-action role="menuitem" tabIndex={-1} href="/streaks" className={item} onClick={close}>{t("login.account.streaks")}</Link>
         <form action={async () => { if (await signOut() === "error") setFailed(true); }}>
           <button role="menuitem" tabIndex={-1} className={item + " text-alert-text"}>{t("settings.account.signOut")}</button>
         </form>

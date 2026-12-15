@@ -2,6 +2,7 @@ import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
+import { RotateInvite } from "@/components/checkin/PersonalInvite";
 import { AccountControls } from "@/components/checkin/AccountControls";
 import { DonateCard } from "@/components/checkin/DonateCard";
 import { PushSetup } from "@/components/checkin/PushSetup";
@@ -33,6 +34,7 @@ async function Content() {
             <h2>{t("checkin.push.settings")}</h2>
             <PushSetup settings publicKey={subscriptionPublicKey(app.test)} />
           </section>
+          <RotateInvite />
         </div>
       </div>
       <div className="lg:hidden"><DonateCard /></div>

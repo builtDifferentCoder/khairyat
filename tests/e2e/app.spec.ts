@@ -198,10 +198,11 @@ test("shows the sidebar at desktop widths and all four tabs on a phone", async (
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole("complementary")).toHaveCount(0);
   await expect(navigation.getByRole("link")).toHaveCount(4);
-  await navigation.getByRole("link", { name: "Looking out for" }).click();
+  await navigation.getByRole("link", { name: "My people" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Looking out for" }).click();
   await expect(page).toHaveURL(/\/looking-out-for$/);
   await expect(page.getByRole("heading", { name: "Looking out for" })).toBeVisible();
-  await expect(navigation.getByRole("link", { name: "Looking out for" })).toHaveAttribute("aria-current", "page");
+  await expect(navigation.getByRole("link", { name: "My people" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText("When you accept someone’s invitation, you’ll see their check-ins here.").filter({ visible: true })).toBeVisible();
 });
 

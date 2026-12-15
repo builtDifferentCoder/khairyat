@@ -1,0 +1,44 @@
+import { Suspense } from "react";
+import { headers } from "next/headers";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { z } from "zod";
+import { startInvite } from "@/app/actions/invites";
+import { AppSkeleton } from "@/components/checkin/AppSkeleton";
+import { PersonalInvite } from "@/components/checkin/PersonalInvite";
+import { PublicLinkFrame, InactiveLink } from "@/components/checkin/PublicLinkFrame";
+import { Button } from "@/components/ui/Button";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { testAuthEnabled } from "@/lib/auth/test-mode";
+import { getAppContext } from "@/lib/checkin/store";
+import { subscriptionPublicKey } from "@/lib/notifications/vapid";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
+
+export const metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" } as const;
+
+async function Content({ params }: PageProps<"/[locale]/i/[token]">) {
+  const [{ token }, app, t, h] = await Promise.all([params, getAppContext(), getTranslations(), headers()]);
+  if (!z.uuid().safeParse(token).success) return <InactiveLink />;
+  let name = "Hamza";
+  if (!testAuthEnabled(process.env, h.get("host"))) {
+    const db = createSupabaseAdminClient();
+    const link = await db?.from("invite_links").select("user_id").eq("token", token).maybeSingle();
+    if (!link?.data || app?.session.user.id === link.data.user_id) return <InactiveLink />;
+    const owner = await db?.from("profiles").select("display_name").eq("user_id", link.data.user_id).is("deleted_at", null).maybeSingle();
+    if (!owner?.data) return <InactiveLink />;
+    name = owner.data.display_name.trim().split(/\s+/)[0];
+  }
+  return <PublicLinkFrame warm>
+    <h1 className="text-app-heading wrap-anywhere">{t("invites.person", { name })}</h1>
+    <p className="text-text-muted">{t("alerts.invite.body", { name })}</p>
+    {app ? <PersonalInvite token={token} name={name} registered={await app.store.hasPush()} publicKey={subscriptionPublicKey(app.test)} />
+      : <form action={startInvite.bind(null, token)} className="grid gap-3">
+        <Button data-primary-action type="submit">{t("login.account.signin")}</Button>
+        <Button type="submit" variant="secondary" name="create" value="yes">{t("login.account.create")}</Button>
+      </form>}
+  </PublicLinkFrame>;
+}
+
+export default function Page(props: PageProps<"/[locale]/i/[token]">) {
+  setRequestLocale(DEFAULT_LOCALE);
+  return <Suspense fallback={<AppSkeleton />}><Content {...props} /></Suspense>;
+}

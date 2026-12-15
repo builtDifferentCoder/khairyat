@@ -75,22 +75,30 @@ async function notifyDevices(db: SupabaseClient, user: string, notification: {
 
 async function verifiedRecipient(db: SupabaseClient, contact: Person) {
   if (!contact.contact_user_id) return null;
+  if (contact.email === null) return contact.contact_user_id;
   const { data, error } = await db.auth.admin.getUserById(contact.contact_user_id);
   if (error && error.code !== "user_not_found") throw error;
   return data?.user?.email_confirmed_at && data.user.email?.toLowerCase() === contact.email.toLowerCase()
     ? contact.contact_user_id : null;
 }
 
-async function sendMail(mail: PreparedMail) {
+async function sendMail(mail: PreparedMail, db?: SupabaseClient, job?: Job) {
   if (!visibleEmail(mail.recipient)) return skipped;
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return failed("email");
-  try {
-    await resendChannel(apiKey).send(mail.recipient, mail.notice);
-    return sent("email");
-  } catch {
-    return failed("email");
+  let id: string | null = null;
+  if (apiKey) {
+    try {
+      const result = await resendChannel(apiKey).send(mail.recipient, mail.notice);
+      id = result.id;
+    } catch {
+      // Record the failure without logging the address or the signed link.
+    }
   }
+  if (db && job?.kind === "invite") {
+    dataOrThrow(await db.from("people").update({ mail_id: id, delivery_status: id ? "sent" : "failed" })
+      .eq("id", job.person_id).eq("invited_at", job.invite_version).eq("status", "invited"));
+  }
+  return id ? sent("email") : failed("email");
 }
 
 async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): Promise<Outcome> {
@@ -101,7 +109,7 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
     const body = job.kind === "club-request" ? t("club.notification.request", { letter }) : job.kind === "club-entered"
       ? t("club.notification.entered", { letter }) : t("club.notification.accepted");
     const idempotencyKey = job.delivery_key;
-    const url = new URL("/club?view=requests", siteUrl()).href;
+    const url = new URL(job.kind === "club-request" ? "/invites" : "/club?view=requests", siteUrl()).href;
     if (await notifyDevices(db, job.owner_id, { body, url, idempotencyKey }) === "sent") return sent("push");
     const { data, error } = await db.auth.admin.getUserById(job.owner_id);
     if (error && error.code !== "user_not_found") throw error;
@@ -150,11 +158,12 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
   }
 
   // Keep the exact same request when a provider may have accepted an earlier attempt.
-  if (job.mail_payload) return sendMail(job.mail_payload);
+  if (job.mail_payload) return sendMail(job.mail_payload, db, job);
   if (!signingSecret) return failed(null);
   const unsubscribe = new URL("/unsubscribe/" + signLink({ purpose: "unsubscribe", person: contact.id }, signingSecret), siteUrl()).href;
   let title: string;
   let body: string;
+  let decline: { label: string; url: string } | undefined;
   let cta: { label: string; url: string } | undefined;
   if (job.kind === "invite" && job.invite_version) {
     const expires = Date.parse(job.invite_version) + INVITE_DAYS * DAY_MS;
@@ -164,7 +173,13 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
     if (!prepared) return skipped;
     title = t("alerts.email.invited", { name });
     body = t("alerts.invite.body", { name });
-    cta = { label: t("alerts.invite.accept"), url: new URL("/invite/" + token, siteUrl()).href };
+    const url = new URL("/invite/" + token, siteUrl()).href;
+    cta = { label: t("alerts.invite.accept"), url };
+    decline = { label: t("checkin.lookingOut.decline"), url: url + "?decline=1" };
+    const recipient = dataOrThrow(await db.rpc("khairyat_invite_recipient", { p_person: contact.id }));
+    if (recipient) await notifyDevices(db, recipient, {
+      body: title, idempotencyKey: key + ":push", url: new URL("/invites", siteUrl()).href,
+    }).catch(() => {});
   } else if (job.kind === "missed" && row) {
     const token = signLink({
       purpose: "alert", person: contact.id, checkin: row.id, expires: Date.parse(job.created_at) + 7 * DAY_MS,
@@ -194,11 +209,12 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
     if (recipient && await notifyDevices(db, recipient, { body, idempotencyKey: key }) === "sent") return sent("push");
   }
 
-  const email = emailNotice(body, unsubscribe, cta);
+  if (!contact.email) return skipped;
+  const email = emailNotice(body, unsubscribe, cta, decline);
   const mail = { recipient: contact.email, notice: { idempotencyKey: key, title, body: email.text, html: email.html } };
   const prepared = dataOrThrow(await db.from("notification_jobs").update({ mail_payload: mail })
     .eq("id", job.id).eq("lease_id", lease).select("id").maybeSingle());
-  return prepared ? sendMail(mail) : skipped;
+  return prepared ? sendMail(mail, db, job) : skipped;
 }
 
 export async function runNotificationTick(db: SupabaseClient, now: Date) {

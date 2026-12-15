@@ -105,7 +105,35 @@
       "signOut": "Sign out"
     }
   },
+  "invites": {
+    "new": "{count} new",
+    "count": "{count, plural, one {# new invite} other {# new invites}}",
+    "person": "{name} wants you as one of their people",
+    "detail": "You'll hear from us if they miss a check-in.",
+    "room": "{name} wants a Ghost Room",
+    "empty": "No new invites.",
+    "link": "Your invite link",
+    "hint": "Send it on WhatsApp or anywhere. Whoever opens it can become one of your people.",
+    "share": "Share",
+    "copied": "Copied",
+    "copyError": "Copy the link above.",
+    "rotate": "Make a new invite link",
+    "rotateHint": "Your old link will stop working.",
+    "rotated": "Your new link is ready in Invites.",
+    "error": "We couldn't load your invites. Try again.",
+    "sent": "Sent",
+    "delivered": "Delivered",
+    "bounced": "Bounced",
+    "failed": "Email unavailable. Share your invite link instead.",
+    "email": "Email for alerts",
+    "confirm": "Check your email and accept the invite to finish.",
+    "channel": "Turn on notifications or add an email for alerts.",
+    "invalid": "This invite link is no longer available.",
+    "continue": "Continue with your invite",
+    "accepted": "You're now looking out for {name}."
+  },
   "tabs": {
+    "invites": "Invites",
     "label": "App",
     "today": "Today",
     "people": "My people",
@@ -791,7 +819,7 @@
       "userConfirmed": "{name} just checked in. All good."
     },
     "email": {
-      "invited": "You're invited to be one of {name}'s people.",
+      "invited": "{name} added you as one of their people",
       "alert": "See the check-in alert",
       "reached": "One of {name}'s people reached them. All good.",
       "stop": "Stop being this person's contact",

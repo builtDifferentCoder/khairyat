@@ -22,7 +22,7 @@ export async function answerInvite(token: string, _state: LinkResult, data: Form
     if (invite.test) invite.test.invitation = operation;
     else if (invite.db) {
       const canLink = operation === "accepted" && session?.user.emailVerified &&
-        session.user.email === invite.person.email.toLowerCase() && session.user.id !== invite.person.owner_id;
+        session.user.email === invite.person.email?.toLowerCase() && session.user.id !== invite.person.owner_id;
       const { data: updated, error } = await invite.db.from("people").update({
         status: operation, invite_token_hash: null,
         accepted_at: operation === "accepted" ? new Date(now).toISOString() : null,
@@ -85,7 +85,7 @@ export async function stopAlerts(token: string): Promise<LinkResult> {
 export async function linkConfirmedPerson(): Promise<LinkResult> {
   try {
     const [session, link] = await Promise.all([getSession(), getConnectionInvite()]);
-    if (!session?.user.emailVerified || !link || session.user.email !== link.person.email.toLowerCase() ||
+    if (!session?.user.emailVerified || !link || session.user.email !== link.person.email?.toLowerCase() ||
       session.user.id === link.person.owner_id) return { status: "error" };
     if (link.test) link.test.linked = true;
     else if (link.db) {

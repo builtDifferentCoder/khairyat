@@ -60,12 +60,13 @@ function fixture({ paused = false, status = "missed", kind = "missed", pushOnly 
       return chain;
     },
   } as unknown as SupabaseClient;
-  return { db, rpc, updates, enqueue, profile };
+  return { db, rpc, updates, enqueue, profile, job, tables };
 }
 
 describe("notification tick", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    email.mockResolvedValue({ id: "resend-message" });
     vi.stubEnv("ALERT_SIGNING_SECRET", secret);
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://khairyat.example.test");
     vi.stubEnv("RESEND_API_KEY", "fake");
@@ -75,6 +76,32 @@ describe("notification tick", () => {
     vi.stubEnv("VAPID_SUBJECT", "mailto:hello@example.test");
   });
   afterEach(() => vi.unstubAllEnvs());
+
+  it("sends both confirmation choices with a signed, 14-day invitation and records the provider ID", async () => {
+    const { db, updates, job, tables, profile } = fixture({ kind: "invite" });
+    profile.display_name = "Ali Private";
+    job.invite_version = now.toISOString();
+    Object.assign(tables.people, { status: "invited", invited_at: job.invite_version });
+    expect(await runNotificationTick(db, now)).toMatchObject({ sent: 1 });
+    const { title, body, html } = email.mock.calls[0][1];
+    expect(title).toBe("Ali added you as one of their people");
+    expect(html).not.toContain("Private");
+    expect(html).toContain(">Accept</a>");
+    expect(html).toContain(">Decline</a>");
+    const url = new URL(body.match(/Accept: (https:\/\/\S+)/)[1]);
+    expect(body).toContain(url.href + "?decline=1");
+    const token = url.pathname.split("/").at(-1)!;
+    expect(readLink(token, "invite", secret, +now)?.expires).toBe(+now + 14 * 86400000);
+    expect(updates).toHaveBeenCalledWith("people", { mail_id: "resend-message", delivery_status: "sent" });
+  });
+
+  it("delivers to a push-only personal contact without sending mail", async () => {
+    const { db, tables } = fixture({ pushOnly: true });
+    Object.assign(tables.people, { email: null });
+    expect(await runNotificationTick(db, now)).toMatchObject({ sent: 1 });
+    expect(email).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalledTimes(1);
+  });
 
   it("uses a common time and lease, sends email, and queues linked recipients' push separately", async () => {
     const { db, rpc, enqueue } = fixture();

@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
+import { PeopleSegments } from "@/components/checkin/PeopleSegments";
 import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
 import { LookingOutList } from "@/components/checkin/LookingOutList";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
@@ -12,6 +13,7 @@ async function Content() {
     <>
       <div className="flex flex-col gap-2">
         <h1 className="text-app-heading">{t("tabs.lookingOut")}</h1>
+        <PeopleSegments watching={true} />
         <p className="text-text-muted">{t("checkin.lookingOut.intro")}</p>
       </div>
       <LookingOutList entries={entries} timezone={profile.timezone} />
