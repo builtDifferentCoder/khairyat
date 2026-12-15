@@ -1,3 +1,4 @@
+import { visibleEmail } from "@/lib/auth/account";
 import type { AdminContext, AdminRole } from "@/lib/auth/admin";
 import { TEST_ADMIN_EMAIL, TEST_STAFF_EMAIL, adminEmails } from "@/lib/auth/admin";
 import type { Checkin, Person, Profile } from "@/lib/checkin/types";
@@ -88,7 +89,7 @@ export async function getUsers(context: AdminContext, search: string, sort: User
     const rows = checked(await context.db.rpc("khairyat_admin_users", {
       p_search: search, p_sort: sort, p_offset: offset, p_limit: pageSize, p_now: context.now.toISOString(),
     })) as (AdminUserRow & { total: number })[];
-    return { rows, total: rows[0]?.total ?? 0 };
+    return { rows: rows.map(row => ({ ...row, email: visibleEmail(row.email) })), total: rows[0]?.total ?? 0 };
   }
   const needle = search.toLowerCase();
   const filtered = adminFixture(context).users.filter(({ email, name }) => !needle ||
@@ -143,7 +144,7 @@ export async function getUserDetail(context: AdminContext, id: string, month?: s
   let history = db.from("checkins").select("*").eq("user_id", id);
   if (month) history = history.gte("local_date", month + "-01").lt("local_date", moveMonth(month, 1) + "-01");
   const [profile, people, checkins, alerts, subscriptions] = await Promise.all([
-    db.from("profiles").select("*").eq("user_id", id).is("deleted_at", null).maybeSingle(),
+    db.from("profiles").select("user_id,display_name,timezone,checkin_time,reminder_after_minutes,alert_after_minutes,paused_until,shared_phone").eq("user_id", id).is("deleted_at", null).maybeSingle(),
     db.from("people").select("id,name,email,status,relationship,invited_at,contact_user_id").eq("owner_id", id).order("invited_at"),
     history.order("local_date", { ascending: false }).limit(31),
     db.from("alerts").select("id,channel,delivery_status,sent_at,person:people!alerts_person_id_fkey(name),checkins!inner(user_id)")
@@ -152,7 +153,7 @@ export async function getUserDetail(context: AdminContext, id: string, month?: s
       .order("created_at", { ascending: false }).limit(20),
   ]);
   return {
-    user: { id, email: data.user.email ?? null, joined_at: data.user.created_at },
+    user: { id, email: visibleEmail(data.user.email), joined_at: data.user.created_at },
     profile: checked(profile),
     people: checked(people) ?? [],
     checkins: checked(checkins) ?? [],

@@ -50,10 +50,11 @@ async function contactAndOwner(db: SupabaseClient, id: string) {
   if (personResult.error) throw personResult.error;
   const person = personResult.data as Contact | null;
   if (!person) return null;
-  const ownerResult = await db.from("profiles").select("*").eq("user_id", person.owner_id).is("deleted_at", null).maybeSingle();
+  const ownerResult = await db.from("profiles").select("user_id,display_name,timezone,shared_phone,checkin_time,reminder_after_minutes,alert_after_minutes,paused_until").eq("user_id", person.owner_id).is("deleted_at", null).maybeSingle();
   if (ownerResult.error) throw ownerResult.error;
   const owner = ownerResult.data as Owner | null;
   if (!owner) return null;
+  owner.display_name = owner.display_name.trim().split(/\s+/)[0];
   return { person, owner, zone: owner.timezone.split("/").at(-1)?.replaceAll("_", " ") || owner.timezone };
 }
 

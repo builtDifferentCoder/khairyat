@@ -64,7 +64,7 @@ test("takes visitors from the home page to sign-up", async ({ page }) => {
   const welcome = page.getByRole("main", { name: title, exact: true });
   await expect(welcome.getByRole("heading", { name: title, exact: true })).toBeVisible();
   await expect(welcome.getByText(description, { exact: true })).toBeVisible();
-  await expect(welcome.getByRole("link", { name: "Get started, it's free", exact: true })).toHaveAttribute("href", "/login");
+  await expect(welcome.getByRole("link", { name: "Get started, it's free", exact: true })).toHaveAttribute("href", "/signup");
 });
 
 test("explains the check-in and links to the public legal pages", async ({ page }) => {

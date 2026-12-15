@@ -7,6 +7,7 @@ import { changePause, deleteMyAccount, sharePhone, type Result } from "@/app/act
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
+import { AccountForm } from "@/components/sections/AccountForm";
 import { SignOutForm } from "@/components/sections/SignOutForm";
 import { ActionNotice } from "./ActionNotice";
 
@@ -15,9 +16,10 @@ function PauseSubmit({ disabled, resume, children }: { disabled: boolean; resume
   return <Button type="submit" variant={resume ? "secondary" : "primary"} disabled={disabled} pending={pending}>{children}</Button>;
 }
 
-export function AccountControls({ email, pausedUntil, today, phone }: {
-  email: string; pausedUntil: string | null; today: string; phone?: string | null;
+export function AccountControls({ password, pausedUntil, today, phone }: {
+  password: boolean; pausedUntil: string | null; today: string; phone?: string | null;
 }) {
+  const security = useTranslations("login.account");
   const t = useTranslations("checkin");
   const [pauseStatus, pauseAction, pausePending] = useActionState<Result, FormData>(changePause, { status: "idle" });
   const [deleteStatus, deleteAction, deletePending] = useActionState<Result, FormData>(deleteMyAccount, { status: "idle" });
@@ -54,7 +56,12 @@ export function AccountControls({ email, pausedUntil, today, phone }: {
         onToggle={(event) => { if (event.currentTarget.open) setAccountOpened(true); }}>
         <summary className="min-h-control py-3 font-bold">{t("settings.account")}</summary>
         {accountOpened && <div className="flex flex-col gap-3 pb-4">
-          <p className="text-text-muted">{email}</p>
+          <details onToggle={event => {
+            if (event.currentTarget.open) event.currentTarget.scrollIntoView({ block: "nearest" });
+          }}>
+            <summary className="min-h-control py-3 font-bold">{security(password ? "rotate" : "add")}</summary>
+            <AccountForm mode={password ? "rotate" : "add"} />
+          </details>
           <form action={phoneAction} className="flex flex-col gap-3">
             <FormField label={t("settings.phone")} hint={t("settings.phoneHint")}>
               {(field) => <Input {...field} name="phone" type="tel" autoComplete="tel" maxLength={32} defaultValue={phone ?? ""} />}
@@ -71,7 +78,7 @@ export function AccountControls({ email, pausedUntil, today, phone }: {
         {deleteOpened && <form action={deleteAction} className="flex flex-col gap-3 pb-4">
           <p className="text-sm text-text-muted">{t("settings.deleteHint")}</p>
           <FormField label={t("settings.confirm")}>
-            {(field) => <Input {...field} name="email" type="email" required autoComplete="off" />}
+            {(field) => <Input {...field} name="username" type="text" required autoComplete="off" />}
           </FormField>
           <ActionNotice action="deleteAccount" status={deleteStatus.status} />
           <Button type="submit" variant="danger" disabled={deletePending}>{t("settings.delete")}</Button>

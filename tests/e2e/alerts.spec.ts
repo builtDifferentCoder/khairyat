@@ -55,14 +55,14 @@ test("lets a signed-in person opt in to sharing a phone number", async ({ page, 
   await signIn(context, baseURL, freshEmail(info, "audit-phone"));
   await page.goto("/settings");
   await settle(page);
-  await page.getByText("Account and email", { exact: true }).click();
+  await page.getByText("Account and security", { exact: true }).click();
   await page.getByLabel("Share a phone number").fill("+44 20 7946 0000");
   const saved = page.waitForResponse((response) =>
     response.request().method() === "POST" && new URL(response.url()).pathname === "/settings");
   await page.getByRole("button", { name: "Save changes", exact: true }).click();
   expect((await saved).ok()).toBe(true);
   await page.reload();
-  await page.getByText("Account and email", { exact: true }).click();
+  await page.getByText("Account and security", { exact: true }).click();
   await expect(page.getByLabel("Share a phone number")).toHaveValue("+442079460000");
 });
 

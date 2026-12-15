@@ -16,6 +16,9 @@
 @utility content-shell {
   max-width: calc(var(--container-content) + 2 * var(--spacing-6));
 }
+@utility max-w-full-menu {
+  max-width: calc(100vw - var(--spacing-10));
+}
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }

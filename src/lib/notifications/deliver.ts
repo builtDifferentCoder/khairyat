@@ -6,6 +6,7 @@ import type { Checkin, Person, Profile } from "@/lib/checkin/types";
 import { SITE_NAME } from "@/lib/site";
 import { siteUrl } from "@/lib/site-url";
 import type { Notification, NotificationChannelKind } from "./channel";
+import { visibleEmail } from "@/lib/auth/account";
 import { deliveryText as t, emailNotice } from "./delivery-copy";
 import { resendChannel } from "./email";
 import { DAY_MS, hashLink, INVITE_DAYS, signLink } from "./links";
@@ -81,6 +82,7 @@ async function verifiedRecipient(db: SupabaseClient, contact: Person) {
 }
 
 async function sendMail(mail: PreparedMail) {
+  if (!visibleEmail(mail.recipient)) return skipped;
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return failed("email");
   try {
@@ -111,7 +113,7 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
     } });
   }
   const [profile, person, checkin] = await Promise.all([
-    db.from("profiles").select("*").eq("user_id", job.owner_id).is("deleted_at", null).maybeSingle(),
+    db.from("profiles").select("user_id,display_name,timezone,paused_until,shared_phone,checkin_time,reminder_after_minutes,alert_after_minutes").eq("user_id", job.owner_id).is("deleted_at", null).maybeSingle(),
     job.person_id ? db.from("people").select("id,name,email,status,invited_at,contact_user_id").eq("id", job.person_id)
       .eq("owner_id", job.owner_id).maybeSingle() : null,
     job.checkin_id ? db.from("checkins").select("*").eq("id", job.checkin_id).eq("user_id", job.owner_id).maybeSingle() : null,
@@ -124,7 +126,7 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
   const signingSecret = process.env.ALERT_SIGNING_SECRET ?? "";
   const nowMs = now.getTime();
   const key = job.delivery_key;
-  const name = owner.display_name;
+  const name = owner.display_name.trim().split(/\s+/)[0];
   const zone = owner.timezone.split("/").at(-1)?.replaceAll("_", " ") || owner.timezone;
   const paused = Boolean(owner.paused_until && owner.paused_until >= localDay(now, owner.timezone));
   if (job.kind === "ask" || job.kind === "reminder") {

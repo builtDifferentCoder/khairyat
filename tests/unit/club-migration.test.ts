@@ -40,10 +40,10 @@ describe("Club migration in isolated Postgres", () => {
     const foundation = migration("20261212000100_still_alive");
     await db.exec(foundation.slice(foundation.indexOf("create table public.profiles"), foundation.indexOf("-- Remove the old WhatsApp-era job")));
     for (const name of ["20261212000200_app_checkin_operations", "20261212000300_people_delivery", "20261213000100_admin",
-      "20261214000100_club_foundation"]) await db.exec(migration(name));
+      "20261214000100_club_foundation", "20261215000100_username_accounts"]) await db.exec(migration(name));
     await db.query("insert into auth.users (id, email) values ($1, 'alex@example.test'), ($2, 'bilal@example.test')", [alex, bilal]);
-    await db.query(`insert into public.profiles(user_id, display_name, timezone)
-      values ($1, 'Alex Private', 'Asia/Karachi'), ($2, 'Bilal Private', 'America/Toronto')`, [alex, bilal]);
+    await db.query(`insert into public.profiles(user_id, username, display_name, timezone)
+      values ($1, 'hidden_alex', 'Alex Private', 'Asia/Karachi'), ($2, 'hidden_bilal', 'Bilal Private', 'America/Toronto')`, [alex, bilal]);
     await db.query(`insert into people (owner_id, name, email, status)
       select owner, 'Person 40 characters in the fixture name', 'person' || idx || '@example.test',
         case when idx <= case when owner = $1 then 2 else 3 end then 'accepted' else 'invited' end
@@ -51,6 +51,25 @@ describe("Club migration in isolated Postgres", () => {
   }, 30_000);
 
   afterAll(async () => { await db.close(); });
+
+  it("keeps usernames and key hashes out of other users' database access", async () => {
+    await db.exec("set role authenticated");
+    try {
+      expect((await db.query("select username from public.profiles")).rows).toEqual([]);
+      await expect(db.query("select * from public.account_keys")).rejects.toThrow(/permission denied/);
+    } finally { await db.exec("reset role"); }
+    expect((await db.query("select account_attempt('fixture') as count")).rows).toEqual([{ count: 1 }]);
+    expect((await db.query("select account_attempt('fixture') as count")).rows).toEqual([{ count: 2 }]);
+    await db.exec("select account_success(array['fixture'])");
+    expect((await db.query("select attempts from account_limits where bucket = 'fixture'")).rows).toEqual([{ attempts: 1 }]);
+  });
+
+  it("activates the first schedule only when saved and enforces unique usernames", async () => {
+    await db.query("update profiles set paused_until = 'infinity' where user_id = $1", [alex]);
+    const { rows } = await db.query("select (khairyat_save_profile($1, $2, now())).setup_pending as pending", [alex, { checkin_time: "09:15" }]);
+    expect(rows).toEqual([{ pending: false }]);
+    await expect(db.query("update profiles set username = 'hidden_alex' where user_id = $1", [bilal])).rejects.toThrow(/unique/);
+  });
 
   it("locks by accepted count and age, then stores only the birth year", async () => {
     expect(await join(alex, "1990-12-14", "PK")).toBe("paused");
@@ -87,7 +106,9 @@ describe("Club migration in isolated Postgres", () => {
     expect(typeof a).toBe("string");
     expect(typeof b).toBe("string");
     expect(a).not.toBe(alex);
-    expect((await db.query("select * from khairyat_club_directory($1)", [bilal])).rows).toEqual([{
+    const directory = (await db.query("select * from khairyat_club_directory($1)", [bilal])).rows;
+    expect(JSON.stringify(directory)).not.toMatch(/username|hidden_alex|hidden_bilal|key_hash/);
+    expect(directory).toEqual([{
       public_id: a, letter: "A", country_code: "CA", pair_state: null, incoming: false, can_request: true, glowing: false,
     }]);
     expect(await change(alex, b!, "request")).toBe("requested");

@@ -7,11 +7,11 @@ const appLayoutRoutes = [
   "/today?review=watching", "/people", "/people?review=watching", "/people/add",
   "/today?review=first", "/today?review=after-deadline", "/today?review=checkin-error",
   "/looking-out-for", "/looking-out-for?review=watching", "/looking-out-for?review=reached",
-  "/settings", "/settings?review=phone", "/settings?review=watching",
+  "/settings", "/settings?review=rotate", "/settings?review=add-password", "/settings?review=delete-account", "/settings?review=phone", "/settings?review=watching",
   "/settings?review=timezone", "/settings?review=ask", "/settings?review=alert", "/settings?review=reminder",
 ];
 const appRoutes = [
-  "/setup/time", "/setup/time?review=timezone", "/setup/time?review=ask",
+  "/streaks", "/today?review=account", "/setup/time", "/setup/time?review=timezone", "/setup/time?review=ask",
   "/setup/time?review=alert", "/setup/time?review=reminder",
   "/setup/notifications", "/setup/notifications?from=today", "/setup/person", ...appLayoutRoutes,
 ];
@@ -34,7 +34,7 @@ const adminRoutes = ["/admin?review=overview", "/admin/users", adminUserRoute, "
 const adminReviewRoutes = [
   "/admin/users?review=popup", "/admin/users?review=confirm", "/admin/users?q=deleted-fixture&deleted=1", `${adminUserRoute}?review=delete`,
 ];
-const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/dev/ui", "/retired-route", "/welcome", ...appRoutes.filter((route) => route !== "/today?review=checkin-error"), ...alertRoutes, ...clubRoutes, ...leaderboardRoutes, ...ghostRoutes, buddyRoute, "/admin", ...adminRoutes, ...adminClubRoutes];
+const defaultRoutes = ["/", "/privacy", "/terms", "/login", "/signup", "/signup?review=key", "/recover", "/setup/account", "/dev/ui", "/retired-route", "/welcome", ...appRoutes.filter((route) => route !== "/today?review=checkin-error"), ...alertRoutes, ...clubRoutes, ...leaderboardRoutes, ...ghostRoutes, buddyRoute, "/admin", ...adminRoutes, ...adminClubRoutes];
 const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
 const buttons = 'button,[role="button"],.app-button,[data-ui-button],summary';
 const controls = `a[href],${buttons},[role="switch"],[role="tab"],[role="radio"],label[for],select,input:not([type="hidden"]),[onclick],[data-interactive]`;
@@ -298,6 +298,10 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
       const state = route === buddyRoute ? "buddy" : new URL(route, baseURL).searchParams.get("review");
       await signIn(context, baseURL, `audit-ghost-${state}-${theme}-${width}@example.test`);
     }
+    if (route === "/settings?review=add-password") {
+      await context.addCookies([{ name: "khairyat-e2e-owner", value: "sunnyhamza:google", url: baseURL! }]);
+    }
+    if (route === "/setup/account") await signIn(context, baseURL, "google-new@example.test");
     const faults: string[] = [];
     page.on("pageerror", (error) => faults.push(error.message));
     page.on("console", (event) => {
@@ -321,7 +325,7 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
       await expect(page).toHaveTitle("Get alerts as notifications");
     }
     if (route === "/settings?review=phone") {
-      await page.getByText("Account and email", { exact: true }).click();
+      await page.getByText("Account and security", { exact: true }).click();
       await expect(page.getByLabel("Share a phone number")).toBeVisible();
     }
     if (route === "/today?review=checkin-error") await submitStaleCheckIn(page);
@@ -329,12 +333,34 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     await openSchedulePicker(page, route);
     if (route === "/club?review=report") await page.getByRole("button", { name: "Report B", exact: true }).click();
     expect(faults).toEqual([]);
+    if (route === "/settings?review=rotate" || route === "/settings?review=add-password") {
+      await page.getByText("Account and security", { exact: true }).click();
+      await page.locator("summary").filter({ hasText: /Make a new recovery key|Add a password/ }).click();
+      await page.locator('input[type="password"]').scrollIntoViewIfNeeded();
+    }
+    if (route === "/settings?review=delete-account") {
+      await page.locator("summary").filter({ hasText: "Delete my account" }).click();
+      await page.getByLabel("Type your username to confirm").scrollIntoViewIfNeeded();
+    }
+    if (route === "/signup?review=key") {
+      await page.getByLabel("Your name").fill("Alexandria Marguerite Fitzgerald Anderson");
+      await page.getByLabel("Username").fill("sunnyhamza");
+      await expect(page.getByText(/Available\./)).toBeVisible();
+      await page.getByLabel("Password").fill("Example only!42");
+      await page.getByRole("button", { name: "Create account" }).click();
+      await expect(page.locator("[data-recovery-key]")).toBeVisible();
+    }
+    if (route === "/today?review=account") await page.getByRole("button", { name: "Account menu" }).click();
     await auditLayout(page, width);
     await auditPointerStyles(page);
     await expectNoSeriousA11yViolations(page);
     if (width === 390 || width === 1440) {
       const modal = await page.locator("dialog:modal").count() > 0;
       await page.screenshot({ path: info.outputPath("review.png"), fullPage: !modal, animations: "disabled" });
+    }
+    if (route === "/signup?review=key") {
+      await auditFocus(page);
+      return;
     }
     if (isAdminPopupReview(route)) await page.goto(route);
     else await page.reload();
@@ -343,7 +369,7 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     await openAdminReview(page, route);
     if (route === "/club?review=report") await page.getByRole("button", { name: "Report B", exact: true }).click();
     if (route === "/settings?review=phone") {
-      await page.getByText("Account and email", { exact: true }).click();
+      await page.getByText("Account and security", { exact: true }).click();
       await expect(page.getByLabel("Share a phone number")).toBeVisible();
       await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
     }

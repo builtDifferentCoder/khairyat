@@ -3,7 +3,6 @@ import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { NotificationPreview } from "@/components/checkin/NotificationPreview";
 import { FoundationHeader } from "@/components/sections/FoundationHeader";
-import { SignOutForm } from "@/components/sections/SignOutForm";
 import { WebsiteFooter } from "@/components/sections/WebsiteFooter";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -39,18 +38,7 @@ async function GuestSignIn() {
 }
 
 async function HeroActions() {
-  const [user, t] = await Promise.all([getIdentity(), getTranslations()]);
-  if (user) {
-    return (
-      <div className="flex flex-col gap-3">
-        <p className="text-sm text-text-muted">{t("foundation.signedIn", { email: user.email })}</p>
-        <div className="flex flex-wrap gap-3">
-          <ButtonLink href="/today">{t("foundation.openApp")}</ButtonLink>
-          <SignOutForm outlined />
-        </div>
-      </div>
-    );
-  }
+  const t = await getTranslations();
   return (
     <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
       <ButtonLink href="/welcome" className="py-4">{t("foundation.getStarted")}</ButtonLink>

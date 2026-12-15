@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
-import { FoundationHeader } from "@/components/sections/FoundationHeader";
-import { LoginForm, LoginNotices } from "@/components/sections/LoginForm";
-import { BrandIcon } from "@/components/ui/Wordmark";
+import { AccountPage } from "@/components/sections/AccountPage";
+import { LoginNotices } from "@/components/sections/LoginForm";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { LOGIN_ERRORS } from "@/lib/auth/redirects";
 import { pageAlternates } from "@/lib/site-url";
@@ -20,13 +19,5 @@ async function NoticesFromUrl({ searchParams }: { searchParams: PageProps<"/[loc
 
 export default function LoginPage({ searchParams }: PageProps<"/[locale]/login">) {
   setRequestLocale(DEFAULT_LOCALE);
-  return (
-    <>
-      <FoundationHeader />
-      <main id="main" className="mx-auto flex max-w-app flex-col gap-6 px-6 py-10 md:py-16">
-        <BrandIcon className="size-16" />
-        <LoginForm notices={<Suspense fallback={null}><NoticesFromUrl searchParams={searchParams} /></Suspense>} />
-      </main>
-    </>
-  );
+  return <AccountPage mode="login" notices={<Suspense><NoticesFromUrl searchParams={searchParams} /></Suspense>} />;
 }

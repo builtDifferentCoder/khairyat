@@ -46,12 +46,8 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
   const nowIso = now.toISOString();
   return {
     async profile() {
-      const selectProfile = (columns: string) => db.from("profiles").select(columns).eq("user_id", user).is("deleted_at", null).maybeSingle();
-      const result = await selectProfile(`${profileColumns},shared_phone`);
-      if (result.error && ["42703", "PGRST204"].includes(result.error.code) && result.error.message.includes("shared_phone")) {
-        return queryData(await selectProfile(profileColumns)) as Profile | null;
-      }
-      return queryData(result) as Profile | null;
+      return queryData(await db.from("profiles").select(`${profileColumns},shared_phone,setup_pending`)
+        .eq("user_id", user).is("deleted_at", null).maybeSingle()) as Profile | null;
     },
     async saveProfile(changes) {
       return queryData(await db.rpc("khairyat_save_profile", { p_user: user, p_changes: changes, p_now: nowIso }));
@@ -94,7 +90,7 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
       const result = await db.rpc("khairyat_looking_out_for", { p_viewer: user, p_now: nowIso });
       // The application can deploy before the production migration is applied.
       if (result.error?.code === "PGRST202") return [];
-      return queryData(result) ?? [];
+      return (queryData(result) ?? []).map((item: WatchEntry) => ({ ...item, name: item.name.trim().split(/\s+/)[0] }));
     },
     async answerWatchRequest(id, answer) {
       return queryData(await db.rpc("khairyat_answer_watch_request", {

@@ -1,3 +1,4 @@
+import { syntheticDomain } from "@/lib/auth/account";
 import { z } from "zod";
 
 export const timeZone = z.string().trim().max(80).refine((value) => {
@@ -15,7 +16,7 @@ export const scheduleFields = z.object({
 
 export const personFields = z.object({
   name: z.string().trim().min(1).max(80),
-  email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
+  email: z.string().trim().toLowerCase().max(254).pipe(z.email()).refine(value => !value.endsWith(syntheticDomain)),
   relationship: z.string().trim().max(80).transform((value) => value || null),
 });
 

@@ -1,5 +1,6 @@
 export type Profile = {
   user_id: string;
+  setup_pending?: boolean;
   display_name: string;
   timezone: string;
   checkin_time: string;

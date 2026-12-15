@@ -10,8 +10,11 @@ test("signs in, sets the schedule, adds their first person and checks in", async
   await page.goto("/welcome");
   await settle(page);
   await page.getByRole("link", { name: "Get started, it's free" }).click();
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/signup$/);
   await page.getByRole("link", { name: "Continue with Google" }).click();
+  await expect(page).toHaveURL(/\/setup\/account$/);
+  await page.getByLabel("Username", { exact: true }).fill("alex");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page).toHaveURL(/\/setup\/time$/);
   await page.getByLabel("Your name").fill("Alex");
   await page.getByRole("button", { name: /^My timezone/ }).click();
