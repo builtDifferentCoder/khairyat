@@ -11,7 +11,7 @@ import { PushWarning } from "@/components/checkin/PushWarning";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { TextLink } from "@/components/ui/TextLink";
+import { PeopleReminder } from "@/components/checkin/PeopleReminder";
 import { dayShift, displayTime, localDay, localGreeting, nextSchedule, streak } from "@/lib/checkin/schedule";
 import { requireApp } from "@/lib/checkin/session";
 import { getWatchList } from "@/lib/checkin/store";
@@ -110,6 +110,7 @@ async function Content() {
       <span data-warm-screen={!done || undefined} hidden />
       {count > 0 && <div className="flex justify-end md:hidden"><Badge tone={done ? "success" : "neutral"}>{t("today.streak", { count })}</Badge></div>}
       <PushWarning registered={push} />
+      <PeopleReminder userId={app.session.user.id} people={people} />
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           {!paused && <p className={`text-lg text-text-muted ${done && !afterDeadline ? "hidden md:block" : ""}`}>
@@ -168,7 +169,7 @@ async function Content() {
                     ? t("today.missed", { names: alerted, time: displayTime(deliveries[0].sent_at, timezone) })
                     : t("today.missedNoPeople")}</p>
                 ) : names ? <p className="text-sm text-text-muted">{t("today.notify", { names })}</p>
-                  : <p><TextLink href="/people/add">{t("today.noPeople")}</TextLink></p>}
+                  : null}
               </Card>
             </div>
           ) : (

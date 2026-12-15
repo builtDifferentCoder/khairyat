@@ -5,6 +5,25 @@ test.beforeEach(async ({ page }) => {
   await stabilizeDevNavigation(page);
 });
 
+test("skips the first person and dismisses the warning for seven days", async ({ page, context, baseURL }, info) => {
+  await signIn(context, baseURL, freshEmail(info, "audit-setup-skip"));
+  await page.goto("/setup/person");
+  await page.getByRole("link", { name: "Skip for now" }).click();
+  await expect(page).toHaveURL(/\/today$/);
+  const warning = page.getByRole("link", { name: /Nobody will be told/ });
+  await expect(warning).toHaveAttribute("href", "/people/add");
+  await page.getByRole("button", { name: "Dismiss for 7 days" }).click();
+  await expect(warning).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("button", { name: /Yep/ })).toBeVisible();
+  await expect(warning).toHaveCount(0);
+  const cookie = (await context.cookies()).find(item => item.name.startsWith("khairyat-people-"));
+  expect(Math.abs(cookie!.expires - Date.now() / 1000 - 604800)).toBeLessThan(60);
+  await context.clearCookies({ name: cookie!.name });
+  await page.reload();
+  await expect(warning).toBeVisible();
+});
+
 test("signs in, sets the schedule, adds their first person and checks in", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/welcome");
