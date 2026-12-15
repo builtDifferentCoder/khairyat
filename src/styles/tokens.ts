@@ -110,6 +110,10 @@ export const tokens = {
       "light": "#2B1640",
       "dark": "#2B1640"
     },
+    "invite-count": {
+      "light": "#E5383B",
+      "dark": "#E5383B"
+    },
     "plum": {
       "light": "#2B1640",
       "dark": "#2E1B42"

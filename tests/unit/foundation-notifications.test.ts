@@ -37,6 +37,7 @@ describe("scheduler and notifications", () => {
       .resolves.toEqual({ id: "mock-email-id" });
     const init = fetch.mock.calls[0]?.[1];
     expect(new Headers(init?.headers).get("Idempotency-Key")).toBe("alert-1");
-    expect(JSON.parse(String(init?.body)).from).toBe("Khairyat <hello@khairyat.com>");
+    expect(JSON.parse(String(init?.body)).from).toBe("Khairyat <noreply@khairyat.com>");
+    expect(JSON.parse(String(init?.body)).reply_to).toBe("hello@khairyat.com");
   });
 });

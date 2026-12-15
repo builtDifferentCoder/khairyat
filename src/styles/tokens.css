@@ -35,6 +35,7 @@
   --k-ghost-buddy: #3CCB7F;
   --k-ghost-closed: #C9C1D0;
   --k-on-bright: #2B1640;
+  --k-invite-count: #E5383B;
   --k-plum: #2B1640;
   --k-plum-raised: #3A2252;
   --k-on-plum: #FFFFFF;
@@ -82,6 +83,7 @@
   --k-ghost-buddy: #3CCB7F;
   --k-ghost-closed: #2A2636;
   --k-on-bright: #2B1640;
+  --k-invite-count: #E5383B;
   --k-plum: #2E1B42;
   --k-plum-raised: #432863;
   --k-on-plum: #FFFFFF;
@@ -130,6 +132,7 @@
     --k-ghost-buddy: #3CCB7F;
     --k-ghost-closed: #2A2636;
     --k-on-bright: #2B1640;
+    --k-invite-count: #E5383B;
     --k-plum: #2E1B42;
     --k-plum-raised: #432863;
     --k-on-plum: #FFFFFF;
@@ -180,6 +183,7 @@
   --color-ghost-buddy: var(--k-ghost-buddy);
   --color-ghost-closed: var(--k-ghost-closed);
   --color-on-bright: var(--k-on-bright);
+  --color-invite-count: var(--k-invite-count);
   --color-plum: var(--k-plum);
   --color-plum-raised: var(--k-plum-raised);
   --color-on-plum: var(--k-on-plum);

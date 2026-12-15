@@ -71,8 +71,11 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
         .not("sent_at", "is", null).order("sent_at")) ?? [];
     },
     async people() {
-      return queryData(await db.from("people").select(personColumns).eq("owner_id", user)
+      const result = await db.from("people").select("id,name,email,relationship,status,invited_at,contact_user_id,mail_id,delivery_status").eq("owner_id", user)
+        .neq("status", "removed").order("invited_at", { ascending: true });
+      if (result.error?.code === "42703") return queryData(await db.from("people").select(personColumns).eq("owner_id", user)
         .neq("status", "removed").order("invited_at", { ascending: true })) ?? [];
+      return queryData(result) ?? [];
     },
     async addPerson(person) {
       queryData(await db.from("people").insert({ ...person, owner_id: user, invited_at: nowIso }));
@@ -80,7 +83,7 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
     async changeInvite(id, operation) {
       const update = operation === "remove"
         ? { status: "removed", invite_token_hash: null, contact_user_id: null }
-        : { status: "invited", invite_token_hash: null, invited_at: nowIso };
+        : { status: "invited", mail_id: null, delivery_status: null, invite_token_hash: null, invited_at: nowIso };
       let query = db.from("people").update(update).eq("owner_id", user).eq("id", id);
       query = operation === "remove" ? query.neq("status", "removed")
         : query.in("status", ["invited", "declined"]).lt("invited_at", new Date(now.getTime() - inviteCooldown).toISOString());
@@ -146,6 +149,7 @@ function fixture(id: string, now: Date): Memory {
   };
   data.people = ["Sara", "Bilal", "Zara", "Dina", "Alexandria Marguerite Fitzgerald Anderson"].map((name, index) => ({
     id: randomUUID(), name, email: `person-${index}@example.test`, relationship: index === 0 ? "Sister" : "Friend",
+    delivery_status: index === 2 ? "sent" : index === 3 ? "delivered" : index === 4 ? "bounced" : null,
     status: index < 2 ? "accepted" : "invited", invited_at: "2026-12-11T08:00:00Z", contact_user_id: null,
   }));
   if (id.startsWith("test-audit-setup-") || id.startsWith("test-audit-add-")) data.people = [];

@@ -80,7 +80,7 @@ for (const theme of THEMES) {
         await signIn(context, baseURL, "owner-admin@example.test");
         await context.addCookies([{ name: "khairyat-e2e-admin", value: seed, url: baseURL! }]);
       } else {
-        await signIn(context, baseURL, seed);
+        await signIn(context, baseURL, "audit-" + seed);
       }
       await page.goto(screen.route);
       await settle(page);

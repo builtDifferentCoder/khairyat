@@ -13,7 +13,9 @@ export type Profile = {
 export type Person = {
   id: string;
   name: string;
-  email: string;
+  email: string | null;
+  mail_id?: string | null;
+  delivery_status?: "sent" | "delivered" | "bounced" | "failed" | null;
   relationship: string | null;
   status: "invited" | "accepted" | "declined" | "removed";
   invited_at: string | null;

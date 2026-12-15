@@ -12,7 +12,8 @@ export function resendChannel(key: string, request = fetch): NotificationChannel
           "Idempotency-Key": notification.idempotencyKey,
         },
         body: JSON.stringify({
-          from: "Khairyat <hello@khairyat.com>",
+          from: "Khairyat <noreply@khairyat.com>",
+          reply_to: "hello@khairyat.com",
           to: [recipient],
           subject: notification.title,
           text: notification.body,

@@ -12,7 +12,7 @@ import { getInvitation } from "@/lib/notifications/public-links";
 
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "same-origin" };
 
-async function Invitation({ params }: { params: PageProps<"/[locale]/invite/[token]">["params"] }) {
+async function Invitation({ params, searchParams }: PageProps<"/[locale]/invite/[token]">) {
   const [{ token }, t] = await Promise.all([params, getTranslations("alerts.invite")]);
   const link = await getInvitation(token);
   if (!link) return <InactiveLink />;
@@ -33,7 +33,7 @@ async function Invitation({ params }: { params: PageProps<"/[locale]/invite/[tok
         </ul>
       </Card>
       <div className="mt-auto pt-5 md:mt-3">
-        <PublicLinkForm action={answerInvite.bind(null, token)} label={t("accept")} decline>
+        <PublicLinkForm action={answerInvite.bind(null, token)} label={t("accept")} preferDecline={(await searchParams).decline === "1"} decline>
           <p className="text-center text-sm text-text-muted">{t("faster")} <TextLink href="/welcome" className="font-bold">{t("getApp")}</TextLink></p>
         </PublicLinkForm>
       </div>
@@ -41,7 +41,7 @@ async function Invitation({ params }: { params: PageProps<"/[locale]/invite/[tok
   );
 }
 
-export default function Page({ params }: PageProps<"/[locale]/invite/[token]">) {
+export default function Page(props: PageProps<"/[locale]/invite/[token]">) {
   setRequestLocale(DEFAULT_LOCALE);
-  return <Suspense fallback={<AppSkeleton />}><Invitation params={params} /></Suspense>;
+  return <Suspense fallback={<AppSkeleton />}><Invitation {...props} /></Suspense>;
 }

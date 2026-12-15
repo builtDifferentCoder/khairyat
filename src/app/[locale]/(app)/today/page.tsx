@@ -13,6 +13,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PeopleReminder } from "@/components/checkin/PeopleReminder";
 import { dayShift, displayTime, localDay, localGreeting, nextSchedule, streak } from "@/lib/checkin/schedule";
+import { cookies } from "next/headers";
+import { ButtonLink as InviteLink } from "@/components/ui/Button";
 import { requireApp } from "@/lib/checkin/session";
 import { getWatchList } from "@/lib/checkin/store";
 import type { CheckinDay, Person } from "@/lib/checkin/types";
@@ -86,6 +88,8 @@ async function Content() {
     app.store.history(365), app.store.people(), app.store.hasPush(), getWatchList(),
   ]);
   if (!profile || profile.setup_pending) redirect("/setup/time");
+  const pendingInvite = (await cookies()).get("khairyat-personal")?.value;
+  const inviteText = await getTranslations("invites");
   const { timezone } = profile;
   const day = today?.local_date ?? localDay(app.now, timezone);
   const rows = today ? [today, ...history.filter(({ id }) => id !== today.id)] : history;
@@ -109,6 +113,7 @@ async function Content() {
     <>
       <span data-warm-screen={!done || undefined} hidden />
       {count > 0 && <div className="flex justify-end md:hidden"><Badge tone={done ? "success" : "neutral"}>{t("today.streak", { count })}</Badge></div>}
+      {pendingInvite && /^[a-f0-9-]{36}$/.test(pendingInvite) && <InviteLink href={`/i/${pendingInvite}`}>{inviteText("continue")}</InviteLink>}
       <PushWarning registered={push} />
       <PeopleReminder userId={app.session.user.id} people={people} />
       <header className="flex flex-wrap items-end justify-between gap-3">

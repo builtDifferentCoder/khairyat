@@ -9,6 +9,7 @@ import { showClubNavigation } from "@/lib/club/data";
 import { DonateCard } from "./DonateCard";
 import { ownerAccount } from "@/lib/auth/owner";
 import { AccountMenu } from "./AccountMenu";
+import { InboxBadge } from "./InboxBadge";
 import { AppViewport } from "./AppViewport";
 
 async function OwnerMenu() {
@@ -16,7 +17,7 @@ async function OwnerMenu() {
   return owner && <AccountMenu name={owner.name} username={owner.username} />;
 }
 
-const links = { today: "/today", people: "/people", lookingOut: "/looking-out-for", settings: "/settings" } as const;
+const links = { today: "/today", people: "/people", invites: "/invites", settings: "/settings" } as const;
 
 async function WatchAttention({ id }: { id: string }) {
   const [entries, t] = await Promise.all([getWatchList(), getTranslations("tabs")]);
@@ -41,7 +42,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
           <BrandIcon className="lg:hidden" />
           <span className="hidden lg:inline-flex"><Logo /></span>
         </Link>
-        <AppTabs sidebar links={links} attention={<WatchBadge id="sidebar-watch-attention" />}
+        <AppTabs sidebar links={links} inbox={<Suspense><InboxBadge live /></Suspense>} attention={<WatchBadge id="sidebar-watch-attention" />}
           club={<Suspense><AvailableClubTab sidebar /></Suspense>} />
         <div className="mt-auto hidden lg:block"><DonateCard sidebar /></div>
       </aside>
@@ -54,7 +55,7 @@ export async function AppFrame({ children }: { children: ReactNode }) {
         </header>
         <AppViewport>{children}</AppViewport>
         <div className="app-mobile-tabs shrink-0 bg-bg md:hidden">
-          <AppTabs links={links} attention={<WatchBadge id="mobile-watch-attention" />}
+          <AppTabs links={links} inbox={<Suspense><InboxBadge /></Suspense>} attention={<WatchBadge id="mobile-watch-attention" />}
             club={<Suspense><AvailableClubTab /></Suspense>} />
         </div>
       </div>
