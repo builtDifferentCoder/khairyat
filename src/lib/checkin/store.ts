@@ -46,7 +46,11 @@ export function createAppStore(db: SupabaseClient, user: string, now: Date): Sto
   const nowIso = now.toISOString();
   return {
     async profile() {
-      return queryData(await db.from("profiles").select(`${profileColumns},shared_phone,setup_pending`)
+      const base = `${profileColumns},shared_phone,setup_pending`;
+      const result = await db.from("profiles").select(`${base},current_streak,best_streak,streak_updated_on`)
+        .eq("user_id", user).is("deleted_at", null).maybeSingle();
+      if (result.error?.code !== "42703") return queryData(result) as Profile | null;
+      return queryData(await db.from("profiles").select(base)
         .eq("user_id", user).is("deleted_at", null).maybeSingle()) as Profile | null;
     },
     async saveProfile(changes) {
@@ -179,8 +183,13 @@ function fixture(id: string, now: Date): Memory {
         request: false, timezone: "Europe/London" },
     ];
   }
+  if (id.startsWith("test-audit-streaks-") && data.profile) {
+    data.profile.current_streak = id.includes("-eternal-") ? 1000 : id.includes("-empty-") ? 0 : 12;
+    data.profile.best_streak = data.profile.current_streak === 12 ? 21 : data.profile.current_streak;
+  }
   if (data.profile && id.startsWith("test-audit-today-")) {
     const day = localDay(now, data.profile.timezone);
+    if (id.startsWith("test-audit-today-tier-")) Object.assign(data.profile, { current_streak: 6, best_streak: 6 });
     if (id.startsWith("test-audit-today-paused-")) data.profile.paused_until = day;
     if (id.startsWith("test-audit-today-first-")) {
       data.profile.timezone = "Asia/Karachi";
@@ -198,6 +207,8 @@ function fixture(id: string, now: Date): Memory {
     }
     if (id.startsWith("test-audit-today-done-")) {
       data.hasPush = true;
+      data.profile.current_streak = 12;
+      data.profile.best_streak = 21;
       data.checkins.push({
         ...scheduleForDay(day, data.profile), id: randomUUID(), asked_at: null, reminded_at: null,
         status: "checked_in", checked_in_at: now.toISOString(),
@@ -263,6 +274,11 @@ function memoryStore(id: string, now: Date): Store {
     async checkIn(checkinId) {
       const row = data.checkins.find((item) => item.id === checkinId);
       if (!row || row.status === "paused") return null;
+      if (!row.checked_in_at && data.profile) {
+        const days = now.getTime() < Date.parse(row.alert_at) ? (data.profile.current_streak ?? 0) + 1 : 0;
+        Object.assign(data.profile, { current_streak: days, best_streak: Math.max(days, data.profile.best_streak ?? 0),
+          streak_updated_on: row.local_date });
+      }
       row.checked_in_at ??= now.toISOString();
       row.status = "checked_in";
       return row;

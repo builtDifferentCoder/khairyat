@@ -105,6 +105,24 @@
       "signOut": "Sign out"
     }
   },
+  "streaks": {
+    "title": "Your streak",
+    "fresh": "Fresh Pulse",
+    "breathing": "Still Breathing",
+    "sunriser": "Sunriser",
+    "unkillable": "Unkillable",
+    "immortal": "Immortal",
+    "eternal": "Eternal",
+    "goal": "{remaining, plural, one {# more day} other {# more days}} to {name}",
+    "best": "Best ever: {days}",
+    "progress": "Streak progress to {name}",
+    "range": "{range} days",
+    "done": "Completed",
+    "now": "Now",
+    "locked": "Locked",
+    "note": "Paused days don't break your streak. A missed check-in starts it again from 1.",
+    "celebrate": "{tier, select, sunriser {You're a Sunriser now.} other {You've reached {name}.}}"
+  },
   "invites": {
     "new": "{count} new",
     "count": "{count, plural, one {# new invite} other {# new invites}}",

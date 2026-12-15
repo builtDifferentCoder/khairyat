@@ -5,6 +5,29 @@ test.beforeEach(async ({ page }) => {
   await stabilizeDevNavigation(page);
 });
 
+test("celebrates a new tier and opens the ladder", async ({ context, baseURL, page }, info) => {
+  await signIn(context, baseURL, freshEmail(info, "audit-today-tier"));
+  await page.goto("/today");
+  await page.getByRole("button", { name: /Yep/ }).click();
+  await expect(page.getByText("You've reached Still Breathing.")).toBeVisible();
+  await page.getByRole("link", { name: /7\/30 · Still Breathing/ }).click();
+  await expect(page.getByRole("progressbar")).toHaveJSProperty("value", 7);
+  await expect(page.getByText(/23 more days to Sunriser/)).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: "Today" }).click();
+  await expect(page.getByText("You've reached Still Breathing.")).toBeHidden();
+});
+
+for (const theme of THEMES) {
+  test(`Streaks matches its ${theme} snapshot`, async ({ page, context, baseURL }, info) => {
+    await useTheme(context, baseURL, theme);
+    await signIn(context, baseURL, freshEmail(info, "audit-streaks"));
+    await page.goto("/streaks");
+    await expect(page.getByText(/18 more days to Sunriser/)).toBeVisible();
+    await settle(page);
+    await expect(page).toHaveScreenshot(`streaks-${theme}.png`, { fullPage: true });
+  });
+}
+
 test("skips the first person and dismisses the warning for seven days", async ({ page, context, baseURL }, info) => {
   await signIn(context, baseURL, freshEmail(info, "audit-setup-skip"));
   await page.goto("/setup/person");

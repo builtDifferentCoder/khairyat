@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { WebPushError } from "web-push";
+import { streakTier } from "@/lib/checkin/streaks";
 import { localDay, displayTime } from "@/lib/checkin/schedule";
 import type { Checkin, Person, Profile } from "@/lib/checkin/types";
 import { SITE_NAME } from "@/lib/site";
@@ -18,7 +19,7 @@ type PreparedMail = { recipient: string; notice: Notification };
 type Job = {
   id: number;
   delivery_key: string;
-  kind: "invite" | "ask" | "reminder" | "missed" | "reached" | "checked-in" | "club-request" | "club-accepted" | "club-entered";
+  kind: "tier" | "invite" | "ask" | "reminder" | "missed" | "reached" | "checked-in" | "club-request" | "club-accepted" | "club-entered";
   owner_id: string;
   person_id: string | null;
   checkin_id: string | null;
@@ -137,6 +138,15 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
   const name = owner.display_name.trim().split(/\s+/)[0];
   const zone = owner.timezone.split("/").at(-1)?.replaceAll("_", " ") || owner.timezone;
   const paused = Boolean(owner.paused_until && owner.paused_until >= localDay(now, owner.timezone));
+  if (job.kind === "tier") {
+    const days = Number(key.split(":").at(-1));
+    const { current, promoted } = streakTier(days);
+    if (!promoted || !row?.checked_in_at || row.status !== "checked_in" ||
+        Date.parse(row.checked_in_at) >= Date.parse(row.alert_at) || nowMs - Date.parse(job.created_at) > DAY_MS) return skipped;
+    const body = t("streaks.celebrate", { tier: current.key, name: t(`streaks.${current.key}`) });
+    const outcome = await notifyDevices(db, owner.user_id, { body, url: new URL("/streaks", siteUrl()).href, idempotencyKey: key });
+    return outcome === "sent" ? sent("push") : outcome === "failed" ? failed("push") : skipped;
+  }
   if (job.kind === "ask" || job.kind === "reminder") {
     if (!row || row.status !== "pending" || paused || Date.parse(row.alert_at) <= nowMs) return skipped;
     if (!signingSecret) return failed(null);

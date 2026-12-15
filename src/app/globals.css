@@ -337,3 +337,17 @@ details:not([open]) > :not(summary) {
   .website-hero-phone { inset-inline-start: var(--spacing-6); }
   .website-hero-notification { inset-block-end: var(--spacing-5); }
 }
+
+.streak-progress {
+  appearance: none;
+  background: var(--k-plum-raised);
+  border: none;
+}
+.streak-progress::-webkit-progress-bar { background: var(--k-plum-raised); }
+.streak-progress::-webkit-progress-value { background: var(--k-sun); border-radius: var(--radius-full); }
+.streak-progress::-moz-progress-bar { background: var(--k-sun); border-radius: var(--radius-full); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .streak-celebration { animation: streak-arrive var(--motion-base) ease-out; }
+  @keyframes streak-arrive { from { opacity: 0; transform: scale(.92); } }
+}

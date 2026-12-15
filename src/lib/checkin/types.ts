@@ -1,5 +1,8 @@
 export type Profile = {
   user_id: string;
+  current_streak?: number;
+  best_streak?: number;
+  streak_updated_on?: string | null;
   setup_pending?: boolean;
   display_name: string;
   timezone: string;
