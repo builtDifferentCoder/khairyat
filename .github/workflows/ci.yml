@@ -154,7 +154,25 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx lhci autorun --config=${{ matrix.config }}
+      - name: Measure the public home page and signed-in routes separately
+        env:
+          LH_CONFIG: ${{ matrix.config }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const config = JSON.parse(fs.readFileSync(process.env.LH_CONFIG, 'utf8'));
+          for (const audience of ['guest', 'app']) {
+            const copy = structuredClone(config);
+            const {collect} = copy.ci;
+            collect.url = collect.url.filter(url => (new URL(url).pathname === '/') === (audience === 'guest'));
+            if (audience === 'guest') delete collect.settings.extraHeaders.Cookie;
+            fs.writeFileSync(process.env.RUNNER_TEMP + '/' + audience + '.json', JSON.stringify(copy));
+          }
+          NODE
+          npx lhci collect --config="$RUNNER_TEMP/guest.json"
+          npx lhci collect --config="$RUNNER_TEMP/app.json" --additive
+          npx lhci assert --config="$LH_CONFIG"
+          npx lhci upload --config="$LH_CONFIG"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

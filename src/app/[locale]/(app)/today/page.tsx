@@ -82,10 +82,10 @@ async function Content() {
   const [app, t, tabs] = await Promise.all([requireApp(), getTranslations("checkin"), getTranslations("tabs")]);
   const membership = app.store.profile();
   const [profile, today, history, people, push, watched] = await Promise.all([
-    membership, membership.then((result) => result ? app.store.today() : null),
+    membership, membership.then((result) => result && !result.setup_pending ? app.store.today() : null),
     app.store.history(365), app.store.people(), app.store.hasPush(), getWatchList(),
   ]);
-  if (!profile) redirect("/setup/time");
+  if (!profile || profile.setup_pending) redirect("/setup/time");
   const { timezone } = profile;
   const day = today?.local_date ?? localDay(app.now, timezone);
   const rows = today ? [today, ...history.filter(({ id }) => id !== today.id)] : history;
