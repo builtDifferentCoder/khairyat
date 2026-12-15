@@ -344,8 +344,8 @@ details:not([open]) > :not(summary) {
   border: none;
 }
 .streak-progress::-webkit-progress-bar { background: var(--k-plum-raised); }
-.streak-progress::-webkit-progress-value { background: var(--k-sun); border-radius: inherit; }
-.streak-progress::-moz-progress-bar { background: var(--k-sun); border-radius: inherit; }
+.streak-progress::-webkit-progress-value { background: var(--k-sun); border-radius: var(--radius-full); }
+.streak-progress::-moz-progress-bar { background: var(--k-sun); border-radius: var(--radius-full); }
 
 @media (prefers-reduced-motion: no-preference) {
   .streak-celebration { animation: streak-arrive var(--motion-base) ease-out; }
