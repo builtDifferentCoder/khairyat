@@ -26,6 +26,7 @@ export async function AddPersonScreen({ setup }: { setup: boolean }) {
           <ButtonLink href="/people" variant="secondary">{t("tabs.people")}</ButtonLink>
         </>
       ) : <PersonForm setup={setup} />}
+      {setup && <ButtonLink href="/today" variant="secondary">{t("checkin.people.skip")}</ButtonLink>}
     </>
   );
   return setup ? (
