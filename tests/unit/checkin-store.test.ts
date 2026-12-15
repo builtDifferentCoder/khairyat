@@ -22,6 +22,6 @@ it("limits shared profile reads to check-in fields without username or secrets",
 
   await expect(createAppStore(db, profile.user_id, new Date()).profile()).resolves.toEqual(profile);
   expect(columns).toEqual([
-    "user_id,display_name,timezone,checkin_time,reminder_after_minutes,alert_after_minutes,paused_until,shared_phone,setup_pending",
+    "user_id,display_name,timezone,checkin_time,reminder_after_minutes,alert_after_minutes,paused_until,shared_phone,setup_pending,current_streak,best_streak,streak_updated_on",
   ]);
 });
