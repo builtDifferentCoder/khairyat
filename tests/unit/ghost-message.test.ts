@@ -3,7 +3,7 @@ import { createGhostKeyPair, decryptGhostMessage, deriveGhostKey, encryptGhostMe
 
 describe("Ghost Room messages", () => {
   it.each([
-    "+92 300 1234567", "+44 (0)20 7946 0958", "(415) 555-2671", "+55 11 91234-5678",
+    "+44 20 7946 0101", "+44 (0)20 7946 0958", "(415) 555-0123", "+44 20 7946-0182",
     "name@example.org", "https://example.com/buddy", "example.co.uk", "@my.handle", "WIRE  TRANSFER",
   ])("masks contact details and configured terms in %s", (text) => {
     expect(filterGhostMessage(`Try ${text} now`, ["wire transfer"])).toEqual({ display: "Try ••• now", warnings: true });
