@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
 import { Check } from "lucide-react";
+import { StreakChip } from "@/components/checkin/StreakChip";
 import { CheckInButton } from "@/components/checkin/CheckInButton";
 import { DonateCard } from "@/components/checkin/DonateCard";
 import { LookingOutList } from "@/components/checkin/LookingOutList";
@@ -12,7 +13,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PeopleReminder } from "@/components/checkin/PeopleReminder";
-import { dayShift, displayTime, localDay, localGreeting, nextSchedule, streak } from "@/lib/checkin/schedule";
+import { dayShift, displayTime, localDay, localGreeting, nextSchedule } from "@/lib/checkin/schedule";
 import { cookies } from "next/headers";
 import { ButtonLink as InviteLink } from "@/components/ui/Button";
 import { requireApp } from "@/lib/checkin/session";
@@ -85,7 +86,7 @@ async function Content() {
   const membership = app.store.profile();
   const [profile, today, history, people, push, watched] = await Promise.all([
     membership, membership.then((result) => result && !result.setup_pending ? app.store.today() : null),
-    app.store.history(365), app.store.people(), app.store.hasPush(), getWatchList(),
+    app.store.history(7), app.store.people(), app.store.hasPush(), getWatchList(),
   ]);
   if (!profile || profile.setup_pending) redirect("/setup/time");
   const pendingInvite = (await cookies()).get("khairyat-personal")?.value;
@@ -93,7 +94,7 @@ async function Content() {
   const { timezone } = profile;
   const day = today?.local_date ?? localDay(app.now, timezone);
   const rows = today ? [today, ...history.filter(({ id }) => id !== today.id)] : history;
-  const count = streak(rows, day);
+  const count = profile.current_streak ?? 0;
   const names = new Intl.ListFormat("en").format(people.filter(({ status }) => status === "accepted").map(({ name }) => name));
   const done = Boolean(today?.checked_in_at);
   const afterDeadline = Boolean(today?.checked_in_at && Date.parse(today.alert_at) <= app.now.getTime());
@@ -112,7 +113,6 @@ async function Content() {
   return (
     <>
       <span data-warm-screen={!done || undefined} hidden />
-      {count > 0 && <div className="flex justify-end md:hidden"><Badge tone={done ? "success" : "neutral"}>{t("today.streak", { count })}</Badge></div>}
       {pendingInvite && /^[a-f0-9-]{36}$/.test(pendingInvite) && <InviteLink href={`/i/${pendingInvite}`}>{inviteText("continue")}</InviteLink>}
       <PushWarning registered={push} />
       <PeopleReminder userId={app.session.user.id} people={people} />
@@ -125,6 +125,7 @@ async function Content() {
             {t(afterDeadline ? "today.doneForToday" : done ? "today.done" : paused ? "today.paused" : today ? "today.heading" : "today.firstHeading")}
           </h1>
         </div>
+        <StreakChip days={count} event={done && !afterDeadline ? today?.id : undefined} />
         <p className="hidden rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold md:block">
           {t("today.localTime", { time: displayTime(app.now.toISOString(), timezone), zone })}
         </p>
@@ -139,7 +140,6 @@ async function Content() {
                 </span>
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-3">
-                {count > 0 && <div className="hidden md:block"><Badge tone="success">{t("today.streak", { count })}</Badge></div>}
                 {afterDeadline || !tomorrow ? (
                   <div className="flex flex-col gap-2">
                     <h2 className="text-2xl">{t("today.checkedAt", { time: displayTime(today.checked_in_at, timezone) })}</h2>

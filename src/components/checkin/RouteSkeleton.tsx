@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 
-type Screen = "invites" | "today" | "people" | "watching" | "settings" | "club" | "add-person" |
+type Screen = "streaks" | "invites" | "today" | "people" | "watching" | "settings" | "club" | "add-person" |
   "setup-time" | "setup-push" | "setup-person" | "admin-overview" | "admin-users" | "admin-detail" | "admin-roles" |
   "admin-club" | "admin-club-settings";
 
@@ -45,6 +45,8 @@ export function RouteSkeleton({ screen, showTitle = true }: { screen: Screen; sh
           <Rows count={screen === "people" ? 5 : 3} className="md:grid-cols-2" />
           {screen === "people" && <Block className="h-control" />}
         </>
+      ) : screen === "streaks" ? (
+        <><Block className="h-28" /><Rows count={6} className="gap-1" /></>
       ) : screen === "club" ? (
         <>
           <Block className="h-control w-4/5 md:w-1/2" />

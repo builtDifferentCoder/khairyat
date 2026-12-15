@@ -14,7 +14,7 @@ const appLayoutRoutes = [
 ];
 const appRoutes = [
   "/i/00000000-0000-4000-8000-000000000001?review=signed",
-  "/streaks", "/today?review=account", "/setup/time", "/setup/time?review=timezone", "/setup/time?review=ask",
+  "/streaks", "/streaks?review=empty", "/streaks?review=eternal", "/today?review=tier", "/today?review=account", "/setup/time", "/setup/time?review=timezone", "/setup/time?review=ask",
   "/setup/time?review=alert", "/setup/time?review=reminder",
   "/setup/notifications", "/setup/notifications?from=today", "/setup/person", ...appLayoutRoutes,
 ];
@@ -352,6 +352,10 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
       await page.getByLabel("Password").fill("Example only!42");
       await page.getByRole("button", { name: "Create account" }).click();
       await expect(page.locator("[data-recovery-key]")).toBeVisible();
+    }
+    if (route === "/today?review=tier") {
+      await page.getByRole("button", { name: /Yep/ }).click();
+      await expect(page.getByRole("link", { name: /Still Breathing/ })).toBeVisible();
     }
     if (route === "/today?review=account") await page.getByRole("button", { name: "Account menu" }).click();
     await auditLayout(page, width);

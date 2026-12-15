@@ -1,5 +1,5 @@
 import { Temporal } from "@js-temporal/polyfill";
-import type { CheckinDay, Profile } from "./types";
+import type { Profile } from "./types";
 
 export function localDay(now: Date, zone: string) {
   return Temporal.Instant.fromEpochMilliseconds(now.getTime()).toZonedDateTimeISO(zone).toPlainDate().toString();
@@ -21,18 +21,6 @@ export function scheduleForDay(day: string, profile: Profile) {
     remind_at: ask.add({ minutes: profile.reminder_after_minutes }).toString(),
     alert_at: ask.add({ minutes: profile.alert_after_minutes }).toString(),
   };
-}
-
-export function streak(rows: readonly CheckinDay[], today: string) {
-  const days = new Set(rows.filter((row) => row.status === "checked_in").map((row) => row.local_date));
-  let cursor = Temporal.PlainDate.from(today);
-  if (!days.has(today)) cursor = cursor.subtract({ days: 1 });
-  let count = 0;
-  while (days.has(cursor.toString())) {
-    count += 1;
-    cursor = cursor.subtract({ days: 1 });
-  }
-  return count;
 }
 
 export function displayTime(value: string, timezone: string) {

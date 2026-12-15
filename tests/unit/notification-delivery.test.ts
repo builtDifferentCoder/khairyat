@@ -77,6 +77,17 @@ describe("notification tick", () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
+  it("pushes a tier celebration without exposing an account identifier", async () => {
+    const { db, tables, job } = fixture({ kind: "tier", status: "checked_in" });
+    job.delivery_key = "tier:" + checkin + ":30";
+    Object.assign(tables.checkins, { checked_in_at: "2026-10-25T10:30:00Z" });
+    expect(await runNotificationTick(db, now)).toMatchObject({ sent: 1 });
+    expect(push).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+      body: "You're a Sunriser now.", url: expect.stringMatching(/\/streaks$/),
+    }));
+    expect(email).not.toHaveBeenCalled();
+  });
+
   it("sends both confirmation choices with a signed, 14-day invitation and records the provider ID", async () => {
     const { db, updates, job, tables, profile } = fixture({ kind: "invite" });
     profile.display_name = "Ali Private";
