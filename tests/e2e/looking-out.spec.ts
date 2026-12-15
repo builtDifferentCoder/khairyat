@@ -25,6 +25,8 @@ test("answers requests, shows statuses in the viewer's timezone, and clears an a
   const tab = nav.getByRole("link", { name: "My people", exact: true });
   await expect(tab).toHaveAccessibleDescription("1 check-in needs attention");
   await expectNoSeriousA11yViolations(page);
+  await main.getByRole("button", { name: "Add back Zara" }).click();
+  await expect(main.getByText(/You can have up to 5 people/)).toBeVisible();
 
   await nav.getByRole("link", { name: "Invites" }).click();
   await expect(nav.getByRole("link", { name: "Invites" })).toHaveAccessibleDescription("2 new invites");
@@ -43,6 +45,22 @@ test("answers requests, shows statuses in the viewer's timezone, and clears an a
   await expect(tab).not.toHaveAttribute("aria-describedby");
   await page.reload();
   await expect(main.getByText("Someone reached them.")).toBeVisible();
+});
+
+test("adds someone back once and keeps the desktop account menu in the sidebar", async ({ page, context, baseURL }, info) => {
+  await signIn(context, baseURL, freshEmail(info, "audit-return-watching"));
+  await page.goto("/looking-out-for");
+  const zara = page.getByRole("listitem").filter({hasText:"Zara"});
+  await zara.getByRole("button", {name:"Add back Zara"}).click();
+  await expect(zara.getByText("Invite sent")).toBeVisible();
+  await page.reload();
+  await expect(zara.getByText("Invite sent")).toBeVisible();
+  await page.setViewportSize({width:1440,height:900});
+  await page.getByRole("complementary").getByRole("button", {name:"Account menu"}).click();
+  await expect(page.getByRole("menuitem",{ name: "Streaks" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.locator("header").getByRole("button",{name:"Account menu"})).toBeVisible();
 });
 
 test("five tabs, private account menu, room response, rotation and consent", async ({ page, context, baseURL }, info) => {
@@ -65,6 +83,7 @@ test("five tabs, private account menu, room response, rotation and consent", asy
   await nav.getByRole("link", { name: "Invites" }).click();
   await expect(link).not.toHaveValue(original);
   await page.goto(new URL(original).pathname);
+  await settle(page);
   await page.getByRole("button", { name: "Accept" }).click();
   await expect(page.getByRole("alert").filter({hasText: "Turn on notifications"})).toBeVisible();
   await page.getByLabel("Email for alerts").fill("contact@example.test");

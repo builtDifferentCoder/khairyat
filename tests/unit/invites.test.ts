@@ -34,7 +34,7 @@ describe("Private invite inbox", () => {
     const foundation = migration("20261212000100_still_alive");
     await db.exec(foundation.slice(foundation.indexOf("create table public.profiles"), foundation.indexOf("-- Remove the old WhatsApp-era job")));
     for (const name of ["20261212000200_app_checkin_operations", "20261212000300_people_delivery", "20261213000100_admin",
-      "20261214000100_club_foundation", "20261214000200_ghost_room", "20261214000300_club_leaderboard", "20261214000400_club_admin","20261213000200_looking_out_for","20261215000100_username_accounts","20261215000200_invites"]) await db.exec(migration(name));
+      "20261214000100_club_foundation", "20261214000200_ghost_room", "20261214000300_club_leaderboard", "20261214000400_club_admin","20261213000200_looking_out_for","20261215000100_username_accounts","20261215000200_invites","20261216000100_add_back"]) await db.exec(migration(name));
     await db.query(`insert into auth.users (id, email)
       values ($1, 'alex@example.test'), ($2, 'bilal@example.test'), ($3, 'tess@example.test')`, [a, b, stranger]);
     await db.query(`insert into public.profiles(user_id, display_name, timezone, username, setup_pending)
@@ -53,12 +53,34 @@ describe("Private invite inbox", () => {
     await db.query("insert into people(owner_id,email,name,invited_at) values ($1,'bilal@example.test','B',now()-interval '1 hour')",[a]);
     await db.query("insert into club_pairs(member_a,member_b,requested_by,state) values ($1,$2,$1,'requested')",[a,b]);
     const data = await result<{requests: unknown[]}>("khairyat_inbox($1)", [b]);
-    expect(data.requests).toEqual([{kind:"club", id: publicA, name:"A", country:"PK"},
-      {kind:"person", id:expect.any(String), name:"Alex", country:null}]);
+    expect(data.requests).toEqual([{kind:"club", direct:false, id: publicA, name:"A", country:"PK"},
+      {kind:"person", direct:false, id:expect.any(String), name:"Alex", country:null}]);
     expect(JSON.stringify(data)).not.toMatch(/secret|Private|@/);
     expect(await result("khairyat_inbox($1)->'requests'",[stranger])).toEqual([]);
     expect(await result("has_function_privilege('authenticated','khairyat_inbox(uuid)','execute')")).toBe(false);
   });
+  it("allows only the accepted viewer to invite back, once, with no private account data", async () => {
+    const original = await result<string>("(select id from people where owner_id=$1 and email='bilal@example.test')", [a]);
+    const invite = (viewer: string) => result("khairyat_add_back($1,$2)", [viewer, original]);
+    expect(await invite(stranger)).toBe("unavailable");
+    expect(await invite(b)).toBe("unavailable");
+    expect(await result("khairyat_answer_watch_request($1,$2,'accepted',now())",[b,original])).toBe(true);
+    expect(await invite(b)).toBe("sent");
+    expect(await invite(b)).toBe("sent");
+    const inbox = await result<{requests: {id:string}[]}>("khairyat_inbox($1)",[a]);
+    expect(inbox.requests).toEqual([{ kind:"person", direct:true, country:null, name:"Bilal", id:expect.any(String) }]);
+    const answer = () => result("khairyat_answer_watch_request($1,$2,'accepted',now())",[a,inbox.requests[0].id]);
+    expect(await answer()).toBe(false);
+    await db.query("insert into push_subscriptions(user_id,endpoint,p256dh,auth) values ($1,'https://example.test/a','k','a')",[a]);
+    expect(await answer()).toBe(true);
+    expect(await invite(b)).toBe("added");
+    const cards = await result("(select jsonb_agg(c) from khairyat_watch_cards($1,now()) c)", [b]);
+    expect(JSON.stringify(cards)).not.toMatch(/secret|Private|@/);
+    expect(await result("has_function_privilege('authenticated','khairyat_add_back(uuid,uuid)','execute')")).toBe(false);
+    await db.query("delete from push_subscriptions where user_id=$1",[a]);
+    await db.query("update people set status='removed' where owner_id=$1 and contact_user_id=$2",[b,a]);
+  });
+
   it("rejects self, stale links and missing channels, and never accepts unverified email", async () => {
     const token = await result<string>("khairyat_inbox($1)->>'token'",[b]);
     const accept = (user: string, email: string | null = null) => result("khairyat_accept_personal($1,$2,$3)",[user,token,email]);

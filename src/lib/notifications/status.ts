@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Person } from "@/lib/checkin/types";
 
 export function deliveryStatus(person: Person, test: boolean) {
-  if (person.status !== "invited") return null;
+  if (person.status !== "invited" || person.email === null) return null;
   if (!test && (!process.env.RESEND_API_KEY || !process.env.ALERT_SIGNING_SECRET)) return "failed";
   return person.delivery_status;
 }

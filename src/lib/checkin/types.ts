@@ -45,6 +45,7 @@ export type WatchEntry = {
   person_id: string;
   name: string;
   request: boolean;
+  reciprocal?: "added" | "sent" | null;
   timezone: string | null;
   paused: boolean | null;
   checkin_id: string | null;

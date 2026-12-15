@@ -12,9 +12,9 @@ import { AccountMenu } from "./AccountMenu";
 import { InboxBadge } from "./InboxBadge";
 import { AppViewport } from "./AppViewport";
 
-async function OwnerMenu() {
+async function OwnerMenu({ sidebar = false }: { sidebar?: boolean }) {
   const owner = await ownerAccount();
-  return owner && <AccountMenu name={owner.name} username={owner.username} />;
+  return owner && <AccountMenu sidebar={sidebar} name={owner.name} username={owner.username} />;
 }
 
 const links = { today: "/today", people: "/people", invites: "/invites", settings: "/settings" } as const;
@@ -37,17 +37,20 @@ export async function AppFrame({ children }: { children: ReactNode }) {
   const t = await getTranslations("nav");
   return (
     <div data-app-shell className="app-shell flex h-dvh min-h-dvh flex-col overflow-hidden md:h-auto md:flex-row md:overflow-visible md:bg-bg-warm">
-      <aside className="hidden shrink-0 flex-col gap-5 border-e border-border bg-surface px-3 py-6 md:flex md:w-app-rail lg:w-app-sidebar lg:px-4">
+      <aside className="hidden shrink-0 flex-col gap-5 border-e border-border bg-surface px-3 py-6 md:sticky md:top-0 md:flex md:min-h-dvh md:w-app-rail md:self-start lg:w-app-sidebar lg:px-4">
         <Link href="/today" prefetch={null} aria-label={t("brand")} className="app-button flex min-h-control items-center justify-center rounded-control px-2 lg:justify-start">
           <BrandIcon className="lg:hidden" />
           <span className="hidden lg:inline-flex"><Logo /></span>
         </Link>
         <AppTabs sidebar links={links} inbox={<Suspense><InboxBadge live /></Suspense>} attention={<WatchBadge id="sidebar-watch-attention" />}
           club={<Suspense><AvailableClubTab sidebar /></Suspense>} />
-        <div className="mt-auto hidden lg:block"><DonateCard sidebar /></div>
+        <div className="mt-auto flex flex-col gap-4">
+          <div className="hidden lg:block"><DonateCard sidebar /></div>
+          <Suspense fallback={<span className="size-control skeleton-block rounded-full bg-surface-soft" />}><OwnerMenu sidebar /></Suspense>
+        </div>
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="mx-auto flex w-full max-w-app shrink-0 items-center justify-between px-5 pt-3 md:max-w-dashboard md:justify-end md:px-6 lg:px-8">
+        <header className="mx-auto flex w-full max-w-app shrink-0 items-center justify-between px-5 pt-3 md:hidden">
           <Link href="/today" prefetch={null} aria-label={t("brand")} className="app-button inline-flex min-h-control items-center md:hidden">
             <Logo className="text-xl" />
           </Link>

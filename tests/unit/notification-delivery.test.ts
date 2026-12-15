@@ -88,6 +88,18 @@ describe("notification tick", () => {
     expect(email).not.toHaveBeenCalled();
   });
 
+  it("routes Add back to the recipient's inbox without email", async () => {
+    const { db, job, tables, profile } = fixture({ kind: "invite" });
+    profile.display_name = "Ali Private";
+    job.invite_version = now.toISOString();
+    Object.assign(tables.people, { status: "invited", invited_at: job.invite_version, email: null });
+    expect(await runNotificationTick(db, now)).toMatchObject({ sent: 1 });
+    expect(push).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+      body: "Ali added you as one of their people", url: expect.stringMatching(/\/invites$/),
+    }));
+    expect(email).not.toHaveBeenCalled();
+  });
+
   it("sends both confirmation choices with a signed, 14-day invitation and records the provider ID", async () => {
     const { db, updates, job, tables, profile } = fixture({ kind: "invite" });
     profile.display_name = "Ali Private";

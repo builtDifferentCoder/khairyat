@@ -3,7 +3,7 @@ import { z } from "zod";
 export const usernameField = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,20}$/);
 export const modeField = z.enum(["login", "signup", "google", "recover", "rotate", "add"]);
 export type Mode = z.infer<typeof modeField>;
-export type Problem = "invalid" | "taken" | "weak" | "wrong" | "badKey" | "limit" | "unavailable" | "challenge";
+export type Problem = "invalid" | "taken" | "weak" | "wrong" | "badKey" | "limit" | "unavailable" | "provider" | "challenge";
 export type Outcome = { problem: Problem; siteKey?: string } | { next: string; key?: string; username?: string };
 export const syntheticDomain = "@users.khairyat.invalid";
 export const visibleEmail = (email?: string | null) => email && !email.toLowerCase().endsWith(syntheticDomain) ? email : null;

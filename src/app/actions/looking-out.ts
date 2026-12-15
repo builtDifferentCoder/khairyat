@@ -6,6 +6,17 @@ import { getAppContext } from "@/lib/checkin/store";
 
 export type WatchActionResult = { status: "idle" | "unavailable" | "saved" };
 
+export async function addBack(person: string): Promise<"sent" | "added" | "full" | "unavailable"> {
+  if (!z.uuid().safeParse(person).success) return "unavailable";
+  try {
+    const app = await getAppContext();
+    if (!app?.session.user.emailVerified) return "unavailable";
+    const status = await app.store.addBack(person);
+    if (status === "sent" || status === "added") refresh();
+    return status;
+  } catch { return "unavailable"; }
+}
+
 export async function answerWatchRequest(person: string, _state: WatchActionResult, data: FormData): Promise<WatchActionResult> {
   const answer = z.enum(["accepted", "declined"]).safeParse(data.get("answer"));
   if (!z.uuid().safeParse(person).success || !answer.success) return { status: "unavailable" };
