@@ -9,6 +9,13 @@ const intl = createMiddleware(routing);
 
 export default async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname.replace(/^\/en(?=\/|$)/, "");
+  const guest = ["/", "", "/welcome", "/login", "/signup", "/recover"].includes(path);
+  const today = () => NextResponse.redirect(new URL("/today", request.url), {
+    headers: { "Cache-Control": "private, no-store" },
+  });
+  if (guest && testAuthEnabled(process.env, request.headers.get("host"))) {
+    return testUserFromCookie(request.cookies.get(TEST_USER_COOKIE)?.value) ? today() : intl(request);
+  }
   const admin = path === "/admin" || path.startsWith("/admin/");
   const blocked = () => NextResponse.rewrite(new URL(`/${DEFAULT_LOCALE}/retired-route`, request.url), {
     status: 404, headers: { "Cache-Control": "private, no-store" },
@@ -30,11 +37,12 @@ export default async function proxy(request: NextRequest) {
       setAll(list) {
         for (const { name, value } of list) request.cookies.set(name, value);
         applyResponseCookies = (response) => {
-          for (const { name, value, options } of list) response.cookies.set(name, value, options);
+          for (const { name, value, options } of list) response.cookies.set(name, value, { ...options, httpOnly: true, secure: request.nextUrl.protocol === "https:", sameSite: "lax" });
         };
       },
     },
   });
+  let signedIn = false;
   let noAccess = false;
   if (admin) {
     const [{ resolveAdminRole }, { createSupabaseAdminClient }] = await Promise.all([
@@ -44,9 +52,10 @@ export default async function proxy(request: NextRequest) {
     noAccess = Boolean(user && (!user.email || !user.email_confirmed_at ||
       !(await resolveAdminRole(createSupabaseAdminClient(), user.email))));
   } else {
-    await client.auth.getClaims();
+    const { data } = await client.auth.getClaims();
+    signedIn = Boolean(data?.claims.sub);
   }
-  const response = noAccess ? blocked() : intl(request);
+  const response = noAccess ? blocked() : guest && signedIn ? today() : intl(request);
   applyResponseCookies?.(response);
   response.headers.set("Cache-Control", "private, no-store");
   return response;

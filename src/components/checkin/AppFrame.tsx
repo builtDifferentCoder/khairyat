@@ -7,7 +7,14 @@ import { Link } from "@/i18n/navigation";
 import { getWatchList } from "@/lib/checkin/store";
 import { showClubNavigation } from "@/lib/club/data";
 import { DonateCard } from "./DonateCard";
+import { ownerAccount } from "@/lib/auth/owner";
+import { AccountMenu } from "./AccountMenu";
 import { AppViewport } from "./AppViewport";
+
+async function OwnerMenu() {
+  const owner = await ownerAccount();
+  return owner && <AccountMenu name={owner.name} username={owner.username} />;
+}
 
 const links = { today: "/today", people: "/people", lookingOut: "/looking-out-for", settings: "/settings" } as const;
 
@@ -39,10 +46,11 @@ export async function AppFrame({ children }: { children: ReactNode }) {
         <div className="mt-auto hidden lg:block"><DonateCard sidebar /></div>
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <header className="mx-auto w-full max-w-app shrink-0 px-5 pt-3 md:hidden">
-          <Link href="/today" prefetch={null} aria-label={t("brand")} className="app-button inline-flex min-h-control items-center">
+        <header className="mx-auto flex w-full max-w-app shrink-0 items-center justify-between px-5 pt-3 md:max-w-dashboard md:justify-end md:px-6 lg:px-8">
+          <Link href="/today" prefetch={null} aria-label={t("brand")} className="app-button inline-flex min-h-control items-center md:hidden">
             <Logo className="text-xl" />
           </Link>
+          <Suspense fallback={<span className="size-control skeleton-block rounded-full bg-surface-soft" />}><OwnerMenu /></Suspense>
         </header>
         <AppViewport>{children}</AppViewport>
         <div className="app-mobile-tabs shrink-0 bg-bg md:hidden">

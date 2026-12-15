@@ -30,8 +30,8 @@ export const getSession = cache(async () => {
     }
     const user = testUserFromCookie(cookieStore.get(TEST_USER_COOKIE)?.value);
     return user ? {
-      user: { ...user, emailVerified: true },
-      async signOut() { cookieStore.delete(TEST_USER_COOKIE); },
+      user: { ...user, emailVerified: true, google: user.id.startsWith("test-google-"), name: "Hamza" },
+      async signOut() { cookieStore.delete(TEST_USER_COOKIE); cookieStore.delete("khairyat-e2e-owner"); },
     } : null;
   }
 
@@ -45,7 +45,8 @@ export const getSession = cache(async () => {
   const { id, email, email_confirmed_at, banned_until } = data.user;
   if (banned_until && new Date(banned_until) > new Date()) return null;
   return {
-    user: { id, email: email.toLowerCase(), emailVerified: Boolean(email_confirmed_at) },
+    user: { id, email: email.toLowerCase(), emailVerified: Boolean(email_confirmed_at),
+      google: data.user.app_metadata.provider === "google", name: String(data.user.user_metadata?.full_name ?? "").slice(0, 80) },
     async signOut() {
       const { error } = await client.auth.signOut();
       if (error) throw error;

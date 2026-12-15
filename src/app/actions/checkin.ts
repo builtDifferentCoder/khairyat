@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { ownerAccount } from "@/lib/auth/owner";
 import { getAppContext } from "@/lib/checkin/store";
 import { localDay } from "@/lib/checkin/schedule";
 import { pauseField, personFields, scheduleFields } from "@/lib/checkin/validation";
@@ -111,7 +112,7 @@ export async function sharePhone(_state: Result, data: FormData): Promise<Result
 export async function deleteMyAccount(_state: Result, data: FormData): Promise<Result> {
   try {
     const app = await getAppContext();
-    if (!app || data.get("email") !== app.session.user.email) return { status: "invalid" };
+    if (!app || !data.get("username") || data.get("username") !== (await ownerAccount())?.username) return { status: "invalid" };
     await app.store.deleteAccount();
     await app.session.signOut().catch(() => {});
   } catch {

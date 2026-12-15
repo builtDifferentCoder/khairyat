@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useActionState, useState, type FormEvent, type ReactNode } from "react";
-import { sendMagicLink } from "@/app/actions/auth";
+import { sendAdminMagicLink } from "@/app/actions/auth";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
@@ -25,7 +25,7 @@ type LoginFormProps = {
 const mono = (chunks: ReactNode) => <span className="wrap-anywhere">{chunks}</span>;
 
 /** "Continue with Google" first, then the email magic link (DESIGN.md Dashboard, /login). */
-export function LoginForm({ action = sendMagicLink, notices, title, lead, googleHref = "/auth/google" }: LoginFormProps) {
+export function LoginForm({ action = sendAdminMagicLink, notices, title, lead, googleHref = "/auth/google" }: LoginFormProps) {
   const t = useTranslations("login");
   const [result, formAction, pending] = useActionState(action, { status: "idle" });
   const [clientInvalid, setClientInvalid] = useState(false);

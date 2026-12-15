@@ -7,11 +7,12 @@ import { DonateCard } from "@/components/checkin/DonateCard";
 import { PushSetup } from "@/components/checkin/PushSetup";
 import { SettingsSchedule } from "@/components/checkin/SettingsSchedule";
 import { displayTime, localDay, scheduleForDay } from "@/lib/checkin/schedule";
+import { ownerAccount } from "@/lib/auth/owner";
 import { requireProfile } from "@/lib/checkin/session";
 import { subscriptionPublicKey } from "@/lib/notifications/vapid";
 
 async function Content() {
-  const [app, t] = await Promise.all([requireProfile(), getTranslations()]);
+  const [app, t, owner] = await Promise.all([requireProfile(), getTranslations(), ownerAccount()]);
   const { timezone } = app.profile;
   const day = localDay(app.now, timezone);
   const schedule = scheduleForDay(day, app.profile);
@@ -27,7 +28,7 @@ async function Content() {
             alertTime={displayTime(schedule.alert_at, timezone)} reminderTime={displayTime(schedule.remind_at, timezone)} />
         </div>
         <div className="flex min-w-0 flex-col gap-5 lg:col-span-5">
-          <AccountControls email={app.session.user.email} pausedUntil={app.profile.paused_until} today={day} phone={app.profile.shared_phone} />
+          <AccountControls password={Boolean(owner?.password)} pausedUntil={app.profile.paused_until} today={day} phone={app.profile.shared_phone} />
           <section className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
             <h2>{t("checkin.push.settings")}</h2>
             <PushSetup settings publicKey={subscriptionPublicKey(app.test)} />

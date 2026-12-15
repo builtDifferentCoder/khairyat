@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
 
   if (testAuthEnabled(process.env, request.headers.get("host"))) {
     // End-to-end tests: pretend Google said yes for a fresh test user.
-    store.set(TEST_USER_COOKIE, forAdmin ? TEST_ADMIN_EMAIL : `google-${randomUUID()}@example.test`, { path: "/", sameSite: "lax" });
+    store.set(TEST_USER_COOKIE, forAdmin ? TEST_ADMIN_EMAIL : `google-${randomUUID()}@example.test`, { path: "/", sameSite: "lax", httpOnly: true });
     return NextResponse.redirect(new URL("/auth/callback", origin));
   }
 

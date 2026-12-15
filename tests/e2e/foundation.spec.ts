@@ -1,28 +1,94 @@
 import { expect, test } from "@playwright/test";
-import { expectNoSeriousA11yViolations, settle, THEMES, useTheme } from "./helpers";
+import { expectNoSeriousA11yViolations, settle, stabilizeDevNavigation, THEMES, useTheme } from "./helpers";
 
-test("validates a magic-link email, then shows the sent state", async ({ page }) => {
-  await page.goto("/login");
-  const email = page.getByRole("textbox", { name: "Email" });
-  const send = page.getByRole("button", { name: "Email me a sign-in link" });
-  await email.fill("invalid");
-  await send.click();
-  await expect(email).toHaveAttribute("aria-invalid", "true");
-  await email.fill("person@example.test");
-  await send.click();
-  await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible();
-  await page.getByRole("button", { name: "Use a different email" }).click();
-  await expect(email).toBeVisible();
+test.beforeEach(async ({ page }) => { await stabilizeDevNavigation(page); });
+
+test("signup checks availability and requires the final four characters of the one-time key", async ({ page }) => {
+  await page.goto("/signup");
+  await settle(page);
+  await page.getByLabel("Your name").fill("Alexandria Marguerite Fitzgerald Anderson");
+  await page.getByLabel("Username").fill("taken");
+  await expect(page.getByText("That username is taken.")).toBeVisible();
+  await page.getByLabel("Username").fill("SUNNYHAMZA");
+  await expect(page.getByText(/Available\./)).toBeVisible();
+  await page.getByLabel("Password").fill("password123");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "less common" })).toContainText("less common");
+  await page.getByLabel("Password").fill("Example only!42");
+  await page.getByRole("button", { name: "Create account" }).click();
+  const key = await page.locator("[data-recovery-key]").innerText();
+  const next = page.getByRole("button", { name: /saved it/ });
+  await expect(next).toBeDisabled();
+  const download = page.waitForEvent("download");
+  await page.getByText("Download .txt").click();
+  expect((await download).suggestedFilename()).toBe("khairyat-recovery-key.txt");
+  await page.getByLabel(/last 4/).fill(key.slice(-4));
+  await next.click();
+  await expect(page).toHaveURL(/\/setup\/time$/);
 });
 
-test("Google sign-in, then sign-out", async ({ page }) => {
+test("password login redirects guest pages before rendering and signs out via the menu", async ({ page }) => {
+  await page.goto("/login");
+  await settle(page);
+  await page.getByLabel("Username").fill("SunnyHamza");
+  await page.getByLabel("Password", { exact: true }).fill("Example only!42");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/today$/);
+  for (const path of ["/", "/login", "/signup", "/welcome", "/recover"]) {
+    const response = await page.goto(path);
+    expect(response?.request().redirectedFrom()?.url()).toBe(new URL(path, page.url()).href);
+    await expect(page).toHaveURL(/\/today$/);
+  }
+  const button = page.getByRole("button", { name: "Account menu" });
+  await button.click();
+  await expect(page.getByText("@sunnyhamza")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(button).toBeFocused();
+  await button.click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page.getByRole("link", { name: "Sign in" }).first()).toBeVisible();
+});
+
+test("new Google users choose a username without a recovery key", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("link", { name: "Continue with Google" }).click();
+  await expect(page).toHaveURL(/\/setup\/account$/);
+  await settle(page);
+  await expect(page.getByLabel("Your name")).toHaveValue("Hamza");
+  await page.getByLabel("Username").fill("googleuser");
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/setup\/time$/);
-  await page.goto("/");
-  await expect(page.getByText(/Signed in as/)).toBeVisible();
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+});
+
+test("recovery replaces the key and settings require the current password to rotate it", async ({ page }) => {
+  await page.goto("/recover");
+  await settle(page);
+  await page.getByLabel("Username").fill("sunnyhamza");
+  await page.getByLabel("Recovery key").fill("KHR-7Q4M-X2PA-9LDT-K8VW-2345-6789");
+  await page.getByLabel("New password").fill("Example only!42");
+  await page.getByRole("button", { name: "Reset your password" }).click();
+  const key = await page.locator("[data-recovery-key]").innerText();
+  await page.getByLabel(/last 4/).fill(key.slice(-4));
+  await page.getByRole("button", { name: /saved it/ }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await settle(page);
+  await page.getByLabel("Username").fill("sunnyhamza");
+  await page.getByLabel("Password", { exact: true }).fill("Example only!42");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/today$/);
+  await page.goto("/settings");
+  await settle(page);
+  await page.getByText("Account and security", { exact: true }).click();
+  await page.locator("summary").filter({ hasText: "Make a new recovery key" }).click();
+  const current = page.getByLabel("Current password");
+  const rotate = page.getByRole("button", { name: "Make a new recovery key" });
+  await current.fill("incorrect");
+  await rotate.click();
+  await expect(page.getByText("Username or password is wrong")).toBeVisible();
+  await current.fill("Example only!42");
+  await rotate.click();
+  await expect(page.locator("[data-recovery-key]")).toBeVisible();
+  expect(await page.locator("[data-recovery-key]").innerText()).not.toBe(key);
 });
 
 test("saves the selected theme across pages and reloads", async ({ page }) => {
@@ -40,6 +106,12 @@ for (const theme of THEMES) {
     await page.goto("/login");
     await settle(page);
     await expectNoSeriousA11yViolations(page);
-    await expect(page).toHaveScreenshot(`login-${theme}.png`, { fullPage: true, maxDiffPixelRatio: 0.01 });
+    await expect.soft(page).toHaveScreenshot(`login-${theme}.png`, { fullPage: true, maxDiffPixelRatio: 0.01 });
+    for (const path of ["signup", "recover"]) {
+      await page.goto("/" + path);
+      await settle(page);
+      await expectNoSeriousA11yViolations(page);
+      await expect(page).toHaveScreenshot(`${path}-${theme}.png`, { fullPage: true });
+    }
   });
 }

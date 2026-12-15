@@ -13,7 +13,7 @@ import { requireApp } from "@/lib/checkin/session";
 async function Content() {
   const [app, t] = await Promise.all([requireApp(), getTranslations()]);
   const [profile, people] = await Promise.all([app.store.profile(), app.store.people()]);
-  if (!profile) redirect("/setup/time");
+  if (!profile || profile.setup_pending) redirect("/setup/time");
   const pending = people.find((person) => person.status === "invited");
   const hasRoom = people.filter(({ status }) => status === "invited" || status === "accepted").length < 5;
   return (
