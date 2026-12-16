@@ -8,6 +8,7 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 /** Security headers for every response. */
 const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -19,10 +20,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Per-request CSP nonces cannot be shared with a prerendered shell.
   devIndicators: false,
-  experimental: { globalNotFound: true },
+  experimental: { globalNotFound: true, serverActions: {bodySizeLimit:"128kb"} },
   poweredByHeader: false,
   // The DSN is a public ingest address. A single Vercel value configures both runtimes.
   env: {

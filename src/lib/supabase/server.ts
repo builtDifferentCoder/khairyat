@@ -16,7 +16,7 @@ export async function createSupabaseServerClient(): Promise<SupabaseClient | nul
       getAll: () => store.getAll(),
       setAll(list) {
         try {
-          for (const { name, value, options } of list) store.set(name, value, { ...options, httpOnly: true, secure: Boolean(process.env.VERCEL) || options.secure, sameSite: "lax" });
+          for (const { name, value, options } of list) store.set(name, value, { ...options, httpOnly: true, secure: process.env.NODE_ENV === "production" || options.secure, sameSite: "lax" });
         } catch {
           // Called from a Server Component, where cookies are read-only. src/proxy.ts refreshes the session.
         }

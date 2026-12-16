@@ -29,7 +29,7 @@ export async function AddPersonScreen({ setup }: { setup: boolean }) {
         </>
       ) : <>
         {!setup && <>
-          {links ? <ShareInvite token={links.token} adding /> : <p role="alert">{t("invites.error")}</p>}
+          {links?.token ? <ShareInvite token={links.token} adding /> : <p role="alert">{t("invites.error")}</p>}
           <h2>{t("invites.byEmail")}</h2>
         </>}
         <PersonForm setup={setup} />

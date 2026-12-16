@@ -1,3 +1,4 @@
+import { issueShare } from "./share-code";
 import { cache } from "react";
 import { z } from "zod";
 import { getAppContext, getWatchList } from "./store";
@@ -28,5 +29,7 @@ export const inbox = cache(async () => {
     ] };
   }
   const result = await createSupabaseAdminClient()?.rpc("khairyat_inbox", { p_viewer: user });
-  return result?.data ? schema.parse(result.data) : null;
+  if (!result?.data) return null;
+  const data = schema.parse(result.data);
+  return { ...data, token: process.env.ALERT_SIGNING_SECRET ? issueShare(data.token,user,+app.now) : "" };
 });

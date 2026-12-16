@@ -1,3 +1,4 @@
+import { limitedJson } from "@/lib/security";
 import { randomUUID } from "node:crypto";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { notifyDevices } from "@/lib/notifications/deliver";
@@ -25,7 +26,7 @@ const empty = (status: number) => new Response(null, { status });
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return empty(403);
-  const parsed = subscriptionSchema.safeParse(await request.json().catch(() => null));
+  const parsed = subscriptionSchema.safeParse(await limitedJson(request));
   if (!parsed.success) return empty(400);
   try {
     const app = await getAppContext();
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   if (!sameOrigin(request)) return empty(403);
-  const parsed = z.object({ endpoint }).safeParse(await request.json().catch(() => null));
+  const parsed = z.object({ endpoint }).safeParse(await limitedJson(request));
   if (!parsed.success) return empty(400);
   try {
     const app = await getAppContext();

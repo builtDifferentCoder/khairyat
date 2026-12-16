@@ -1,3 +1,4 @@
+import { authOrigin } from "@/lib/security";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { type NextRequest, NextResponse } from "next/server";
 import { chosenLocale, pageUrl } from "@/lib/auth/redirects";
@@ -9,7 +10,8 @@ import { recordClubSignIn } from "@/lib/club/data";
 const OTP_TYPES: ReadonlyArray<EmailOtpType> = ["email", "magiclink", "signup"];
 
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
+  const origin = authOrigin(request.nextUrl.origin);
   const locale = chosenLocale(request.cookies);
   const toLogin = (error: string) => NextResponse.redirect(pageUrl(origin, locale, "/login", { error }));
   const isTest = testAuthEnabled(process.env, request.headers.get("host"));
@@ -31,6 +33,7 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
+  if ((code?.length ?? 0) > 2048 || (tokenHash?.length ?? 0) > 2048) return toLogin("link");
   const result = code ? await supabase.auth.exchangeCodeForSession(code)
     : tokenHash && type && OTP_TYPES.includes(type) ? await supabase.auth.verifyOtp({ type, token_hash: tokenHash })
       : null;

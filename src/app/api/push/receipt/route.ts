@@ -1,3 +1,4 @@
+import { limitedJson } from "@/lib/security";
 import { z } from "zod";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -5,7 +6,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/server";
 // Accept one acknowledgement without requiring an active sign-in.
 export async function POST(request: Request) {
   const parsed = z.object({ receipt: z.uuid(), result: z.enum(["shown", "fallback", "failed"]) })
-    .safeParse(await request.json().catch(() => null));
+    .safeParse(await limitedJson(request));
   if (!parsed.success) return new Response(null, { status: 400 });
   const db = createSupabaseAdminClient();
   if (!db) return new Response(null, { status: 503 });

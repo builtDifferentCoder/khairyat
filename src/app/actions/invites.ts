@@ -5,12 +5,14 @@ import { refresh } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { inviteCode, testTokens } from "@/lib/checkin/inbox";
+import { shareCode,validShare } from "@/lib/checkin/share-code";
+import { inviteAllowed } from "@/lib/auth/account-limits";
+import { testTokens } from "@/lib/checkin/inbox";
 import { requireProfile } from "@/lib/checkin/session";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
 export async function startInvite(token: string, form: FormData) {
-  if (!inviteCode.safeParse(token).success) redirect("/");
+  if (!shareCode.safeParse(token).success) redirect("/");
   const host = (await headers()).get("host") ?? "";
   (await cookies()).set("khairyat-personal", token, {
     httpOnly: true, sameSite: "lax", path: "/", maxAge: 3600,
@@ -31,7 +33,9 @@ export async function rotateInvite() {
   const token = Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join("");
   if (app.test) testTokens.set(user, token);
   else {
-    const result = await createSupabaseAdminClient()?.from("invite_links").upsert({ user_id: user, token: randomUUID(), short_code: token });
+    const db = createSupabaseAdminClient();
+    if (!db || !await inviteAllowed(db,await headers(),"rotate",user)) return "error";
+    const result = await db.from("invite_links").upsert({ user_id: user, token: randomUUID(), short_code: token });
     if (!result || result.error) return "error";
   }
   refresh();
@@ -40,10 +44,17 @@ export async function rotateInvite() {
 
 export async function acceptPersonal(token: string) {
   const app = await requireProfile();
-  if (!inviteCode.safeParse(token).success) return "invalid";
-  const person = app.test ? { data: randomUUID() } : await createSupabaseAdminClient()?.rpc("khairyat_accept_link", {
-    p_viewer: app.session.user.id, p_code: token,
-  });
+  if (!shareCode.safeParse(token).success) return "invalid";
+  let person;
+  if(app.test) person={data:randomUUID()};
+  else {
+    const db = createSupabaseAdminClient();
+    if(!db || !await inviteAllowed(db,await headers(),"accept",app.session.user.id)) return "invalid";
+    const code=token.split("~")[0];
+    const {data}=await db.from("invite_links").select("user_id").eq("short_code",code).maybeSingle();
+    if(!data || !validShare(token,data.user_id,Date.now())) return "invalid";
+    person=await db.rpc("khairyat_accept_link",{p_viewer:app.session.user.id,p_code:code});
+  }
   const parsed = z.uuid().safeParse(person?.data);
   if (!parsed.success) return "invalid";
   (await cookies()).delete("khairyat-personal");

@@ -14,6 +14,11 @@ function requestIp(h: Headers) {
   return h.get("x-vercel-forwarded-for") ?? h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0] ?? "local";
 }
 
+export async function inviteAllowed(db:SupabaseClient, h:Headers, action:"open"|"accept"|"send"|"rotate", user?:string) {
+  const {data,error}=await db.rpc("account_attempt",{p_bucket:bucket("invite:"+action+":"+(user ?? requestIp(h)))});
+  return !error && typeof data === "number" && data <= (action === "open" ? 80 : 20);
+}
+
 export async function guard(db: SupabaseClient, h: Headers, scope: "lookup" | "create" | "access",
   username: string, token?: string): Promise<{ problem: Problem; siteKey?: string } | null> {
   const ip = requestIp(h);
