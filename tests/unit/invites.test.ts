@@ -34,7 +34,7 @@ describe("Private invite inbox", () => {
     const foundation = migration("20261212000100_still_alive");
     await db.exec(foundation.slice(foundation.indexOf("create table public.profiles"), foundation.indexOf("-- Remove the old WhatsApp-era job")));
     for (const name of ["20261212000200_app_checkin_operations", "20261212000300_people_delivery", "20261213000100_admin",
-      "20261214000100_club_foundation", "20261214000200_ghost_room", "20261214000300_club_leaderboard", "20261214000400_club_admin","20261213000200_looking_out_for","20261215000100_username_accounts","20261215000200_invites","20261216000100_add_back"]) await db.exec(migration(name));
+      "20261214000100_club_foundation", "20261214000200_ghost_room", "20261214000300_club_leaderboard", "20261214000400_club_admin","20261213000200_looking_out_for","20261215000100_username_accounts","20261215000200_invites","20261216000100_add_back", "20261216000300_club_account_invites"]) await db.exec(migration(name));
     await db.query(`insert into auth.users (id, email)
       values ($1, 'alex@example.test'), ($2, 'bilal@example.test'), ($3, 'tess@example.test')`, [a, b, stranger]);
     await db.query(`insert into public.profiles(user_id, display_name, timezone, username, setup_pending)
@@ -95,5 +95,24 @@ describe("Private invite inbox", () => {
     expect(await accept(stranger)).toBe("invalid");
     await db.query("delete from push_subscriptions where user_id=$1", [stranger]);
     expect(await result("(select count(*)::int from khairyat_looking_out_for($1,now()))", [stranger])).toBe(0);
+  });
+
+  it("invites kept buddies by account, with no username or email sent to either side", async () => {
+    const invite = (who: string, peer: string) => result("khairyat_ghost_invite_buddy($1,$2)", [who, peer]);
+    await db.query("update auth.users set email='private@users.khairyat.invalid' where id=$1", [stranger]);
+    await db.query("insert into club_pairs(member_a,member_b,requested_by,state) values ($1,$2,$1,'ready')", [a,stranger]);
+    expect(await invite(a,publicStranger)).toBe("unavailable");
+    await db.query("update club_pairs set state='kept' where member_a=$1 and member_b=$2",[a,stranger]);
+    expect(await invite(a,publicStranger)).toBe("saved");
+    expect(await invite(a,publicStranger)).toBe("saved");
+    const inbox = await result<{requests: {id: string}[]}>("khairyat_inbox($1)",[stranger]);
+    expect(inbox.requests).toEqual([{kind:"person", direct:true, id:expect.any(String), name:"Alex", country:null}]);
+    const card = await db.query("select name,email from people where id=$1",[inbox.requests[0].id]);
+    expect(card.rows).toEqual([{name:"Tess",email:null}]);
+    expect(await result("khairyat_answer_watch_request($1,$2,'declined',now())",[stranger,inbox.requests[0].id])).toBe(true);
+    expect(await invite(a,publicStranger)).toBe("unavailable");
+    expect(await invite(stranger,publicA)).toBe("saved");
+    expect(await result("(select email from people where owner_id=$1 and contact_user_id=$2 and status='invited')",[stranger,a])).toBeNull();
+    expect(await result("has_function_privilege('authenticated','khairyat_ghost_invite_buddy(uuid,uuid)','execute')")).toBe(false);
   });
 });
