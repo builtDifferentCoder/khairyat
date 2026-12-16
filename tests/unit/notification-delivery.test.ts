@@ -79,11 +79,24 @@ describe("notification tick", () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
+  it("stores the ask even without a device and reuses its id on retry", async () => {
+    const {db, tables, enqueue} = fixture({kind:"ask", status:"pending"});
+    Object.assign(tables.checkins,{alert_at:"2026-10-25T13:00:00Z"});
+    tables.push_subscriptions = [];
+    await runNotificationTick(db, now);
+    await runNotificationTick(db, now);
+    expect(push).not.toHaveBeenCalled();
+    expect(enqueue.mock.calls[0][1]).toMatchObject({kind:"ask",url:"/today",user_id:owner,id:expect.any(String)});
+    expect(enqueue.mock.calls[1][1]).toEqual(enqueue.mock.calls[0][1]);
+  });
+
   it.each(["ask", "reminder"])("logs and retries a transient %s failure", async (kind) => {
-    const { db, tables, updates, rpc } = fixture({ kind, status: "pending" });
+    const { db, tables, updates, rpc, enqueue } = fixture({ kind, status: "pending" });
     Object.assign(tables.checkins, { alert_at: "2026-10-25T13:00:00Z" });
     push.mockRejectedValueOnce({ statusCode: 503 });
     expect(await runNotificationTick(db, now)).toMatchObject({ failed: 1 });
+    expect(enqueue).toHaveBeenCalledWith("notifications", expect.objectContaining({user_id:owner, id:push.mock.calls[0][1].notificationId}), expect.objectContaining({ignoreDuplicates:true}));
+    expect(enqueue.mock.invocationCallOrder[0]).toBeLessThan(push.mock.invocationCallOrder[0]);
     expect(updates).toHaveBeenCalledWith("push_deliveries", expect.objectContaining({ user_id: owner, kind: kind === "ask" ? "ask" : "remind" }));
     expect(updates).toHaveBeenCalledWith("push_deliveries", { result: "failed", error: "HTTP 503" });
     expect(rpc).toHaveBeenCalledWith("khairyat_finish_notification", expect.objectContaining({ p_retry: true }));
@@ -109,7 +122,7 @@ describe("notification tick", () => {
     Object.assign(tables.people, { status: "invited", invited_at: job.invite_version, email: null });
     expect(await runNotificationTick(db, now)).toMatchObject({ sent: 1 });
     expect(push).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
-      body: "Ali added you as one of their people", url: expect.stringMatching(/\/invites$/),
+      body: "Ali added you as one of their people", url: expect.stringMatching(/\/inbox$/),
     }));
     expect(email).not.toHaveBeenCalled();
   });

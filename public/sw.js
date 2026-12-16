@@ -5,7 +5,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil((async () => {
     const options = {
       body: data.body, tag: data.tag, icon: "/brand/khairyat-icon-192.png",
-      badge: "/brand/khairyat-badge-96.png", data: { token: data.token, url: data.url },
+      badge: "/brand/khairyat-badge-96.png", data: { notificationId: data.notificationId, token: data.token, url: data.url },
     };
     let result = "shown";
     try {
@@ -60,8 +60,12 @@ async function navigate(client, url) {
 
 self.addEventListener("notificationclick", (event) => {
   event.waitUntil((async () => {
-    const { token, url } = event.notification.data ?? {};
+    const { token, url, notificationId } = event.notification.data ?? {};
     event.notification.close();
+    if (notificationId) await fetch("/api/inbox/read", {
+      method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: notificationId }), signal: AbortSignal.timeout(2000),
+    }).catch(() => null);
     if (event.action === "check-in" && typeof token === "string") {
       const response = await fetch("/api/check-in", {
         method: "POST", credentials: "omit", headers: { Authorization: `Bearer ${token}` },

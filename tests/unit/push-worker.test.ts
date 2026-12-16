@@ -27,15 +27,17 @@ it("focuses an open window and routes without replacing the page", async () => {
     url: origin + "/today", focus: vi.fn().mockResolvedValue(null), navigate: vi.fn(),
     postMessage: vi.fn((_message, [port]) => port.postMessage("routed")),
   };
+  const fetch = vi.fn().mockResolvedValue({ok:true});
   const clients = { matchAll: async () => [client], openWindow: vi.fn() };
   runInNewContext(worker, {
     self: { location: { origin }, addEventListener: handlers.set.bind(handlers) },
-    clients, MessageChannel, setTimeout, clearTimeout, URL,
+    clients, fetch, AbortSignal, MessageChannel, setTimeout, clearTimeout, URL,
   });
   const waitUntil = vi.fn();
-  const notification = { data: { url: "/looking-out-for" }, close: vi.fn() };
+  const notification = { data: { notificationId:"id", url: "/looking-out-for" }, close: vi.fn() };
   handlers.get("notificationclick")({ waitUntil, notification });
   await waitUntil.mock.calls[0][0];
+  expect(fetch).toHaveBeenCalledWith("/api/inbox/read", expect.objectContaining({body: JSON.stringify({id:"id"})}));
   expect(notification.close).toHaveBeenCalled();
   expect(client.focus).toHaveBeenCalled();
   expect(client.postMessage.mock.calls[0][0]).toEqual({ type: "navigate", url: origin + "/looking-out-for" });

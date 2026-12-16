@@ -7,6 +7,7 @@ export type Notification = {
   html?: string;
   url?: string;
   receipt?: string;
+  notificationId?: string;
   ttl?: number;
 };
 

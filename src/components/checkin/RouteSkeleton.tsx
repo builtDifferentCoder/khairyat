@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 
-type Screen = "streaks" | "invites" | "today" | "people" | "watching" | "settings" | "club" | "add-person" |
+type Screen = "streaks" | "inbox" | "today" | "people" | "watching" | "settings" | "club" | "add-person" |
   "setup-time" | "setup-push" | "setup-person" | "admin-overview" | "admin-users" | "admin-detail" |
   "admin-club" | "admin-club-settings";
 
@@ -18,9 +18,10 @@ export function RouteSkeleton({ screen, showTitle = true }: { screen: Screen; sh
   const setup = screen.startsWith("setup-");
   return (
     <div aria-busy="true" aria-hidden="true" data-route-skeleton={screen}
-      data-warm-screen={screen === "today" || undefined}
+      data-warm-screen={screen === "today" || screen === "inbox" || undefined}
       className={cn("flex w-full flex-col gap-5", admin && "content-shell mx-auto px-6 py-8 md:py-12",
         setup && "mx-auto min-h-dvh max-w-app px-5 py-6 md:px-6 md:py-10",
+        screen === "inbox" && "mx-auto max-w-text",
         screen === "add-person" && "max-w-app")}>
       {setup && <Block className="h-8 w-32" />}
       {screen === "today" && <Block className="h-5 w-2/3 min-w-24 md:w-1/3" />}

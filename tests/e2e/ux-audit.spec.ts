@@ -3,7 +3,7 @@ import { expectNoSeriousA11yViolations, seedLinkReview, settle, signIn, stabiliz
 
 const viewportWidths = [320, 375, 390, 768, 1024, 1440];
 const appLayoutRoutes = [
-  "/invites", "/invites?review=watching", "/invites?review=direct-watching", "/invites?review=accepted-watching", "/people?review=alerts-off",
+  "/inbox", "/inbox?review=empty", "/inbox?review=watching", "/inbox?review=direct-watching", "/inbox?review=accepted-watching", "/people?review=alerts-off",
   "/today?review=solo", "/today?review=invited",
   "/today", "/today?review=done", "/today?review=paused", "/today?review=missed",
   "/today?review=watching", "/today?review=off-watching", "/people", "/people?review=watching", "/people/add",
@@ -320,7 +320,7 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     const navigation = await page.goto(route);
     expect(navigation?.status()).toBe(route === "/retired-route" ? 404 : 200);
     await settle(page);
-    if (route === "/invites?review=accepted-watching" || route === "/i/7Kp2vQ9a?review=accepted") {
+    if (route === "/inbox?review=accepted-watching" || route === "/i/7Kp2vQ9a?review=accepted") {
       await page.getByRole("button", { name: "Accept", exact: true }).first().click();
       await page.getByRole("button", { name: "Get alerts by email instead" }).click();
       await expect(page.getByLabel("Email for alerts")).toBeVisible();

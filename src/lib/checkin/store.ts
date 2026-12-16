@@ -168,7 +168,7 @@ function fixture(id: string, now: Date): Memory {
   if (id.startsWith("test-audit-today-solo-")) data.people = [];
   if (id.startsWith("test-audit-today-invited-")) data.people = data.people.slice(2);
   if (id.startsWith("test-audit-setup-time-")) data.profile = null;
-  if (id.includes("-watching-") || id.includes("-reached-")) {
+  if (id.startsWith("test-audit-inbox-") || id.includes("-watching-") || id.includes("-reached-")) {
     if (id.includes("-return-")) data.people = data.people.slice(0, 2);
     const entry: WatchEntry = {
       person_id: randomUUID(), name: "Omar", request: true, timezone: null,
@@ -191,6 +191,11 @@ function fixture(id: string, now: Date): Memory {
       { ...entry, person_id: randomUUID(), name: "Alexandria Marguerite Fitzgerald Anderson",
         request: false, timezone: "Europe/London" },
     ];
+  }
+  if (id.startsWith("test-audit-inbox-") && !id.includes("-watching-")) {
+    data.watch = id.includes("-empty-") ? [] : [data.watch[0], { ...data.watch[2], name: "Sara",
+      alert_at: new Date(now.getTime() - 16 * 60000).toISOString() }];
+    if (data.profile && id.includes("-empty-")) data.profile.paused_until = localDay(now, data.profile.timezone);
   }
   if (id.startsWith("test-audit-streaks-") && data.profile) {
     data.profile.current_streak = id.includes("-eternal-") ? 1000 : id.includes("-empty-") ? 0 : 12;
