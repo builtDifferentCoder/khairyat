@@ -6,6 +6,8 @@ export type Notification = {
   body: string;
   html?: string;
   url?: string;
+  receipt?: string;
+  ttl?: number;
 };
 
 export interface NotificationChannel<Recipient, Kind extends NotificationChannelKind = NotificationChannelKind> {

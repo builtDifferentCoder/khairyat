@@ -246,7 +246,7 @@
         "other": "In your browser or device settings, allow notifications for Khairyat. Then reload this page and try again."
       },
       "settings": "Notifications",
-      "test": "Send me a test notification",
+      "test": "Send me a test Still alive?",
       "testBody": "Khairyat notifications are working on this device.",
       "feedback": {
         "unsupported": "This browser doesn’t support web push. Try an up-to-date Chrome, Edge, Firefox, or Safari. On iPhone, open Khairyat from your Home Screen.",
@@ -784,6 +784,15 @@
       "nextMonth": "Next month",
       "noResult": "Nothing recorded.",
       "emailChannel": "Email",
+      "pushTime": "{time} UTC",
+      "pushLog": "Recent push deliveries",
+      "logUnavailable": "Push history is unavailable. Try refreshing the page.",
+      "delivery": {
+        "ask": "Still alive?", "remind": "Reminder", "alert": "Missed check-in",
+        "checked_in": "Checked in", "test": "Test", "accepted": "Provider accepted",
+        "sending": "Sending", "skipped": "Skipped", "failed": "Failed",
+        "shown": "Browser showed it", "fallback": "Shown without buttons", "displayFailed": "Browser couldn't show it"
+      },
       "pushChannel": "Push",
       "sent": "Sent",
       "failed": "Failed",

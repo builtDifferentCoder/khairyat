@@ -276,7 +276,7 @@ test("registers the root worker, saves this device, and requests a test push", a
   await page.goto("/settings");
   await settle(page);
   const enable = page.getByRole("button", { name: "Turn on notifications" });
-  const send = page.getByRole("button", { name: "Send me a test notification" });
+  const send = page.getByRole("button", { name: "Send me a test Still alive?" });
   await enable.click();
   await expect(page.getByText("Notifications are on for this device.")).toBeVisible({ timeout: 20_000 });
   expect(await page.evaluate(async () => (await navigator.serviceWorker.ready).scope)).toBe(new URL("/", baseURL).href);

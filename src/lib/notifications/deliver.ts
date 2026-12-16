@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { WebPushError } from "web-push";
 import { streakTier } from "@/lib/checkin/streaks";
@@ -18,6 +18,7 @@ import { signPushCheckin } from "./push-token";
 type PreparedMail = { recipient: string; notice: Notification };
 type Job = {
   id: number;
+  attempts?: number;
   delivery_key: string;
   kind: "tier" | "invite" | "ask" | "reminder" | "missed" | "reached" | "checked-in" | "club-request" | "club-accepted" | "club-entered";
   owner_id: string;
@@ -47,20 +48,51 @@ function vapidChannel() {
   return settings.error ? null : pushChannel(settings);
 }
 
-async function notifyDevices(db: SupabaseClient, user: string, notification: {
+type PushKind = "ask" | "remind" | "alert" | "checked_in" | "test";
+
+export async function logAttempt(query: PromiseLike<{ error: unknown }>) {
+  try {
+    const { error } = await query;
+    if (!error) return;
+  } catch { /* A logging outage must never suppress the push. */ }
+  console.error("Push delivery log unavailable");
+}
+
+export async function notifyDevices(db: SupabaseClient, user: string, notification: {
   body: string; url?: string; idempotencyKey: string; checkinToken?: string;
+  kind?: PushKind; ttl?: number; retry?: boolean;
 }) {
   const channel = vapidChannel();
-  if (!channel) return "unavailable";
+  const kind = notification.kind;
+  async function record(result: "skipped" | "failed" | "sending", error: string | null, id = randomUUID(), device_key?: string) {
+    if (kind) await logAttempt(db.from("push_deliveries").insert({ id, user_id: user, kind, result, error, device_key }));
+  }
+  if (!channel) {
+    await record("failed", "configuration");
+    return "failed" as const;
+  }
   const subscriptions = dataOrThrow(await db.from("push_subscriptions")
     .select("id,endpoint,auth,p256dh,failed_count").eq("user_id", user)
     .order("last_success_at", { ascending: false, nullsFirst: false }).limit(8)) as Subscription[];
+  if (!subscriptions.length) await record("skipped", "no_subscription");
   const results = await Promise.all(subscriptions.map(async ({ id, endpoint, auth, p256dh, failed_count }) => {
+    const deviceKey = createHash("sha256").update(notification.idempotencyKey + ":" + id).digest("hex");
+    if (kind && notification.retry) {
+      const { data } = await db.from("push_deliveries").select("id").eq("device_key", deviceKey)
+        .eq("result", "accepted").limit(1);
+      if (data?.length) return "sent";
+    }
+    const receipt = kind ? randomUUID() : undefined;
+    await record("sending", null, receipt, deviceKey);
+    async function finish(result: "accepted" | "failed", error: string | null) {
+      if (receipt) await logAttempt(db.from("push_deliveries").update({ result, error }).eq("id", receipt));
+    }
     try {
       await channel.send({ subscription: { endpoint, keys: { p256dh, auth } }, checkinToken: notification.checkinToken },
-        { ...notification, title: SITE_NAME });
+        { ...notification, receipt, title: SITE_NAME });
     } catch (error) {
       const code = (error as Partial<WebPushError>)?.statusCode;
+      await finish("failed", typeof code === "number" ? "HTTP " + code : "transport");
       if (code === 404 || code === 410) {
         await db.from("push_subscriptions").delete().eq("id", id);
       } else {
@@ -68,9 +100,11 @@ async function notifyDevices(db: SupabaseClient, user: string, notification: {
       }
       return code === 404 || code === 410 ? "unavailable" : "failed";
     }
+    await finish("accepted", null);
     await db.from("push_subscriptions").update({ failed_count: 0, last_success_at: new Date().toISOString() }).eq("id", id);
     return "sent";
   }));
+  if (kind && results.includes("failed")) return "failed" as const;
   return results.includes("sent") ? "sent" : results.includes("failed") ? "failed" : "unavailable";
 }
 
@@ -149,10 +183,11 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
   }
   if (job.kind === "ask" || job.kind === "reminder") {
     if (!row || row.status !== "pending" || paused || Date.parse(row.alert_at) <= nowMs) return skipped;
-    if (!signingSecret) return failed(null);
     const body = job.kind === "ask" ? t("checkin.push.message") : t("alerts.push.reminder");
     return await notifyDevices(db, owner.user_id, {
-      body, idempotencyKey: key, checkinToken: signPushCheckin(owner.user_id, row.id, signingSecret, nowMs),
+      kind: job.kind === "ask" ? "ask" : "remind", retry: (job.attempts ?? 1) > 1,
+      ttl: Math.max(1, Math.floor((Date.parse(row.alert_at) - nowMs) / 1000)),
+      body, idempotencyKey: key, checkinToken: signingSecret ? signPushCheckin(owner.user_id, row.id, signingSecret, nowMs) : undefined,
     }) === "sent" ? sent("push") : failed("push");
   }
 
@@ -210,7 +245,7 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
       const recipient = await verifiedRecipient(db, contact);
       if (!recipient) return skipped;
       const outcome = await notifyDevices(db, recipient, {
-        body: title, idempotencyKey: key, url: new URL(cta.url).pathname,
+        kind: "alert", retry: (job.attempts ?? 1) > 1, body: title, idempotencyKey: key, url: new URL(cta.url).pathname,
       });
       return outcome === "sent" ? sent("push") : outcome === "failed" ? failed("push") : skipped;
     }
@@ -224,7 +259,13 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
     title = t("alerts.push.okay", { name });
     body = job.kind === "reached" ? t("alerts.email.reached", { name }) : t("alerts.missed.userConfirmed", { name });
     const recipient = await verifiedRecipient(db, contact);
-    if (recipient && await notifyDevices(db, recipient, { body, idempotencyKey: key }) === "sent") return sent("push");
+    if (recipient) {
+      const outcome = await notifyDevices(db, recipient, {
+        kind: "checked_in", body, idempotencyKey: key, retry: (job.attempts ?? 1) > 1,
+      });
+      if (outcome === "sent") return sent("push");
+      if (outcome === "failed" && (job.attempts ?? 1) < 8) return failed("push");
+    }
   }
 
   if (!contact.email) return skipped;

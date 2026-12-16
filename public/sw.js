@@ -2,14 +2,27 @@
 self.addEventListener("push", (event) => {
   const data = event.data?.json();
   if (!data || typeof data.title !== "string" || typeof data.body !== "string") return;
-  event.waitUntil(self.registration.showNotification(data.title, {
-    body: data.body,
-    tag: data.tag,
-    icon: "/brand/khairyat-icon-192.png",
-    badge: "/brand/khairyat-badge-96.png",
-    data: { token: data.token, url: data.url },
-    actions: data.token && data.actionTitle ? [{ action: "check-in", title: data.actionTitle }] : [],
-  }));
+  event.waitUntil((async () => {
+    const options = {
+      body: data.body, tag: data.tag, icon: "/brand/khairyat-icon-192.png",
+      badge: "/brand/khairyat-badge-96.png", data: { token: data.token, url: data.url },
+    };
+    let result = "shown";
+    try {
+      await self.registration.showNotification(data.title, {
+        ...options, actions: data.token && data.actionTitle ? [{ action: "check-in", title: data.actionTitle }] : [],
+      });
+    } catch {
+      // Some browsers reject notification actions. Still display the question.
+      result = "fallback";
+      try { await self.registration.showNotification(data.title, options); }
+      catch { result = "failed"; }
+    }
+    if (data.receipt) await fetch("/api/push/receipt", {
+      method: "POST", credentials: "omit", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ receipt: data.receipt, result }),
+    }).catch(() => {});
+  })());
 });
 
 self.addEventListener("notificationclick", (event) => {

@@ -364,6 +364,10 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     if (width === 390 || width === 1440) {
       const modal = await page.locator("dialog:modal").count() > 0;
       await page.screenshot({ path: info.outputPath("review.png"), fullPage: !modal, animations: "disabled" });
+      if (route === "/settings" || route === "/admin/users?review=popup") {
+        await page.getByText(route === "/settings" ? "Send me a test Still alive?" : "Recent push deliveries").scrollIntoViewIfNeeded();
+        await page.screenshot({ path: info.outputPath("delivery.png"), animations: "disabled" });
+      }
     }
     if (route === "/signup?review=key") {
       await auditFocus(page);
