@@ -58,12 +58,39 @@ test("requires admin access and confirmation to save Club settings", async ({ pa
   await signIn(context, baseURL, "owner-admin@example.test");
   await context.addCookies([{ name: "khairyat-e2e-admin", value: freshEmail(info, "club-settings"), url: baseURL! }]);
   await page.goto("/admin/club/settings");
+  await page.getByLabel("Yep Club enabled").uncheck();
   await page.getByLabel("Ghost Room enabled").uncheck();
   await page.getByLabel("I confirm these changes to the Club settings.").check();
   await page.getByRole("button", { name: "Save Club settings" }).click();
   await expect(page.getByRole("status")).toHaveText("Saved.");
   await page.reload();
   await expect(page.getByLabel("Ghost Room enabled")).not.toBeChecked();
+  const club = page.getByLabel("Yep Club enabled");
+  const rooms = page.getByLabel("Ghost Room enabled");
+  const confirm = page.getByLabel("I confirm these changes to the Club settings.");
+  const save = page.getByRole("button", { name: "Save Club settings" });
+  await expect(club).not.toBeChecked();
+  await club.check();
+  await rooms.check();
+  await page.getByLabel("Requests per day").fill("12");
+  await page.getByLabel("Blocked terms, one per line").fill("example");
+  await confirm.check();
+  await confirm.evaluate((input: HTMLInputElement) => {
+    input.form!.addEventListener("formdata", (event) => event.formData.delete("confirm"), { once: true });
+  });
+  await save.click();
+  await expect(page.locator("form").getByRole("alert")).toHaveText("Check the form and try again.");
+  await expect(confirm).not.toBeChecked();
+  await expect(club).toBeChecked();
+  await expect(rooms).toBeChecked();
+  await expect(page.getByLabel("Requests per day")).toHaveValue("12");
+  await expect(page.getByLabel("Blocked terms, one per line")).toHaveValue("example");
+  await confirm.check();
+  await save.click();
+  await expect(page.getByRole("status")).toHaveText("Saved.");
+  await page.reload();
+  await expect(club).toBeChecked();
+  await expect(rooms).toBeChecked();
 });
 
 for (const theme of THEMES) {

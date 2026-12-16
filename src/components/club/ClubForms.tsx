@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useRef, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { joinClub, saveClubSettings } from "@/app/actions/club";
 import { Button } from "@/components/ui/Button";
@@ -49,6 +49,7 @@ export function ClubJoinForm({ country }: { country: string }) {
 export function ClubSettingsForm({ settings }: { settings: ClubSettings }) {
   const t = useTranslations("club.admin");
   const [state, action, pending] = useActionState<ClubResult, FormData>(saveClubSettings, { status: "idle" });
+  const confirmation = useRef<HTMLInputElement>(null);
   const toggles = [
     ["club", settings.club_enabled], ["rooms", settings.ghost_room_enabled],
   ] as const;
@@ -57,7 +58,15 @@ export function ClubSettingsForm({ settings }: { settings: ClubSettings }) {
     ["days", settings.rerequest_after_days, 1, 365], ["badges", settings.leaderboard_top_n_badge, 0, 20],
   ] as const;
   return (
-    <form action={action} className="flex w-full max-w-text flex-col gap-5 rounded-block border border-border bg-surface p-5">
+    <form
+      action={action}
+      onReset={(event) => {
+        // React resets the form even when the action returns a save error.
+        event.preventDefault();
+        if (confirmation.current) confirmation.current.checked = false;
+      }}
+      className="flex w-full max-w-text flex-col gap-5 rounded-block border border-border bg-surface p-5"
+    >
       <div className="grid gap-3 md:grid-cols-2">
         {toggles.map(([key, checked]) => (
           <label key={key} htmlFor={`club-setting-${key}`} className="flex min-h-control items-center gap-3 rounded-card bg-surface-soft p-3 font-bold">
@@ -77,10 +86,12 @@ export function ClubSettingsForm({ settings }: { settings: ClubSettings }) {
         <textarea name="terms" rows={6} maxLength={16000} defaultValue={settings.blocked_terms.join("\n")} className={`${inputStyle} py-2`} />
       </LabelledField>
       <label htmlFor="club-settings-confirm" className="flex min-h-control items-center gap-3 font-bold">
-        <input id="club-settings-confirm" name="confirm" type="checkbox" required className="size-control shrink-0 accent-coral" />
+        <input ref={confirmation} id="club-settings-confirm" name="confirm" type="checkbox" required className="size-control shrink-0 accent-coral" />
         <span>{t("confirm")}</span>
       </label>
-      <ClubNotice status={state.status} />
+      {state.status === "unavailable"
+        ? <Notice tone="error">{t("saveFailed")}</Notice>
+        : <ClubNotice status={state.status} />}
       <Button type="submit" pending={pending}>{t("save")}</Button>
     </form>
   );

@@ -21,7 +21,7 @@ describe("Club moderation migration", () => {
     await db.exec(`
       create role anon;
       create role authenticated;
-      create role service_role;
+      create role service_role bypassrls;
       create schema auth;
       create schema realtime;
       create table realtime.messages (extension text);
@@ -34,7 +34,8 @@ describe("Club moderation migration", () => {
     const foundation = migration("20261212000100_still_alive");
     await db.exec(foundation.slice(foundation.indexOf("create table public.profiles"), foundation.indexOf("-- Remove the old WhatsApp-era job")));
     for (const name of ["20261212000200_app_checkin_operations", "20261212000300_people_delivery", "20261213000100_admin",
-      "20261214000100_club_foundation", "20261214000200_ghost_room", "20261214000300_club_leaderboard", "20261214000400_club_admin"]) await db.exec(migration(name));
+      "20261214000100_club_foundation", "20261214000200_ghost_room", "20261214000300_club_leaderboard", "20261214000400_club_admin",
+      "20261216000400_club_settings_save"]) await db.exec(migration(name));
     await db.query(`insert into auth.users (id, email)
       values ($1, 'alex@example.test'), ($2, 'bilal@example.test'), ($3, 'tess@example.test')`, [a, b, stranger]);
     await db.query(`insert into public.profiles(user_id, display_name, timezone)
@@ -49,6 +50,25 @@ describe("Club moderation migration", () => {
   }, 30_000);
 
   afterAll(async () => { await db.close(); });
+
+  it("saves both switches with the environment admin and only audits a real update", async () => {
+    const signature = "khairyat_club_settings(uuid,text,boolean,boolean,smallint,smallint,smallint,text[],smallint)";
+    expect(await result("has_function_privilege('authenticated', $1::text, 'execute')", [signature])).toBe(false);
+    // PGlite lacks safeupdate, so also check the deployed function has a row filter.
+    expect(await result("pg_get_functiondef($1::regprocedure)", [signature])).toMatch(/where singleton is true/i);
+    const save = "khairyat_club_settings(null,'admin@example.test',true,true,10::smallint,5::smallint,30::smallint,array['term'],3::smallint)";
+    await db.exec("begin; set local role service_role");
+    try {
+      await db.exec("update app_settings set club_enabled = false, ghost_room_enabled = false where singleton");
+      await result(save);
+      expect(await result("(select club_enabled and ghost_room_enabled from app_settings)")).toBe(true);
+      expect(await result("exists(select 1 from admin_audit_log where action='club-settings' and actor_id is null and result='succeeded')")).toBe(true);
+      await db.exec("delete from app_settings where singleton");
+      await expect(result(save)).rejects.toThrow("Club settings row is missing");
+    } finally {
+      await db.exec("rollback");
+    }
+  });
 
   it("limits moderation functions to the service role and preserves review evidence for 30 days", async () => {
     expect(await result("has_function_privilege('authenticated', 'khairyat_club_admin_reports(uuid)', 'execute')")).toBe(false);
