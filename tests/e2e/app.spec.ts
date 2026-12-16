@@ -5,6 +5,25 @@ test.beforeEach(async ({ page }) => {
   await stabilizeDevNavigation(page);
 });
 
+test("data download follows the signed-in account and never caches", async ({ page, context, baseURL }, info) => {
+  expect((await page.request.get("/api/account/export")).status()).toBe(401);
+  const email = freshEmail(info, "audit-settings-picker");
+  await signIn(context, baseURL, email);
+  await page.goto("/settings");
+  const button = page.getByRole("button", { name: "Download my data" });
+  await expect(button).toBeVisible();
+  const response = await page.request.get("/api/account/export?user_id=someone-else");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  expect((await response.json()).email).toBe(email);
+  await page.route("**/api/account/export", route => route.fulfill({ status: 503 }), { times: 1 });
+  await button.click();
+  await expect(page.getByText(/download your data/)).toBeVisible();
+  const download = page.waitForEvent("download");
+  await button.click();
+  expect((await download).suggestedFilename()).toBe("khairyat-data.json");
+});
+
 test("notification navigation releases the menu and leaves tabs usable", async ({ page, context, baseURL }, info) => {
   await signIn(context, baseURL, freshEmail(info, "audit-settings-picker"));
   await page.goto("/today");

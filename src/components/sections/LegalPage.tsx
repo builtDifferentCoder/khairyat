@@ -8,7 +8,7 @@ import { TextLink } from "@/components/ui/TextLink";
 import { CONTACT_EMAIL } from "@/lib/site";
 
 const sections = {
-  privacy: ["data", "use", "club", "providers", "control"],
+  privacy: ["data", "use", "club", "providers", "cookies", "control"],
   terms: ["checkins", "contacts", "club", "control", "emergency"],
 } as const;
 

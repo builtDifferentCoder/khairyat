@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from "node:fs";
+import { sections } from "@/lib/checkin/export";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -40,6 +41,57 @@ describe("Launch schema access", () => {
       await db.query("insert into notifications(user_id,kind,title,body,url) values ($1,'test','K','Test','/settings')",[user]);
     }
   },30000);
+  it("does not act on another account's check-in or unrelated invitation", async () => {
+    await db.exec("begin");
+    try {
+      await db.query("update people set status='invited', invited_at=now() where owner_id=$1",[b]);
+      const check = await db.query("select (khairyat_check_in($1,id,now())).id from checkins where user_id=$2",[a,b]);
+      expect(check.rows).toEqual([{id:null}]);
+      const answer = await db.query("select khairyat_answer_watch_request($1,id,'accepted',now()) as ok from people where owner_id=$2",[a,b]);
+      expect(answer.rows).toEqual([{ok:false}]);
+    } finally { await db.exec("rollback"); }
+  });
+  it("checks export projections against the migrated schema", async () => {
+    for(const [table, owner, key, fields] of sections) {
+      const columns = fields.split(",alerts!")[0];
+      await db.query("select "+columns+" from "+table+" where "+owner+"=$1 order by "+key,[a]);
+    }
+    await db.query("select channel,sent_at,delivery_status,resolved_at from alerts");
+  });
+  it("erases the auth account and indirect personal records while preserving unrelated data",async()=>{
+    await db.exec("begin");
+    try {
+      await db.exec(`
+        insert into push_deliveries(user_id,kind,result) values ('${a}','ask','accepted');
+        insert into account_keys(user_id,key_hash) values ('${a}','fixture');
+        insert into people(owner_id,name,email,status,contact_user_id)
+          values ('${b}','Linked','owner0@example.test','accepted','${a}');
+        insert into club_members(user_id,letter,is_adult,birth_year,rules_accepted_at)
+          values ('${a}','A',true,1990,now()), ('${b}','B',true,1990,now());
+        insert into club_pairs(member_a,member_b,requested_by,state) values ('${a}','${b}','${a}','kept');
+        insert into buddy_messages(pair_id,sender_member_id,body) select id,'${a}','private fixture' from club_pairs;
+        insert into ghost_room_stats(pair_id,ended_at,both_entered,outcome) select id,now(),true,'kept' from club_pairs;
+        insert into club_reports(reporter_member_id,reported_member_id,source,reason,details)
+          values ('${b}','${a}','profile','other','private fixture');
+        insert into admin_audit_log(actor_email,action,target,note)
+          values ('admin@example.test','pause','${a}','private fixture');
+        delete from auth.users where id='${a}';
+      `);
+      // Only B's pre-existing acceptance may remain.
+      expect((await db.query("select data->>'person' as id from notifications where data ? 'person'")).rows)
+        .toEqual((await db.query("select id from people where owner_id=$1 and contact_user_id is null",[b])).rows);
+      const tables=(await db.query<{tablename:string}>("select tablename from pg_tables where schemaname='public'")).rows;
+      for(const name of ["auth.users",...tables.map(r=>r.tablename)]){
+        const rows = JSON.stringify((await db.query("select * from "+name)).rows);
+        expect(rows,name).not.toContain(a);
+        expect(rows,name).not.toMatch(/owner0@example|private fixture/);
+      }
+      for(const name of ["club_reports","buddy_messages","ghost_room_stats","push_deliveries","account_keys"])
+        expect((await db.query("select * from "+name)).rows,name).toHaveLength(0);
+      for(const name of ["auth.users","profiles","people","checkins","push_subscriptions","club_members","person_alerts"])
+        expect((await db.query("select * from "+name)).rows,name).toHaveLength(1);
+    } finally { await db.exec("rollback"); }
+  });
   afterAll(()=>db.close());
 
   it("requires RLS and fixed definer paths with no unexpected browser execute grants",async()=>{
