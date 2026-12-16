@@ -1,7 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
-import { TEST_USER_COOKIE, testAuthEnabled, testUserFromCookie } from "./test-mode";
+import { TEST_USER_COOKIE, waitForTestRender, testAuthEnabled, testUserFromCookie } from "./test-mode";
 
 export type SessionUser = { id: string; email: string; emailVerified: boolean };
 
@@ -24,10 +24,7 @@ export const getIdentity = cache(async () => {
 export const getSession = cache(async () => {
   const [requestHeaders, cookieStore] = await Promise.all([headers(), cookies()]);
   if (testAuthEnabled(process.env, requestHeaders.get("host"))) {
-    const delay = Number(cookieStore.get("khairyat-e2e-render-delay")?.value ?? 0);
-    if (Number.isInteger(delay) && delay > 0 && delay <= 3_000) {
-      await new Promise((resolve) => setTimeout(resolve, delay));
-    }
+    await waitForTestRender(cookieStore.get("khairyat-e2e-render-delay")?.value);
     const user = testUserFromCookie(cookieStore.get(TEST_USER_COOKIE)?.value);
     return user ? {
       user: { ...user, emailVerified: true, google: user.id.startsWith("test-google-"), name: "Hamza" },

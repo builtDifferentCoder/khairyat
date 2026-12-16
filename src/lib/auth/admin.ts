@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { connection } from "next/server";
 import { cookies, headers } from "next/headers";
-import { testAuthEnabled, testNow } from "./test-mode";
+import { testAuthEnabled, testNow, waitForTestRender } from "./test-mode";
 import { adminConfig, adminCookie, validAdminSession } from "./admin-session";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -19,6 +19,7 @@ export const getAdminContext = cache(async (): Promise<AdminContext | null> => {
   if (!config || !validAdminSession(config, store.get(adminCookie)?.value)) return null;
   const user = { id: null, email: config.email };
   if (testAuthEnabled(process.env, host)) {
+    await waitForTestRender(store.get("khairyat-e2e-render-delay")?.value);
     const seed = store.get("khairyat-e2e-admin")?.value ?? "default";
     return { user, test: true, db: null, testKey: seed, now: testNow(process.env, host) ?? new Date() };
   }
