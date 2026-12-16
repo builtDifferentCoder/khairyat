@@ -57,6 +57,9 @@ export async function acceptPersonal(token: string) {
   }
   const parsed = z.uuid().safeParse(person?.data);
   if (!parsed.success) return "invalid";
-  (await cookies()).delete("khairyat-personal");
+  // A cookie mutation makes Next render the route again. Only clear the
+  // sign-in handoff for this invite, preserving other open invitations.
+  const jar = await cookies();
+  if (jar.get("khairyat-personal")?.value === token) jar.delete("khairyat-personal");
   return parsed.data;
 }

@@ -129,6 +129,7 @@
     "celebrate": "{tier, select, sunriser {You're a Sunriser now.} other {You've reached {name}.}}"
   },
   "invites": {
+    "pageTitle": "Khairyat invitation",
     "new": "{count} new",
     "count": "{count} new in your inbox",
     "person": "{name} wants you as one of their people",
