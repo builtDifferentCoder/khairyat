@@ -20,10 +20,10 @@ export function PublicLinkForm({ action, label, variant, decline, preferDecline,
   return (
     <form action={submit} className="flex flex-col gap-3">
       {state.status === "error" && <Notice tone="error">{t("app.error")}</Notice>}
-      <Button type="submit" name="operation" value="accepted" className="py-4" variant={preferDecline ? "surface" : variant} pending={pending}>
+      <Button type="submit" name="operation" value="accepted" className="py-4" variant={decline ? "primary" : variant} pending={pending}>
         {pending ? t("checkin.forms.working") : label}
       </Button>
-      {decline && <Button type="submit" name="operation" value="declined" className={preferDecline ? "order-first py-4" : "py-4"} variant={preferDecline ? "primary" : "surface"} disabled={pending}>
+      {decline && <Button type="submit" name="operation" value="declined" className={preferDecline ? "order-first py-4" : "py-4"} variant="surface" disabled={pending}>
         {t(preferDecline ? "checkin.lookingOut.decline" : "alerts.invite.decline")}
       </Button>}
       {children}

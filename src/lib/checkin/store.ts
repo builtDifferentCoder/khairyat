@@ -328,7 +328,7 @@ function memoryStore(id: string, now: Date): Store {
     async answerWatchRequest(personId, answer) {
       const entry = data.watch.find(({ person_id, request }) => person_id === personId && request);
       if (!entry) return false;
-      if (answer === "accepted") Object.assign(entry, { request: false, timezone: "Europe/London" });
+      if (answer === "accepted") Object.assign(entry, { request: false, alertsOff: true, timezone: "Europe/London" });
       else data.watch = data.watch.filter((item) => item !== entry);
       return true;
     },

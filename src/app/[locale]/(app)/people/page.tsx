@@ -1,3 +1,4 @@
+import { alertChannels } from "@/lib/checkin/alert-channels";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
@@ -14,7 +15,7 @@ import { requireApp } from "@/lib/checkin/session";
 
 async function Content() {
   const [app, t] = await Promise.all([requireApp(), getTranslations()]);
-  const [profile, people] = await Promise.all([app.store.profile(), app.store.people()]);
+  const [profile, people, channels] = await Promise.all([app.store.profile(), app.store.people(), alertChannels()]);
   if (!profile || profile.setup_pending) redirect("/setup/time");
   const statuses = people.map(person => deliveryStatus(person, app.test));
   const pending = people.find((person) => person.status === "invited");
@@ -33,8 +34,9 @@ async function Content() {
                   <span className="min-w-0 flex-1">
                     <strong className="block text-md">{person.name}</strong>
                     <span className="block text-sm text-text-muted">
-                      {[person.relationship, person.contact_user_id ? t("checkin.people.push") : t("checkin.people.viaEmail")].filter(Boolean).join(" · ")}
+                      {[person.relationship, channels.get(person.id) === "off" ? null : channels.get(person.id) === "email" || !person.contact_user_id ? t("checkin.people.viaEmail") : t("checkin.people.push")].filter(Boolean).join(" · ")}
                     </span>
+                    {channels.get(person.id) === "off" && <span className="block rounded-control bg-alert-soft px-2 py-1 text-sm font-bold text-alert-text">{t("invites.off")}</span>}
                     {statuses[index] && <span className="block text-sm font-bold">{t(`invites.${statuses[index]}`)}</span>}
                   </span>
                   <Badge tone={person.status === "accepted" ? "success" : person.status === "declined" ? "error" : "warning"}>

@@ -3,17 +3,17 @@ import { expectNoSeriousA11yViolations, seedLinkReview, settle, signIn, stabiliz
 
 const viewportWidths = [320, 375, 390, 768, 1024, 1440];
 const appLayoutRoutes = [
-  "/invites", "/invites?review=watching", "/invites?review=direct-watching",
+  "/invites", "/invites?review=watching", "/invites?review=direct-watching", "/invites?review=accepted-watching", "/people?review=alerts-off",
   "/today?review=solo", "/today?review=invited",
   "/today", "/today?review=done", "/today?review=paused", "/today?review=missed",
-  "/today?review=watching", "/people", "/people?review=watching", "/people/add",
+  "/today?review=watching", "/today?review=off-watching", "/people", "/people?review=watching", "/people/add",
   "/today?review=first", "/today?review=after-deadline", "/today?review=checkin-error",
   "/looking-out-for", "/looking-out-for?review=watching", "/looking-out-for?review=reached",
   "/settings", "/settings?review=rotate", "/settings?review=add-password", "/settings?review=delete-account", "/settings?review=phone", "/settings?review=watching",
   "/settings?review=timezone", "/settings?review=ask", "/settings?review=alert", "/settings?review=reminder",
 ];
 const appRoutes = [
-  "/i/00000000-0000-4000-8000-000000000001?review=signed",
+  "/i/7Kp2vQ9a?review=signed", "/i/7Kp2vQ9a?review=accepted",
   "/streaks", "/streaks?review=empty", "/streaks?review=eternal", "/today?review=tier", "/today?review=account", "/setup/time", "/setup/time?review=timezone", "/setup/time?review=ask",
   "/setup/time?review=alert", "/setup/time?review=reminder",
   "/setup/notifications", "/setup/notifications?from=today", "/setup/person", ...appLayoutRoutes,
@@ -320,6 +320,11 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     const navigation = await page.goto(route);
     expect(navigation?.status()).toBe(route === "/retired-route" ? 404 : 200);
     await settle(page);
+    if (route === "/invites?review=accepted-watching" || route === "/i/7Kp2vQ9a?review=accepted") {
+      await page.getByRole("button", { name: "Accept", exact: true }).first().click();
+      await page.getByRole("button", { name: "Get alerts by email instead" }).click();
+      await expect(page.getByLabel("Email for alerts")).toBeVisible();
+    }
     if (route === "/setup/notifications?from=today") {
       await expect(page.getByRole("heading", { name: "Notifications are blocked for khairyat.com." })).toBeVisible();
     }

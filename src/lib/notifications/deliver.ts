@@ -268,9 +268,16 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
     }
   }
 
-  if (!contact.email) return skipped;
+  let address = contact.email;
+  if (job.kind !== "invite") {
+    const preference = await db.from("person_alerts").select("email").eq("person_id", contact.id).maybeSingle();
+    // Existing installations deliver to the original address until the migration runs.
+    if (preference.error && !["PGRST205", "42P01"].includes(preference.error.code)) throw preference.error;
+    if (!preference.error) address = preference.data?.email ?? null;
+  }
+  if (!address) return skipped;
   const email = emailNotice(body, unsubscribe, cta, decline);
-  const mail = { recipient: contact.email, notice: { idempotencyKey: key, title, body: email.text, html: email.html } };
+  const mail = { recipient: address, notice: { idempotencyKey: key, title, body: email.text, html: email.html } };
   const prepared = dataOrThrow(await db.from("notification_jobs").update({ mail_payload: mail })
     .eq("id", job.id).eq("lease_id", lease).select("id").maybeSingle());
   return prepared ? sendMail(mail, db, job) : skipped;

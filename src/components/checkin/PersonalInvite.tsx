@@ -3,8 +3,8 @@
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { acceptPersonal, dismissPersonal, rotateInvite, type Acceptance } from "@/app/actions/invites";
-import { PushSetup } from "./PushSetup";
+import { acceptPersonal, dismissPersonal, rotateInvite } from "@/app/actions/invites";
+import { AlertSetup } from "./AlertSetup";
 
 export function RotateInvite() {
   const t = useTranslations();
@@ -21,20 +21,15 @@ export function PersonalInvite({ token, name, registered, publicKey }: {
   token: string; name: string; registered: boolean; publicKey: string | undefined;
 }) {
   const t = useTranslations();
-  const [state, action, pending] = useActionState<Acceptance, FormData>(acceptPersonal.bind(null, token), "idle");
-  if (state === "accepted" || state === "confirm") return <>
-    <p role="status">{t(`invites.${state}`, { name })}</p>
-    <ButtonLink href="/today">{t("tabs.today")}</ButtonLink>
+  const [state, action, pending] = useActionState(acceptPersonal.bind(null, token), "");
+  if (state && state !== "invalid") return <>
+    <p role="status">{t("alerts.invite.accepted", { name })}</p>
+    {!registered && <AlertSetup person={state} name={name} publicKey={publicKey} />}
+    <ButtonLink variant="secondary" href="/today">{t(registered ? "tabs.today" : "checkin.people.skip")}</ButtonLink>
   </>;
-  return <>
-    {!registered && <><p>{t("invites.channel")}</p><PushSetup publicKey={publicKey} /></>}
-    <form action={action} className="grid gap-3">
-      {!registered && <label className="grid gap-2">{t("invites.email")}
-        <input type="email" name="email" autoComplete="email" maxLength={254} className="rule-control min-h-control min-w-0 rounded-control border-border bg-surface px-3" />
-      </label>}
-      {state !== "idle" && <p role="alert">{t(`invites.${state}`)}</p>}
-      <Button data-primary-action type="submit" pending={pending}>{t("alerts.invite.accept")}</Button>
-      <Button type="submit" formAction={dismissPersonal} formNoValidate variant="secondary">{t("alerts.invite.decline")}</Button>
-    </form>
-  </>;
+  return <form action={action} className="grid gap-3">
+    {state && <p role="alert">{t("invites.invalid")}</p>}
+    <Button data-primary-action type="submit" pending={pending}>{t("alerts.invite.accept")}</Button>
+    <Button type="submit" formAction={dismissPersonal} formNoValidate variant="secondary">{t("alerts.invite.decline")}</Button>
+  </form>;
 }

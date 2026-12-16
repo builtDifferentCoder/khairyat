@@ -44,6 +44,7 @@ export type ProfileChanges = Partial<Omit<Profile, "user_id">>;
 export type WatchEntry = {
   person_id: string;
   name: string;
+  alertsOff?: boolean;
   request: boolean;
   reciprocal?: "added" | "sent" | null;
   timezone: string | null;

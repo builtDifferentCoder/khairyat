@@ -17,12 +17,12 @@ export function AddBack({ id, name, reciprocal }: { id: string; name: string; re
   </form>;
 }
 
-export function WatchRequestActions({ id, needsPush }: { id: string; needsPush?: boolean }) {
+export function WatchRequestActions({ id }: { id: string }) {
   const t = useTranslations("checkin.lookingOut");
   const [state, action, pending] = useActionState<WatchActionResult, FormData>(answerWatchRequest.bind(null, id), { status: "idle" });
   return (
     <form action={action} className="flex min-w-0 flex-wrap gap-2">
-      <Button disabled={needsPush} data-primary-action type="submit" name="answer" value="accepted" variant="brand" pending={pending} className="flex-1 px-3 text-sm active:brightness-90">
+      <Button data-primary-action type="submit" name="answer" value="accepted" variant="primary" pending={pending} className="flex-1 px-3 text-sm active:brightness-90">
         {t("accept")}
       </Button>
       <Button type="submit" name="answer" value="declined" variant="secondary" disabled={pending} className="flex-1 px-3 text-sm">

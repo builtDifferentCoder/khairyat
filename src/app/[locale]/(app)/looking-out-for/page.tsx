@@ -1,3 +1,4 @@
+import { AlertBanner } from "@/components/checkin/AlertBanner";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { PeopleSegments } from "@/components/checkin/PeopleSegments";
@@ -16,6 +17,7 @@ async function Content() {
         <PeopleSegments watching={true} />
         <p className="text-text-muted">{t("checkin.lookingOut.intro")}</p>
       </div>
+      <AlertBanner />
       <LookingOutList entries={entries} timezone={profile.timezone} />
     </>
   );

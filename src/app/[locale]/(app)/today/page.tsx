@@ -17,6 +17,7 @@ import { dayShift, displayTime, localDay, localGreeting, nextSchedule } from "@/
 import { cookies } from "next/headers";
 import { ButtonLink as InviteLink } from "@/components/ui/Button";
 import { requireApp } from "@/lib/checkin/session";
+import { alertChannels } from "@/lib/checkin/alert-channels";
 import { getWatchList } from "@/lib/checkin/store";
 import type { CheckinDay, Person } from "@/lib/checkin/types";
 
@@ -84,9 +85,9 @@ async function DashboardPeople({ people }: { people: Person[] }) {
 async function Content() {
   const [app, t, tabs] = await Promise.all([requireApp(), getTranslations("checkin"), getTranslations("tabs")]);
   const membership = app.store.profile();
-  const [profile, today, history, people, push, watched] = await Promise.all([
+  const [profile, today, history, people, push, watched, channels] = await Promise.all([
     membership, membership.then((result) => result && !result.setup_pending ? app.store.today() : null),
-    app.store.history(7), app.store.people(), app.store.hasPush(), getWatchList(),
+    app.store.history(7), app.store.people(), app.store.hasPush(), getWatchList(), alertChannels(),
   ]);
   if (!profile || profile.setup_pending) redirect("/setup/time");
   const pendingInvite = (await cookies()).get("khairyat-personal")?.value;
@@ -113,7 +114,9 @@ async function Content() {
   return (
     <>
       <span data-warm-screen={!done || undefined} hidden />
-      {pendingInvite && /^[a-f0-9-]{36}$/.test(pendingInvite) && <InviteLink href={`/i/${pendingInvite}`}>{inviteText("continue")}</InviteLink>}
+      {watched.some(entry => channels.get(entry.person_id) === "off") &&
+        <InviteLink href="/invites" variant="secondary" className="bg-alert-soft text-sm text-alert-text">{inviteText("alertsOff")}</InviteLink>}
+      {pendingInvite && /^(?:[a-f0-9-]{36}|[2-9A-HJ-NP-Za-km-z]{8})$/.test(pendingInvite) && <InviteLink href={`/i/${pendingInvite}`}>{inviteText("continue")}</InviteLink>}
       <PushWarning registered={push} />
       <PeopleReminder userId={app.session.user.id} people={people} />
       <header className="flex flex-wrap items-end justify-between gap-3">

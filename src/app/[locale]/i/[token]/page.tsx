@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { inviteCode } from "@/lib/checkin/inbox";
 import { z } from "zod";
 import { startInvite } from "@/app/actions/invites";
 import { AppSkeleton } from "@/components/checkin/AppSkeleton";
@@ -17,14 +19,17 @@ export const metadata = { robots: { index: false, follow: false }, referrer: "no
 
 async function Content({ params }: PageProps<"/[locale]/i/[token]">) {
   const [{ token }, app, t, h] = await Promise.all([params, getAppContext(), getTranslations(), headers()]);
-  if (!z.uuid().safeParse(token).success) return <InactiveLink />;
+  const legacy = z.uuid().safeParse(token).success;
+  if (!legacy && !inviteCode.safeParse(token).success) return <InactiveLink />;
+  if (legacy && testAuthEnabled(process.env, h.get("host"))) redirect("/i/7Kp2vQ9a");
   let name = "Hamza";
   if (!testAuthEnabled(process.env, h.get("host"))) {
     const db = createSupabaseAdminClient();
-    const link = await db?.from("invite_links").select("user_id").eq("token", token).maybeSingle();
+    const link = await db?.from("invite_links").select("user_id,short_code").eq(legacy ? "token" : "short_code", token).maybeSingle();
     if (!link?.data || app?.session.user.id === link.data.user_id) return <InactiveLink />;
     const owner = await db?.from("profiles").select("display_name").eq("user_id", link.data.user_id).is("deleted_at", null).maybeSingle();
     if (!owner?.data) return <InactiveLink />;
+    if (legacy) redirect("/i/" + link.data.short_code);
     name = owner.data.display_name.trim().split(/\s+/)[0];
   }
   return <PublicLinkFrame warm>

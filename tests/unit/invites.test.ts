@@ -34,7 +34,7 @@ describe("Private invite inbox", () => {
     const foundation = migration("20261212000100_still_alive");
     await db.exec(foundation.slice(foundation.indexOf("create table public.profiles"), foundation.indexOf("-- Remove the old WhatsApp-era job")));
     for (const name of ["20261212000200_app_checkin_operations", "20261212000300_people_delivery", "20261213000100_admin",
-      "20261214000100_club_foundation", "20261214000200_ghost_room", "20261214000300_club_leaderboard", "20261214000400_club_admin","20261213000200_looking_out_for","20261215000100_username_accounts","20261215000200_invites","20261216000100_add_back", "20261216000300_club_account_invites"]) await db.exec(migration(name));
+      "20261214000100_club_foundation", "20261214000200_ghost_room", "20261214000300_club_leaderboard", "20261214000400_club_admin","20261213000200_looking_out_for","20261215000100_username_accounts","20261215000200_invites","20261216000100_add_back", "20261216000300_club_account_invites", "20261216000600_invite_alerts"]) await db.exec(migration(name));
     await db.query(`insert into auth.users (id, email)
       values ($1, 'alex@example.test'), ($2, 'bilal@example.test'), ($3, 'tess@example.test')`, [a, b, stranger]);
     await db.query(`insert into public.profiles(user_id, display_name, timezone, username, setup_pending)
@@ -70,9 +70,9 @@ describe("Private invite inbox", () => {
     const inbox = await result<{requests: {id:string}[]}>("khairyat_inbox($1)",[a]);
     expect(inbox.requests).toEqual([{ kind:"person", direct:true, country:null, name:"Bilal", id:expect.any(String) }]);
     const answer = () => result("khairyat_answer_watch_request($1,$2,'accepted',now())",[a,inbox.requests[0].id]);
-    expect(await answer()).toBe(false);
-    await db.query("insert into push_subscriptions(user_id,endpoint,p256dh,auth) values ($1,'https://example.test/a','k','a')",[a]);
     expect(await answer()).toBe(true);
+    expect(await answer()).toBe(false);
+    expect(await result("(select channel from khairyat_alert_channels($1) where person_id=$2)",[b,inbox.requests[0].id])).toBe("off");
     expect(await invite(b)).toBe("added");
     const cards = await result("(select jsonb_agg(c) from khairyat_watch_cards($1,now()) c)", [b]);
     expect(JSON.stringify(cards)).not.toMatch(/secret|Private|@/);
@@ -81,20 +81,27 @@ describe("Private invite inbox", () => {
     await db.query("update people set status='removed' where owner_id=$1 and contact_user_id=$2",[b,a]);
   });
 
-  it("rejects self, stale links and missing channels, and never accepts unverified email", async () => {
+  it("accepts before choosing alerts and preserves the connection after losing a device", async () => {
     const token = await result<string>("khairyat_inbox($1)->>'token'",[b]);
-    const accept = (user: string, email: string | null = null) => result("khairyat_accept_personal($1,$2,$3)",[user,token,email]);
-    expect(await accept(b)).toBe("invalid");
-    expect(await accept(a)).toBe("channel");
-    expect(await accept(a,"test@example.test")).toBe("confirm");
-    expect(await result("(select status from people where email='test@example.test')")).toBe("invited");
+    expect(token).toMatch(/^[2-9A-HJ-NP-Za-km-z]{8}$/);
+    const accept = (user: string) => result("khairyat_accept_link($1,$2)",[user,token]);
+    expect(await accept(b)).toBeNull();
+    const person = await accept(stranger);
+    expect(person).toBeTruthy();
+    expect(await accept(stranger)).toBe(person);
+    const channel = () => result("(select channel from khairyat_alert_channels($1) where person_id=$2)",[b,person]);
+    expect(await channel()).toBe("off");
     await db.query("insert into push_subscriptions(user_id,endpoint,p256dh,auth) values ($1,'https://example.test','k','a')",[stranger]);
-    expect(await accept(stranger)).toBe("accepted");
-    expect(await result("(select count(*)::int from khairyat_looking_out_for($1,now()))",[stranger])).toBe(1);
-    await db.query("update invite_links set token=gen_random_uuid() where user_id=$1",[b]);
-    expect(await accept(stranger)).toBe("invalid");
+    expect(await channel()).toBe("push");
+    await db.query("update invite_links set token=gen_random_uuid(), short_code=khairyat_short_code() where user_id=$1",[b]);
+    expect(await accept(stranger)).toBeNull();
     await db.query("delete from push_subscriptions where user_id=$1", [stranger]);
-    expect(await result("(select count(*)::int from khairyat_looking_out_for($1,now()))", [stranger])).toBe(0);
+    expect(await channel()).toBe("off");
+    expect(await result("(select count(*)::int from khairyat_looking_out_for($1,now()))", [stranger])).toBe(1);
+    await db.query("update person_alerts set email='private@example.test' where person_id=$1", [person]);
+    expect(await channel()).toBe("email");
+    expect(await result("(select email from people where id=$1)",[person])).toBeNull();
+    expect(await result("has_table_privilege('authenticated','person_alerts','select')")).toBe(false);
   });
 
   it("invites kept buddies by account, with no username or email sent to either side", async () => {
