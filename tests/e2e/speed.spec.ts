@@ -4,9 +4,8 @@ import { freshEmail, seedLinkReview, settle, signIn, stabilizeDevNavigation, THE
 
 const tabs = [
   { key: "people", screen: "people", heading: "My people", path: "/people", ready: "[data-people-list]" },
-  { key: "invites", screen: "invites", heading: "Invites", path: "/invites", ready: null },
+  { key: "inbox", screen: "inbox", heading: "Inbox", path: "/inbox", ready: null },
   { key: "club", screen: "club", heading: "The Yep Club", path: "/club", ready: "[data-club-directory]" },
-  { key: "settings", screen: "settings", heading: "Settings", path: "/settings", ready: '[aria-controls="settings-schedule-editor"]' },
   { key: "today", screen: "today", heading: "Still alive?", path: "/today", ready: null },
 ] as const;
 
@@ -172,7 +171,7 @@ test("captures every loading screen with a slow fixture", async ({ page, context
     ["/today", "today", "audit-speed@example.test"],
     ["/people", "people", "audit-speed@example.test"],
     ["/club", "club", "audit-speed@example.test"],
-    ["/invites", "invites", "audit-speed@example.test"],
+    ["/inbox", "inbox", "audit-speed@example.test"],
     ["/looking-out-for", "watching", "audit-speed@example.test"],
     ["/settings", "settings", "audit-speed@example.test"],
     ["/people/add", "add-person", "audit-add-speed@example.test"],

@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { addBack, answerWatchRequest, resolveWatchAlert, type WatchActionResult } from "@/app/actions/looking-out";
@@ -22,11 +23,10 @@ export function WatchRequestActions({ id }: { id: string }) {
   const [state, action, pending] = useActionState<WatchActionResult, FormData>(answerWatchRequest.bind(null, id), { status: "idle" });
   return (
     <form action={action} className="flex min-w-0 flex-wrap gap-2">
-      <Button data-primary-action type="submit" name="answer" value="accepted" variant="primary" pending={pending} className="flex-1 px-3 text-sm active:brightness-90">
+      <Button data-primary-action type="submit" name="answer" value="accepted" variant="primary" pending={pending} className="px-3 text-sm active:brightness-90">
         {t("accept")}
       </Button>
-      <Button type="submit" name="answer" value="declined" variant="secondary" disabled={pending} className="flex-1 px-3 text-sm">
-        {t("decline")}
+      <Button type="submit" name="answer" value="declined" variant="secondary" disabled={pending} className="size-control px-0!" aria-label={t("decline")}><X aria-hidden className="size-5 shrink-0" />
       </Button>
       {state.status === "unavailable" && <p role="alert" className="w-full text-sm text-alert-text">{t("requestError")}</p>}
     </form>
@@ -40,7 +40,7 @@ export function WatchAlertActions({ id, checkin, phone, name }: { id: string; ch
     <form action={action} className="flex min-w-0 flex-wrap gap-2">
       <input type="hidden" name="checkin" value={checkin} />
       {phone && <ButtonLink href={`tel:${phone}`} variant="brand" className="max-w-full wrap-anywhere px-3 text-center text-sm active:brightness-90">{t("call", { name })}</ButtonLink>}
-      <Button type="submit" variant="secondary" disabled={pending} className="flex-1 px-3 text-sm">{t("reach")}</Button>
+      <Button data-primary-action type="submit" variant="secondary" disabled={pending} className="flex-1 px-3 text-sm">{t("reach")}</Button>
       {state.status === "unavailable" && <p role="alert" className="w-full text-sm text-alert-text">{t("reachError")}</p>}
     </form>
   );

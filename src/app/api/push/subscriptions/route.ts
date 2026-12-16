@@ -1,12 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
-import { logAttempt } from "@/lib/notifications/deliver";
+import { notifyDevices } from "@/lib/notifications/deliver";
 import { captureException } from "@sentry/nextjs";
 import { z } from "zod";
 import { getAppContext, PushEndpointConflict } from "@/lib/checkin/store";
-import { pushChannel, trustedPushEndpoint } from "@/lib/notifications/push";
+import { trustedPushEndpoint } from "@/lib/notifications/push";
 import { vapidConfiguration } from "@/lib/notifications/vapid";
-import { SITE_NAME } from "@/lib/site";
 import messages from "../../../../../messages/en.json";
 
 const endpoint = z.string().max(2048).refine(trustedPushEndpoint);
@@ -55,20 +54,12 @@ export async function PUT(request: Request) {
     if (!subscription) return empty(404);
     if (!app.test && !config.error) {
       const db = createSupabaseAdminClient();
-      const receipt = randomUUID();
-      if (db) await logAttempt(db.from("push_deliveries").insert({
-        id: receipt, user_id: app.session.user.id, kind: "test", result: "sending",
-      }));
-      try {
-        await pushChannel(config).send({ subscription }, {
-          title: SITE_NAME, body: messages.checkin.push.message, url: "/settings",
-          idempotencyKey: "test:" + receipt, receipt, ttl: 60,
-        });
-      } catch (error) {
-        if (db) await logAttempt(db.from("push_deliveries").update({ result: "failed", error: "transport" }).eq("id", receipt));
-        throw error;
-      }
-      if (db) await logAttempt(db.from("push_deliveries").update({ result: "accepted" }).eq("id", receipt));
+      if (!db) return empty(503);
+      const result = await notifyDevices(db, app.session.user.id, {
+        kind: "test", device: subscription, body: messages.checkin.push.message, url: "/settings",
+        idempotencyKey: "test:" + randomUUID(), ttl: 60,
+      });
+      if (result !== "sent") return empty(502);
     }
     return empty(204);
   } catch (error) {

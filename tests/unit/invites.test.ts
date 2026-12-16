@@ -34,7 +34,7 @@ describe("Private invite inbox", () => {
     const foundation = migration("20261212000100_still_alive");
     await db.exec(foundation.slice(foundation.indexOf("create table public.profiles"), foundation.indexOf("-- Remove the old WhatsApp-era job")));
     for (const name of ["20261212000200_app_checkin_operations", "20261212000300_people_delivery", "20261213000100_admin",
-      "20261214000100_club_foundation", "20261214000200_ghost_room", "20261214000300_club_leaderboard", "20261214000400_club_admin","20261213000200_looking_out_for","20261215000100_username_accounts","20261215000200_invites","20261216000100_add_back", "20261216000300_club_account_invites", "20261216000600_invite_alerts"]) await db.exec(migration(name));
+      "20261214000100_club_foundation", "20261214000200_ghost_room", "20261214000300_club_leaderboard", "20261214000400_club_admin","20261213000200_looking_out_for","20261215000100_username_accounts","20261215000200_invites","20261216000100_add_back", "20261216000300_club_account_invites", "20261216000500_push_deliveries", "20261216000600_invite_alerts", "20261216000700_inbox"]) await db.exec(migration(name));
     await db.query(`insert into auth.users (id, email)
       values ($1, 'alex@example.test'), ($2, 'bilal@example.test'), ($3, 'tess@example.test')`, [a, b, stranger]);
     await db.query(`insert into public.profiles(user_id, display_name, timezone, username, setup_pending)
@@ -65,6 +65,7 @@ describe("Private invite inbox", () => {
     expect(await invite(stranger)).toBe("unavailable");
     expect(await invite(b)).toBe("unavailable");
     expect(await result("khairyat_answer_watch_request($1,$2,'accepted',now())",[b,original])).toBe(true);
+    expect(await result("(select body from notifications where user_id=$1 and kind='invite_accepted' order by created_at desc limit 1)",[a])).toBe("Bilal accepted your invite");
     expect(await invite(b)).toBe("sent");
     expect(await invite(b)).toBe("sent");
     const inbox = await result<{requests: {id:string}[]}>("khairyat_inbox($1)",[a]);
@@ -89,6 +90,7 @@ describe("Private invite inbox", () => {
     const person = await accept(stranger);
     expect(person).toBeTruthy();
     expect(await accept(stranger)).toBe(person);
+    expect(await result("(select count(*)::int from notifications where user_id=$1 and body='Tess accepted your invite')",[b])).toBe(1);
     const channel = () => result("(select channel from khairyat_alert_channels($1) where person_id=$2)",[b,person]);
     expect(await channel()).toBe("off");
     await db.query("insert into push_subscriptions(user_id,endpoint,p256dh,auth) values ($1,'https://example.test','k','a')",[stranger]);
@@ -121,5 +123,43 @@ describe("Private invite inbox", () => {
     expect(await invite(stranger,publicA)).toBe("saved");
     expect(await result("(select email from people where owner_id=$1 and contact_user_id=$2 and status='invited')",[stranger,a])).toBeNull();
     expect(await result("has_function_privilege('authenticated','khairyat_ghost_invite_buddy(uuid,uuid)','execute')")).toBe(false);
+  });
+  it("resolves a missed check-in for every watcher and broadcasts only invalidations", async () => {
+    await db.exec("begin");
+    try {
+      await db.exec(`
+        create table realtime.events(payload jsonb, topic text);
+        create function realtime.send(jsonb,text,text,boolean) returns void language sql as $body$
+          insert into realtime.events values ($1,$3);
+        $body$;
+      `);
+      for (const viewer of [b,stranger]) await result("khairyat_inbox($1)",[viewer]);
+      const checkin = (await db.query<{id:string}>(`insert into checkins(user_id,local_date,ask_at,remind_at,alert_at,status)
+        values($1,'2026-09-01',now()-interval '2 hours',now()-interval '1 hour',now(),'missed') returning id`, [a])).rows[0].id;
+      for (const watcher of [b,stranger]) {
+        await db.query(`insert into notifications(user_id,kind,title,body,url,data)
+          values($1,'missed_alert','K','Missed','/looking-out-for',jsonb_build_object('source',$2::text))`,[watcher,checkin]);
+      }
+      await db.query("update checkins set resolved_at=now() where id=$1",[checkin]);
+      expect(await result("(select count(*)::int from notifications where kind='missed_alert' and read_at is not null and resolved_at is not null)")).toBe(2);
+      const events = (await db.query<{payload:object;topic:string}>("select * from realtime.events")).rows;
+      expect(events.map(e => e.payload)).toEqual([{}, {}, {}, {}]);
+      expect(new Set(events.map(e => e.topic)).size).toBe(2);
+    } finally { await db.exec("rollback"); }
+  });
+
+  it("isolates inbox reads and updates, rejects browser inserts and expires only old rows", async () => {
+    await db.exec("begin");
+    try {
+      await db.exec("truncate notifications");
+      await db.query("insert into notifications(user_id,kind,title,body,url,created_at) values ($1,'checked_in','K','a','/today',now()),($2,'club','K','b','/club',now()-interval '91 days')",[a,b]);
+      await db.exec("set local test.member='"+a+"'; set local role authenticated");
+      expect((await db.query("select body from notifications")).rows).toEqual([{body:"a"}]);
+      expect((await db.query("update notifications set read_at=now() returning body")).rows).toEqual([{body:"a"}]);
+      await db.exec("reset role; select khairyat_clean_inbox()");
+      expect((await db.query("select body from notifications")).rows).toEqual([{body:"a"}]);
+      await db.exec("set local role authenticated");
+      await expect(db.exec("insert into notifications default values")).rejects.toThrow(/permission denied/);
+    } finally { await db.exec("rollback"); }
   });
 });

@@ -11,8 +11,8 @@ test("answers requests, shows statuses in the viewer's timezone, and clears an a
   await settle(page);
   const main = page.getByRole("main");
   const requests = main.getByRole("region", { name: "New requests" });
-  const omar = requests.getByRole("listitem").filter({ hasText: "Omar wants you" });
-  const mariam = requests.getByRole("listitem").filter({ hasText: "Mariam wants you" });
+  const omar = requests.getByRole("listitem").filter({ hasText: "Omar invited you" });
+  const mariam = requests.getByRole("listitem").filter({ hasText: "Mariam invited you" });
   await expect(omar).toHaveCount(0);
   await expect(main.getByRole("heading", { name: "Omar" })).toHaveCount(0);
   await expect(main.getByText(/No check-in by 08:37 \(13:37 Karachi\)/)).toBeVisible();
@@ -22,14 +22,14 @@ test("answers requests, shows statuses in the viewer's timezone, and clears an a
   await expect(main.getByText("Not asked yet", { exact: true })).toBeVisible();
   await expect(main.getByRole("link", { name: "Call Zara" })).toHaveAttribute("href", "tel:+442079460000");
   const nav = page.getByRole("navigation", { name: "App" });
-  const tab = nav.getByRole("link", { name: "My people", exact: true });
-  await expect(tab).toHaveAccessibleDescription("1 check-in needs attention");
+  const tab = nav.getByRole("link", { name: "People", exact: true });
+  await expect(tab).not.toHaveAttribute("aria-describedby");
   await expectNoSeriousA11yViolations(page);
   await main.getByRole("button", { name: "Add back Zara" }).click();
   await expect(main.getByText(/You can have up to 5 people/)).toBeVisible();
 
-  await nav.getByRole("link", { name: "Invites" }).click();
-  await expect(nav.getByRole("link", { name: "Invites" })).toHaveAccessibleDescription("2 new invites");
+  await nav.getByRole("link", { name: "Inbox" }).click();
+  await expect(nav.getByRole("link", { name: "Inbox" })).toHaveAccessibleDescription("4 new in your inbox");
   await omar.getByRole("button", { name: "Accept" }).click();
   await expect(omar).toHaveCount(0);
   await expect(page.getByText("Turn on notifications so you'll hear if Omar misses a check-in")).toBeVisible();
@@ -66,24 +66,27 @@ test("adds someone back once and keeps the desktop account menu in the sidebar",
   await expect(page.locator("header").getByRole("button",{name:"Account menu"})).toBeVisible();
 });
 
-test("five tabs, private account menu, room response, rotation and consent", async ({ page, context, baseURL }, info) => {
-  await signIn(context, baseURL, freshEmail(info, "audit-invites-watching"));
+test("four tabs, private account menu, room response, rotation and consent", async ({ page, context, baseURL }, info) => {
+  await signIn(context, baseURL, freshEmail(info, "audit-inbox-watching"));
   await page.goto("/invites");
   const nav = page.getByRole("navigation", { name: "App" });
-  await expect(nav.getByRole("link")).toHaveCount(5);
-  await expect(nav.getByRole("link").last()).toHaveAccessibleName("Settings");
+  await expect(nav.getByRole("link")).toHaveCount(4);
+  await expect(nav.getByRole("link").last()).toHaveAccessibleName("Club");
   await page.getByRole("button", { name: "Account menu" }).click();
-  await expect(page.getByRole("menuitem", { name: "Settings" })).toHaveCount(0);
+  await expect(page.getByRole("menuitem", { name: "Settings" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page).toHaveTitle(/\(3\) Khairyat/);
+  await expect(page).toHaveTitle(/\(7\) Khairyat/);
   await page.getByRole("listitem").filter({ hasText: "Ghost Room" }).getByRole("button", { name: "Decline" }).click();
-  await expect(page).toHaveTitle(/\(2\) Khairyat/);
+  await expect(page).toHaveTitle(/\(6\) Khairyat/);
+  await signIn(context, baseURL, freshEmail(info,"audit-add"));
+  await page.goto("/people/add");
   const link = page.getByRole("textbox", { name: "Your invite link" });
   const original = await link.inputValue();
-  await nav.getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("button", {name:"Account menu"}).click();
+  await page.getByRole("menuitem", {name:"Settings"}).click();
   await page.getByRole("button", { name: "Make a new invite link" }).click();
-  await expect(page.getByText("Your new link is ready in Invites.")).toBeVisible();
-  await nav.getByRole("link", { name: "Invites" }).click();
+  await expect(page.getByText("Your new link is ready in Add someone.")).toBeVisible();
+  await page.goto("/people/add");
   await expect(link).not.toHaveValue(original);
   expect(original).toMatch(/\/i\/[2-9A-HJ-NP-Za-km-z]{8}$/);
   await page.goto("/i/00000000-0000-4000-8000-000000000001");
@@ -114,14 +117,51 @@ test("shares a short link before the email form", async ({ context, baseURL, pag
   expect(new URL(href!).searchParams.get("text")).toBe("I'm using Khairyat. If I ever miss a check-in, it'll tell you. Tap to be one of my people: " + link);
 });
 
+test("Inbox paginates and keeps the full accessible badge above nine", async ({page,context,baseURL},info) => {
+  await signIn(context,baseURL,freshEmail(info,"audit-inbox-long"));
+  await page.goto("/inbox");
+  const link = page.getByRole("link",{name:"Inbox",exact:true});
+  await expect(link).toHaveAccessibleDescription("37 new in your inbox");
+  await expect(link.getByText("9+",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Load more"}).scrollIntoViewIfNeeded();
+  await expect(page.getByText("Club update 32")).toBeAttached();
+});
+
+test("Inbox handles pending actions, live focus refresh and explicit reads", async ({page,context,baseURL},info) => {
+  await signIn(context,baseURL,freshEmail(info,"audit-inbox"));
+  await page.goto("/invites");
+  await expect(page).toHaveURL(/\/inbox$/);
+  await expect(page).toHaveTitle("(5) Khairyat");
+  const other = await context.newPage();
+  await stabilizeDevNavigation(other);
+  await other.goto("/inbox");
+  await other.getByRole("button",{name:"Yep",exact:true}).click();
+  await expect(other).toHaveTitle("(4) Khairyat");
+  await other.close();
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(page).toHaveTitle("(4) Khairyat");
+  await page.getByRole("button",{name:"I've reached them"}).click();
+  await expect(page.getByText("Sara hasn't checked in")).toHaveCount(0);
+  await page.getByRole("button",{name:"Accept",exact:true}).click();
+  await expect(page).toHaveTitle("(2) Khairyat");
+  await page.getByRole("button",{name:/Bilal just checked in/}).click();
+  await expect(page).toHaveURL(/\/looking-out-for$/);
+  await page.getByRole("link",{name:"Inbox",exact:true}).click();
+  await expect(page).toHaveTitle("(1) Khairyat");
+  await page.getByRole("button",{name:"Mark all as read"}).click();
+  await expect(page).toHaveTitle("Khairyat");
+  await page.reload();
+  await expect(page.getByText("Unread",{exact:true})).toHaveCount(0);
+});
+
 for (const theme of THEMES) {
-  test(`Invites matches its ${theme} snapshot`, async ({ page, context, baseURL }, info) => {
+  test(`Inbox matches its ${theme} snapshot`, async ({ page, context, baseURL }, info) => {
     await useTheme(context, baseURL, theme);
-    await signIn(context, baseURL, freshEmail(info, "audit-invites-watching"));
+    await signIn(context, baseURL, freshEmail(info, "audit-inbox"));
     await page.goto("/invites");
-    await expect(page.getByText("3 new", { exact: true })).toBeVisible();
+    await expect(page.getByText("5 new", { exact: true })).toBeVisible();
     await settle(page);
-    await expect(page).toHaveScreenshot(`invites-${theme}.png`, { fullPage: true, maxDiffPixelRatio: 0.001 });
+    await expect(page).toHaveScreenshot(`inbox-${theme}.png`, { fullPage: true, maxDiffPixelRatio: 0.001 });
   });
 
   test(`Looking out for matches its ${theme} snapshot`, async ({ page, context, baseURL }, info) => {

@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNod
 import { RouteSkeleton } from "./RouteSkeleton";
 
 const screens = {
-  "/invites": "invites", "/today": "today", "/people": "people", "/looking-out-for": "watching", "/club": "club", "/settings": "settings",
+  "/inbox": "inbox", "/today": "today", "/people": "people", "/looking-out-for": "watching", "/club": "club", "/settings": "settings",
 } as const;
 type TabPath = keyof typeof screens;
 

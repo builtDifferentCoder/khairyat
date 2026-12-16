@@ -7,7 +7,7 @@ const { context, subscribe, lookup, send, configuration } = vi.hoisted(() => ({
   context: vi.fn(), subscribe: vi.fn(), lookup: vi.fn(), send: vi.fn(), configuration: vi.fn(),
 }));
 
-vi.mock("@/lib/supabase/server", () => ({ createSupabaseAdminClient: () => null }));
+vi.mock("@/lib/supabase/server", () => ({ createSupabaseAdminClient: () => ({ from: () => ({ upsert: async () => ({error:null}), insert: async () => ({error:null}), update: () => ({eq: async () => ({error:null})}) }) }) }));
 vi.mock("@/lib/checkin/store", () => ({
   getAppContext: context,
   PushEndpointConflict: class PushEndpointConflict extends Error {},

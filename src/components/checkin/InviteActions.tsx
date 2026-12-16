@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { respondToClub } from "@/app/actions/club";
@@ -12,8 +13,8 @@ export function RoomActions({ id }: { id: string }) {
   const [result, action, pending] = useActionState<ClubResult, FormData>(respondToClub, { status: "idle" });
   return <form action={action} className="flex flex-wrap gap-2">
     <input type="hidden" name="member" value={id} />
-    <Button type="submit" data-primary-action name="operation" value="accept" variant="brand" pending={pending} className="flex-1 px-3 text-sm active:brightness-90">{t("checkin.lookingOut.accept")}</Button>
-    <Button type="submit" name="operation" value="decline" variant="secondary" disabled={pending} className="flex-1 px-3 text-sm">{t("checkin.lookingOut.decline")}</Button>
+    <Button type="submit" data-primary-action name="operation" value="accept" variant="brand" pending={pending} className="px-3 text-sm active:brightness-90">{t("checkin.lookingOut.accept")}</Button>
+    <Button type="submit" name="operation" value="decline" variant="secondary" disabled={pending} className="size-control px-0!" aria-label={t("checkin.lookingOut.decline")}><X aria-hidden className="size-5 shrink-0" /></Button>
     {!["idle", "ready", "declined", "saved"].includes(result.status) && <p role="alert" className="w-full">{t("app.error")}</p>}
   </form>;
 }

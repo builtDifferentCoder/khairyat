@@ -16,9 +16,20 @@ export function LiveInvites({ count, topic, live }: { live: boolean; count: numb
     if (!live) return;
     const previous = document.title;
     const title = count ? `(${count}) Khairyat` : "Khairyat";
-    document.title = title;
+    const syncTitle = () => { if (document.title !== title) document.title = title; };
+    syncTitle();
+    // Streamed route metadata can replace the title after the layout effect.
+    const observer = new MutationObserver(syncTitle);
+    observer.observe(document.head, {childList:true, subtree:true, characterData:true});
     const setBadge = (n: number) => (n ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.())?.catch(() => {});
     setBadge(count);
+    return () => {
+      observer.disconnect();
+      if (document.title === title) document.title = previous;
+    };
+  }, [count, path, live]);
+  useEffect(() => {
+    if (!live) return;
     let disposed = false;
     let disconnect: (() => void) | undefined;
     let timer: ReturnType<typeof setTimeout>;
@@ -39,9 +50,8 @@ export function LiveInvites({ count, topic, live }: { live: boolean; count: numb
       clearTimeout(timer);
       disconnect?.();
       window.removeEventListener("focus", update);
-      if (document.title === title) document.title = previous;
-      setBadge(0);
+      void navigator.clearAppBadge?.().catch(() => {});
     };
-  }, [count, topic, router, path, live]);
+  }, [topic, router, live]);
   return count > 0 ? <TabAttention invite id={id + "-count"} count={count} description={t("count", { count })} /> : null;
 }

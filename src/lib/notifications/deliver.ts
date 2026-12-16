@@ -48,7 +48,7 @@ function vapidChannel() {
   return settings.error ? null : pushChannel(settings);
 }
 
-type PushKind = "ask" | "remind" | "alert" | "checked_in" | "test";
+type PushKind = "ask" | "remind" | "alert" | "checked_in" | "test" | "invite_received" | "ghost_room_request" | "club" | "streak_tier";
 
 export async function logAttempt(query: PromiseLike<{ error: unknown }>) {
   try {
@@ -60,39 +60,52 @@ export async function logAttempt(query: PromiseLike<{ error: unknown }>) {
 
 export async function notifyDevices(db: SupabaseClient, user: string, notification: {
   body: string; url?: string; idempotencyKey: string; checkinToken?: string;
-  kind?: PushKind; ttl?: number; retry?: boolean;
+  kind: PushKind; source?: string; device?: { endpoint: string; keys: { auth: string; p256dh: string } }; ttl?: number; retry?: boolean;
 }) {
+  // Stable across leases and devices. Never persist signed action tokens.
+  const hash = createHash("sha256").update(user + ":" + notification.idempotencyKey).digest("hex");
+  const id = [hash.slice(0,8),hash.slice(8,12),"8"+hash.slice(13,16),"a"+hash.slice(17,20),hash.slice(20,32)].join("-");
+  const target = new URL(notification.url ?? "/today", siteUrl());
+  const { error } = await db.from("notifications").upsert({
+    id, user_id: user, kind: notification.kind === "alert" ? "missed_alert" : notification.kind,
+    title: SITE_NAME, body: notification.body, data: { source: notification.source },
+    url: notification.kind === "alert" ? "/looking-out-for" : target.pathname + target.search,
+  }, { onConflict: "id", ignoreDuplicates: true });
+  // Preserve existing safety pushes during rollout before the owner applies the migration.
+  if (error && !["PGRST205", "42P01"].includes(error.code)) throw error;
   const channel = vapidChannel();
   const kind = notification.kind;
   async function record(result: "skipped" | "failed" | "sending", error: string | null, id = randomUUID(), device_key?: string) {
-    if (kind) await logAttempt(db.from("push_deliveries").insert({ id, user_id: user, kind, result, error, device_key }));
+    await logAttempt(db.from("push_deliveries").insert({ id, user_id: user, kind, result, error, device_key }));
   }
   if (!channel) {
     await record("failed", "configuration");
     return "failed" as const;
   }
-  const subscriptions = dataOrThrow(await db.from("push_subscriptions")
+  const subscriptions = notification.device ? [{ id: "test", endpoint: notification.device.endpoint, ...notification.device.keys, failed_count: 0 }] : dataOrThrow(await db.from("push_subscriptions")
     .select("id,endpoint,auth,p256dh,failed_count").eq("user_id", user)
     .order("last_success_at", { ascending: false, nullsFirst: false }).limit(8)) as Subscription[];
   if (!subscriptions.length) await record("skipped", "no_subscription");
+  const notificationId = error ? undefined : id;
   const results = await Promise.all(subscriptions.map(async ({ id, endpoint, auth, p256dh, failed_count }) => {
     const deviceKey = createHash("sha256").update(notification.idempotencyKey + ":" + id).digest("hex");
-    if (kind && notification.retry) {
+    if (notification.retry) {
       const { data } = await db.from("push_deliveries").select("id").eq("device_key", deviceKey)
         .eq("result", "accepted").limit(1);
       if (data?.length) return "sent";
     }
-    const receipt = kind ? randomUUID() : undefined;
+    const receipt = randomUUID();
     await record("sending", null, receipt, deviceKey);
     async function finish(result: "accepted" | "failed", error: string | null) {
-      if (receipt) await logAttempt(db.from("push_deliveries").update({ result, error }).eq("id", receipt));
+      await logAttempt(db.from("push_deliveries").update({ result, error }).eq("id", receipt));
     }
     try {
       await channel.send({ subscription: { endpoint, keys: { p256dh, auth } }, checkinToken: notification.checkinToken },
-        { ...notification, receipt, title: SITE_NAME });
+        { body: notification.body, idempotencyKey: notification.idempotencyKey, url: notification.url, ttl: notification.ttl, notificationId, receipt, title: SITE_NAME });
     } catch (error) {
       const code = (error as Partial<WebPushError>)?.statusCode;
       await finish("failed", typeof code === "number" ? "HTTP " + code : "transport");
+      if (notification.device) throw error;
       if (code === 404 || code === 410) {
         await db.from("push_subscriptions").delete().eq("id", id);
       } else {
@@ -101,11 +114,11 @@ export async function notifyDevices(db: SupabaseClient, user: string, notificati
       return code === 404 || code === 410 ? "unavailable" : "failed";
     }
     await finish("accepted", null);
-    await db.from("push_subscriptions").update({ failed_count: 0, last_success_at: new Date().toISOString() }).eq("id", id);
+    if (!notification.device) await db.from("push_subscriptions").update({ failed_count: 0, last_success_at: new Date().toISOString() }).eq("id", id);
     return "sent";
   }));
-  if (kind && results.includes("failed")) return "failed" as const;
-  return results.includes("sent") ? "sent" : results.includes("failed") ? "failed" : "unavailable";
+  if (results.includes("failed")) return "failed" as const;
+  return results.includes("sent") ? "sent" : "unavailable";
 }
 
 async function verifiedRecipient(db: SupabaseClient, contact: Person) {
@@ -144,8 +157,8 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
     const body = job.kind === "club-request" ? t("club.notification.request", { letter }) : job.kind === "club-entered"
       ? t("club.notification.entered", { letter }) : t("club.notification.accepted");
     const idempotencyKey = job.delivery_key;
-    const url = new URL(job.kind === "club-request" ? "/invites" : "/club?view=requests", siteUrl()).href;
-    if (await notifyDevices(db, job.owner_id, { body, url, idempotencyKey }) === "sent") return sent("push");
+    const url = new URL(job.kind === "club-request" ? "/inbox" : "/club?view=requests", siteUrl()).href;
+    if (await notifyDevices(db, job.owner_id, { kind: job.kind === "club-request" ? "ghost_room_request" : "club", source: job.kind === "club-request" ? idempotencyKey.split(":")[1] : undefined, body, url, idempotencyKey }) === "sent") return sent("push");
     const { data, error } = await db.auth.admin.getUserById(job.owner_id);
     if (error && error.code !== "user_not_found") throw error;
     const email = data?.user?.email_confirmed_at && data.user.email;
@@ -178,14 +191,14 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
     if (!promoted || !row?.checked_in_at || row.status !== "checked_in" ||
         Date.parse(row.checked_in_at) >= Date.parse(row.alert_at) || nowMs - Date.parse(job.created_at) > DAY_MS) return skipped;
     const body = t("streaks.celebrate", { tier: current.key, name: t(`streaks.${current.key}`) });
-    const outcome = await notifyDevices(db, owner.user_id, { body, url: new URL("/streaks", siteUrl()).href, idempotencyKey: key });
+    const outcome = await notifyDevices(db, owner.user_id, { kind: "streak_tier", body, url: new URL("/streaks", siteUrl()).href, idempotencyKey: key });
     return outcome === "sent" ? sent("push") : outcome === "failed" ? failed("push") : skipped;
   }
   if (job.kind === "ask" || job.kind === "reminder") {
     if (!row || row.status !== "pending" || paused || Date.parse(row.alert_at) <= nowMs) return skipped;
     const body = job.kind === "ask" ? t("checkin.push.message") : t("alerts.push.reminder");
     return await notifyDevices(db, owner.user_id, {
-      kind: job.kind === "ask" ? "ask" : "remind", retry: (job.attempts ?? 1) > 1,
+      source: row.id, kind: job.kind === "ask" ? "ask" : "remind", retry: (job.attempts ?? 1) > 1,
       ttl: Math.max(1, Math.floor((Date.parse(row.alert_at) - nowMs) / 1000)),
       body, idempotencyKey: key, checkinToken: signingSecret ? signPushCheckin(owner.user_id, row.id, signingSecret, nowMs) : undefined,
     }) === "sent" ? sent("push") : failed("push");
@@ -205,7 +218,7 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
   if (job.kind === "invite" && !contact.email) {
     if (!contact.contact_user_id) return skipped;
     const outcome = await notifyDevices(db, contact.contact_user_id, {
-      body: t("alerts.email.invited", { name }), idempotencyKey: key, url: new URL("/invites", siteUrl()).href,
+      kind: "invite_received", source: contact.id, body: t("alerts.email.invited", { name }), idempotencyKey: key, url: new URL("/inbox", siteUrl()).href,
     });
     return outcome === "sent" ? sent("push") : outcome === "failed" ? failed("push") : skipped;
   }
@@ -231,7 +244,7 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
     decline = { label: t("checkin.lookingOut.decline"), url: url + "?decline=1" };
     const recipient = dataOrThrow(await db.rpc("khairyat_invite_recipient", { p_person: contact.id }));
     if (recipient) await notifyDevices(db, recipient, {
-      body: title, idempotencyKey: key + ":push", url: new URL("/invites", siteUrl()).href,
+      kind: "invite_received", source: contact.id, body: title, idempotencyKey: key + ":push", url: new URL("/inbox", siteUrl()).href,
     }).catch(() => {});
   } else if (job.kind === "missed" && row) {
     const token = signLink({
@@ -245,7 +258,7 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
       const recipient = await verifiedRecipient(db, contact);
       if (!recipient) return skipped;
       const outcome = await notifyDevices(db, recipient, {
-        kind: "alert", retry: (job.attempts ?? 1) > 1, body: title, idempotencyKey: key, url: new URL(cta.url).pathname,
+        source: row.id, kind: "alert", retry: (job.attempts ?? 1) > 1, body: title, idempotencyKey: key, url: new URL(cta.url).pathname,
       });
       return outcome === "sent" ? sent("push") : outcome === "failed" ? failed("push") : skipped;
     }
@@ -285,6 +298,10 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
 
 export async function runNotificationTick(db: SupabaseClient, now: Date) {
   dataOrThrow(await db.rpc("khairyat_tick", { p_now: now.toISOString() }));
+  try {
+    const cleanup = await db.rpc("khairyat_clean_inbox");
+    if (cleanup.error) console.error("Inbox retention unavailable");
+  } catch { console.error("Inbox retention unavailable"); }
   const lease = randomUUID();
   const jobs = dataOrThrow(await db.rpc("khairyat_claim_notifications", { p_lease: lease, p_limit: limit })) as Job[];
   const counts = { sent: 0, failed: 0, skipped: 0 };

@@ -51,7 +51,7 @@ async function Panel({ theme }: { theme: "light" | "dark" }) {
       <Notice tone="success">{t("dev.ready")}</Notice>
       <div aria-hidden="true" className="h-control w-full rounded-card bg-surface-soft" />
       <h3>{t("dev.tabs")}</h3>
-      <AppTabs active="today" links={{ today: `#${theme}-actions`, people: `#${theme}-card`, invites: `#${theme}-card`, settings: `#${theme}-fields` }} />
+      <AppTabs active="today" links={{ today: `#${theme}-actions`, people: `#${theme}-card`, inbox: `#${theme}-card`, club: `#${theme}-fields` }} />
     </section>
   );
 }
