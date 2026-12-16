@@ -20,7 +20,7 @@ export async function loginAdmin(form: FormData) {
     try {
       const db = test ? null : createSupabaseAdminClient();
       const address = h.get("x-vercel-forwarded-for")?.split(",")[0].trim() || "local";
-      const p_source = createHmac("sha256", config.hash).update("source:" + address).digest("hex");
+      const p_source = createHmac("sha256", config.signingKey).update("source:" + address).digest("hex");
       const slot = await db?.rpc("admin_login_slot", { p_source });
       if (test || slot?.data === true) {
         success = Buffer.byteLength(password) <= 72 && await compare(password, config.hash) && config.email === email;

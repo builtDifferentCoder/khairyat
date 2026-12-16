@@ -26,5 +26,8 @@ try {
 }
 if (!process.exitCode) {
   if (password.length < 14 || Buffer.byteLength(password) > 72) throw new Error("Use at least 14 characters and at most 72 UTF-8 bytes.");
-  console.log(await hash(password, 12));
+  const output = await hash(password, 12);
+  process.stderr.write("Paste only the next line into ADMIN_PASSWORD_HASH in Vercel Production. Keep it private.\n");
+  console.log(output);
+  process.stderr.write("Use ADMIN_EMAIL (singular) and the password you just typed to sign in after redeploying.\n");
 }
