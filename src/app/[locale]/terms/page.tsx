@@ -2,14 +2,9 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { LegalPage } from "@/components/sections/LegalPage";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
-import { pageAlternates } from "@/lib/site-url";
-import messages from "../../../../messages/en.json";
+import { publicMetadata } from "@/lib/public-metadata";
 
-export const metadata: Metadata = {
-  title: messages.legal.terms.title,
-  description: messages.legal.terms.intro,
-  alternates: pageAlternates(DEFAULT_LOCALE, "/terms"),
-};
+export const metadata: Metadata = publicMetadata("terms");
 
 export default function Page() {
   setRequestLocale(DEFAULT_LOCALE);

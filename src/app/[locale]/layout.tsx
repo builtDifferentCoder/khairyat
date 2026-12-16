@@ -16,21 +16,13 @@ export function generateStaticParams() {
   return LOCALE_CODES.map((locale) => ({ locale }));
 }
 
-const { title, description, ogAlt } = messages.meta;
+const { title, description } = messages.meta;
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title,
   description,
-  openGraph: {
-    type: "website",
-    siteName: title,
-    title,
-    description,
-    locale: DEFAULT_LOCALE,
-    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: ogAlt }],
-  },
-  twitter: { card: "summary_large_image", title, description, images: [{ url: "/twitter-image.png", alt: ogAlt }] },
+  robots: { index: false, follow: false },
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [

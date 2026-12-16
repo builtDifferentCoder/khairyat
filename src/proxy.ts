@@ -9,6 +9,17 @@ const intl = createMiddleware(routing);
 
 export default async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname.replace(/^\/en(?=\/|$)/, "");
+  if (["GET","HEAD"].includes(request.method) && (path !== request.nextUrl.pathname ||
+      request.nextUrl.hostname === "www.khairyat.com" ||
+      (request.nextUrl.hostname === "khairyat.com" && request.nextUrl.protocol === "http:"))) {
+    const canonical = request.nextUrl.clone();
+    if (["www.khairyat.com","khairyat.com"].includes(canonical.hostname)) {
+      canonical.protocol = "https:";
+      canonical.hostname = "khairyat.com";
+    }
+    canonical.pathname = path || "/";
+    return NextResponse.redirect(canonical, 301);
+  }
   const guest = ["/", "", "/welcome", "/login", "/signup", "/recover"].includes(path);
   const today = () => NextResponse.redirect(new URL("/today", request.url), {
     headers: { "Cache-Control": "private, no-store" },
