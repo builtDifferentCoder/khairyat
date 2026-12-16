@@ -91,11 +91,13 @@ test("four tabs, private account menu, room response, rotation and consent", asy
   expect(original).toMatch(/\/i\/[2-9A-HJ-NP-Za-km-z]{8}$/);
   await page.goto("/i/00000000-0000-4000-8000-000000000001");
   await expect(page).toHaveURL(/\/i\/7Kp2vQ9a$/);
+  await expect(page).toHaveTitle("Khairyat invitation");
   await settle(page);
   await page.getByRole("button", { name: "Accept" }).click();
   await expect(page.getByText("Turn on notifications so you'll hear if Hamza misses a check-in")).toBeVisible();
   await page.getByRole("button", { name: "Get alerts by email instead" }).click();
   await page.getByLabel("Email for alerts").fill("contact@example.test");
+  await expect(page).toHaveTitle("Khairyat invitation");
   await page.getByRole("button", { name: "Send verification code" }).click();
   await page.getByLabel("Enter the 6-digit code from your email").fill("123456");
   await page.getByRole("button", { name: "Confirm email" }).click();

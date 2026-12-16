@@ -16,7 +16,9 @@ import { getAppContext } from "@/lib/checkin/store";
 import { subscriptionPublicKey } from "@/lib/notifications/vapid";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
-export const metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" } as const;
+import messages from "../../../../../messages/en.json";
+
+export const metadata = { title: messages.invites.pageTitle, robots: { index: false, follow: false }, referrer: "no-referrer" } as const;
 
 async function Content({ params }: PageProps<"/[locale]/i/[token]">) {
   const [{ token }, app, t, h] = await Promise.all([params, getAppContext(), getTranslations(), headers()]);

@@ -324,6 +324,7 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
       await page.getByRole("button", { name: "Accept", exact: true }).first().click();
       await page.getByRole("button", { name: "Get alerts by email instead" }).click();
       await expect(page.getByLabel("Email for alerts")).toBeVisible();
+      if (route.startsWith("/i/")) await expect(page).toHaveTitle("Khairyat invitation");
     }
     if (route === "/setup/notifications?from=today") {
       await expect(page.getByRole("heading", { name: "Notifications are blocked for khairyat.com." })).toBeVisible();
