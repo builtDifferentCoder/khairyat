@@ -46,3 +46,10 @@ export function testUserFromCookie(value: string | undefined): { id: string; ema
   if (!/^[^\s@]+@[^\s@]+$/.test(email)) return null;
   return { id: `test-${email}`, email };
 }
+
+export async function waitForTestRender(value?: string) {
+  const delay = Number(value ?? 0);
+  if (Number.isInteger(delay) && delay > 0 && delay <= 3_000) {
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+}

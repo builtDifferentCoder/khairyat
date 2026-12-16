@@ -2,6 +2,12 @@ import { defineConfig, devices } from "@playwright/test";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { randomUUID } from "node:crypto";
+import { hashSync } from "bcryptjs";
+
+process.env.E2E_ADMIN_PASSWORD ??= randomUUID();
+process.env.E2E_ADMIN_HASH ??= hashSync(process.env.E2E_ADMIN_PASSWORD, 10);
+
 const port = 3100;
 const isCI = Boolean(process.env.CI);
 const production = isCI || process.env.PLAYWRIGHT_PRODUCTION === "1";

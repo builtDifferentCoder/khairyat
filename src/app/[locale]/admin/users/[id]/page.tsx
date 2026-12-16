@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { z } from "zod";
@@ -11,12 +11,10 @@ import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { getUserDetail } from "@/lib/admin/data";
 import { adminUserMonth } from "@/lib/admin/users-url";
 import { getAdminContext } from "@/lib/auth/admin";
-import { getSession } from "@/lib/auth/session";
 
 async function Content({ params, searchParams }: Pick<PageProps<"/[locale]/admin/users/[id]">, "params" | "searchParams">) {
   await connection();
-  const [session, input, query, t] = await Promise.all([getSession(), params, searchParams, getTranslations()]);
-  if (!session) redirect("/admin");
+  const [input, query, t] = await Promise.all([params, searchParams, getTranslations()]);
   const context = await getAdminContext();
   if (!context || !z.uuid().safeParse(input.id).success) notFound();
   const selected = adminUserMonth(query.month);
@@ -26,7 +24,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/[locale]/admin
   return (
     <AdminFrame active="users" title={title}>
       <TextLink data-primary-action href="/admin/users" className="self-start">{t("admin.user.back")}</TextLink>
-      <AdminUserDetails context={context} detail={detail} month={selected} />
+      <AdminUserDetails context={context} detail={detail} month={selected} club={query.tab === "club"} />
     </AdminFrame>
   );
 }

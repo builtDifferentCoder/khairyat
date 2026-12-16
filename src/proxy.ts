@@ -20,10 +20,13 @@ export default async function proxy(request: NextRequest) {
   const blocked = () => NextResponse.rewrite(new URL(`/${DEFAULT_LOCALE}/retired-route`, request.url), {
     status: 404, headers: { "Cache-Control": "private, no-store" },
   });
-  if (admin && testAuthEnabled(process.env, request.headers.get("host"))) {
-    const user = testUserFromCookie(request.cookies.get(TEST_USER_COOKIE)?.value);
-    const { testAdminRole } = await import("./lib/auth/admin");
-    return user && !testAdminRole(user.email) ? blocked() : intl(request);
+  if (admin) {
+    const { adminConfig, adminCookie, validAdminSession } = await import("./lib/auth/admin-session");
+    const config = adminConfig(request.headers.get("host"));
+    if (path !== "/admin" && !validAdminSession(config, request.cookies.get(adminCookie)?.value)) return blocked();
+    const response = intl(request);
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
   }
 
   const env = supabasePublicEnv();
@@ -42,20 +45,8 @@ export default async function proxy(request: NextRequest) {
       },
     },
   });
-  let signedIn = false;
-  let noAccess = false;
-  if (admin) {
-    const [{ resolveAdminRole }, { createSupabaseAdminClient }] = await Promise.all([
-      import("./lib/auth/admin"), import("./lib/supabase/server"),
-    ]);
-    const { data: { user } } = await client.auth.getUser();
-    noAccess = Boolean(user && (!user.email || !user.email_confirmed_at ||
-      !(await resolveAdminRole(createSupabaseAdminClient(), user.email))));
-  } else {
-    const { data } = await client.auth.getClaims();
-    signedIn = Boolean(data?.claims.sub);
-  }
-  const response = noAccess ? blocked() : guest && signedIn ? today() : intl(request);
+  const { data } = await client.auth.getClaims();
+  const response = guest && data?.claims.sub ? today() : intl(request);
   applyResponseCookies?.(response);
   response.headers.set("Cache-Control", "private, no-store");
   return response;

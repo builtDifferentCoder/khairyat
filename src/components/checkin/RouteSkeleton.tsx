@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 
 type Screen = "streaks" | "invites" | "today" | "people" | "watching" | "settings" | "club" | "add-person" |
-  "setup-time" | "setup-push" | "setup-person" | "admin-overview" | "admin-users" | "admin-detail" | "admin-roles" |
+  "setup-time" | "setup-push" | "setup-person" | "admin-overview" | "admin-users" | "admin-detail" |
   "admin-club" | "admin-club-settings";
 
 function Block({ className }: { className: string }) {

@@ -182,7 +182,6 @@ test("captures every loading screen with a slow fixture", async ({ page, context
     ["/admin", "admin-overview", "owner-admin@example.test"],
     ["/admin/users", "admin-users", "owner-admin@example.test"],
     ["/admin/users/6c4617b9-4906-4cbb-b301-000000000001", "admin-detail", "owner-admin@example.test"],
-    ["/admin/roles", "admin-roles", "owner-admin@example.test"],
     ["/admin/club/settings", "admin-club-settings", "owner-admin@example.test"],
   ] as const;
   for (const [route, screen, email] of screens) {

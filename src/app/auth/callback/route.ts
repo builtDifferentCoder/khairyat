@@ -4,7 +4,6 @@ import { chosenLocale, pageUrl } from "@/lib/auth/redirects";
 import { TEST_USER_COOKIE, testAuthEnabled, testUserFromCookie } from "@/lib/auth/test-mode";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 import { CONNECT_COOKIE, readLink } from "@/lib/notifications/links";
-import { ADMIN_INTENT_COOKIE } from "@/lib/auth/admin";
 import { recordClubSignIn } from "@/lib/club/data";
 
 const OTP_TYPES: ReadonlyArray<EmailOtpType> = ["email", "magiclink", "signup"];
@@ -12,15 +11,13 @@ const OTP_TYPES: ReadonlyArray<EmailOtpType> = ["email", "magiclink", "signup"];
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const locale = chosenLocale(request.cookies);
-  const forAdmin = request.cookies.get(ADMIN_INTENT_COOKIE)?.value === "1";
-  const toLogin = (error: string) => NextResponse.redirect(pageUrl(origin, locale, forAdmin ? "/admin" : "/login", { error }));
+  const toLogin = (error: string) => NextResponse.redirect(pageUrl(origin, locale, "/login", { error }));
   const isTest = testAuthEnabled(process.env, request.headers.get("host"));
   const connect = request.cookies.get(CONNECT_COOKIE)?.value;
   const pendingContact = connect && ((isTest && connect === "review") ||
     readLink(connect, "connect", process.env.ALERT_SIGNING_SECRET ?? "", Date.now()));
   const toLanding = () => {
-    const response = NextResponse.redirect(pageUrl(origin, locale, forAdmin ? "/admin" : pendingContact ? "/connect" : "/today"));
-    if (forAdmin) response.cookies.delete(ADMIN_INTENT_COOKIE);
+    const response = NextResponse.redirect(pageUrl(origin, locale, pendingContact ? "/connect" : "/today"));
     return response;
   };
 

@@ -10,7 +10,7 @@ import { type ClubAdminMember, getClubAdminBoard, getClubAdminFlags, getClubAdmi
 import type { AdminContext } from "@/lib/auth/admin";
 import { countryName } from "@/lib/club/model";
 
-export const clubAdminViews = ["overview", "reports", "flagged", "leaderboard", "settings"] as const;
+export const clubAdminViews = ["overview", "reports", "flagged", "leaderboard", "settings", "members"] as const;
 export type ClubAdminView = (typeof clubAdminViews)[number];
 export const clubMemberOperations = ["warn", "suspend", "ban", "ban-account", "remove-entry"] as const;
 
@@ -259,4 +259,28 @@ export async function ClubAdminLeaderboard({ context, week }: { context: AdminCo
       </Card>
     </>
   );
+}
+
+export async function ClubMembers({ context, page }: { context: AdminContext; page: number }) {
+  const t = await getTranslations("adminClub");
+  const start = (page - 1) * 24;
+  const { data, error } = context.test ? { data: page === 1 ? [
+    { user_id: "6c4617b9-4906-4cbb-b301-000000000001", letter: "A", country_code: "GB", joined_at: "2026-12-05T00:00:00Z" },
+  ] : [], error: null } : await context.db.from("club_members").select("user_id,letter,country_code,joined_at")
+    .order("joined_at", { ascending: false }).order("user_id").range(start, start + 24);
+  if (error) throw error;
+  return <section className="flex flex-col gap-4">
+    <h2 className="text-2xl">{t("views.members")}</h2>
+    {!data.length && <p>{t("emptyMembers")}</p>}
+    <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      {data.slice(0, 24).map(row => <ButtonLink key={row.user_id} variant="secondary" className="flex-wrap gap-2 py-3"
+        href={"/admin/users/" + row.user_id + "?tab=club"}>
+        {row.letter} · {countryName(row.country_code) ?? t("unknown")} · {adminDate(row.joined_at)}
+      </ButtonLink>)}
+    </div>
+    <div className="flex flex-wrap gap-2">
+      {page > 1 && <ButtonLink variant="secondary" href={"/admin/club?view=members&page=" + (page - 1)}>{t("previousMembers")}</ButtonLink>}
+      {data.length > 24 && <ButtonLink variant="secondary" href={"/admin/club?view=members&page=" + (page + 1)}>{t("nextMembers")}</ButtonLink>}
+    </div>
+  </section>;
 }

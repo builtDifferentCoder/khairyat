@@ -13,6 +13,7 @@ test.beforeEach(async ({ page, context, baseURL }, info) => {
 });
 
 test("keeps moderation and attached evidence behind admin access", async ({ page, context, baseURL }) => {
+  await context.clearCookies({ name: "khairyat-admin" });
   await signIn(context, baseURL, "ordinary@example.test");
   await page.goto(reportPath);
   await expect(page.getByRole("heading", { name: /page not found/i })).toBeVisible();
@@ -37,7 +38,7 @@ test("keeps moderation and attached evidence behind admin access", async ({ page
   await page.getByRole("button", { name: "Save moderation action" }).click();
   await expect(page.getByText("No open reports.")).toBeVisible();
   await expect(page.getByText("Suspended", { exact: true })).toBeVisible();
-  await page.goto(`/admin/users/${sampleId}`);
+  await page.goto(`/admin/users/${sampleId}?tab=club`);
   await expect(page.getByRole("heading", { name: "Yep Club", exact: true })).toBeVisible();
   await expect(page.getByText("Reviewed the attached transcript.", { exact: true })).toBeVisible();
   await expect(page.getByText("This line was included with the report.")).toHaveCount(0);

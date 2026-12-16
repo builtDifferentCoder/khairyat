@@ -4,6 +4,7 @@ import { AdminActionForm } from "@/components/admin/AdminActionForm";
 import { AdminDeleteUser } from "@/components/admin/AdminDeleteUser";
 import { adminDate } from "@/components/admin/AdminOverview";
 import { ClubMemberDetails } from "@/components/admin/ClubAdmin";
+import { ButtonLink } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -65,8 +66,8 @@ async function CheckinCalendar({ rows, today, month: selected, historyUrl, Headi
   );
 }
 
-export async function AdminUserDetails({ context, detail, month, filters }: {
-  context: AdminContext; detail: AdminUserDetail; month?: string; filters?: AdminUserFilters;
+export async function AdminUserDetails({ context, detail, month, filters, club = false }: {
+  context: AdminContext; detail: AdminUserDetail; month?: string; filters?: AdminUserFilters; club?: boolean;
 }) {
   const { user, profile, people, checkins, alerts, subscriptions } = detail;
   const [t, canDelete, member] = await Promise.all([getTranslations(), canDeleteAdminUser(context, user), getClubAdminMember(context, user.id)]);
@@ -79,10 +80,17 @@ export async function AdminUserDetails({ context, detail, month, filters }: {
   return (
     <>
       <p className="text-text-muted">{user.email ?? t("admin.users.unset")} · {t("admin.users.joined")} {adminDate(user.joined_at)}</p>
+      {member && <nav className="flex flex-wrap gap-2" aria-label={t("admin.profile")}>
+        <ButtonLink href={"/admin/users/" + user.id} variant={!club ? "primary" : "secondary"} aria-current={!club ? "page" : undefined}>{t("admin.profile")}</ButtonLink>
+        <ButtonLink href={"/admin/users/" + user.id + "?tab=club"} variant={club ? "primary" : "secondary"} aria-current={club ? "page" : undefined}>{t("adminClub.memberTitle")}</ButtonLink>
+      </nav>}
+      {club && member ? <ClubMemberDetails member={member} title={t("adminClub.memberTitle")} heading={Heading} canModerate /> :
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
           <Heading className="text-2xl">{t("admin.user.settings")}</Heading>
           {profile ? <dl className="grid grid-cols-2 gap-3 text-sm">
+            <div><dt className="text-text-muted">{t("admin.users.streak")}</dt><dd>{profile.current_streak ?? 0}</dd></div>
+            <div><dt className="text-text-muted">{t("admin.best")}</dt><dd>{profile.best_streak ?? 0}</dd></div>
             <div><dt className="text-text-muted">{t("admin.users.timezone")}</dt><dd>{profile.timezone}</dd></div>
             <div><dt className="text-text-muted">{t("admin.user.schedule")}</dt><dd className="tabular">{profile.checkin_time.slice(0, 5)}</dd></div>
             <div><dt className="text-text-muted">{t("admin.user.reminder")}</dt><dd>{t("checkin.settings.minutesValue", { minutes: profile.reminder_after_minutes })}</dd></div>
@@ -154,8 +162,8 @@ export async function AdminUserDetails({ context, detail, month, filters }: {
           {canDelete && user.email && <AdminDeleteUser userId={user.id} email={user.email} action={action} />}
           <p className="text-sm text-text-muted">{t("admin.user.audit")}</p>
         </Card>
-      </div>
-      {member && <ClubMemberDetails member={member} title={t("adminClub.memberTitle")} heading={Heading} canModerate={context.user.id !== user.id} />}
+      </div>}
+      {filters && member && <ClubMemberDetails member={member} title={t("adminClub.memberTitle")} heading={Heading} canModerate={context.user.id !== user.id} />}
     </>
   );
 }

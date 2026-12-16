@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 import { freshEmail, settle, signIn, stabilizeDevNavigation, THEMES, useTheme } from "./helpers";
 
 const owner = "owner-admin@example.test";
-const staff = "staff-admin@example.test";
 const sampleEmail = "alexandria.marguerite.fitzgerald.anderson@example.test";
 const sampleId = "6c4617b9-4906-4cbb-b301-000000000001";
 
@@ -21,10 +20,21 @@ test("uses a separate sign-in and hides admin from ordinary accounts", async ({ 
   await page.goto("/admin");
   await expect(page.getByRole("heading", { name: "Khairyat admin" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Email" })).toBeVisible();
-  await page.getByRole("link", { name: /google/i }).click();
-  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /google/i })).toHaveCount(0);
   await signIn(context, baseURL, "ordinary@example.test");
-  for (const route of ["/admin", "/admin/users", `/admin/users?user=${sampleId}`, `/admin/users/${sampleId}`, "/admin/roles"]) {
+  await page.getByLabel("Email").fill(owner);
+  await page.getByLabel("Password").fill("not-the-test-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await page.getByLabel("Email").fill(owner);
+  await page.getByLabel("Password").fill(process.env.E2E_ADMIN_PASSWORD!);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  expect((await context.cookies()).find(c => c.name === "khairyat-admin")).toMatchObject({ httpOnly: true, sameSite: "Strict" });
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByLabel("Password")).toBeVisible();
+  expect((await context.cookies()).some(c => c.name === "khairyat-e2e-user")).toBe(true);
+  for (const route of ["/admin/club", "/admin/users", `/admin/users?user=${sampleId}`, `/admin/users/${sampleId}`, "/admin/roles"]) {
     expect((await page.goto(route))?.status()).toBe(404);
     await expect(page.getByRole("heading", { name: /page not found/i })).toBeVisible();
   }
@@ -92,28 +102,17 @@ test("opens user details in a popup and requires the exact email before deleting
   await expect(user).toHaveCount(0);
 });
 
-test("only owners can change admin roles", async ({ page, context, baseURL }) => {
-  await signIn(context, baseURL, staff);
-  await page.goto("/admin/roles");
-  await expect(page.getByRole("heading", { name: "Admins" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Add admin" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /remove admin/i })).toHaveCount(0);
+test("shows members and streaks without role management", async ({ page, context, baseURL }) => {
   await signIn(context, baseURL, owner);
-  await page.goto("/admin/roles");
-  await expect(page.getByRole("button", { name: `Remove admin ${owner}` })).toHaveCount(0);
-  await page.getByLabel("Admin email").fill("new-admin@example.test");
-  await page.getByRole("button", { name: "Add admin" }).click();
-  const remove = page.getByRole("button", { name: "Remove admin new-admin@example.test" });
-  await expect(remove).toBeVisible();
-  await remove.click();
-  await expect(remove).toHaveCount(0);
-  await page.getByLabel("Admin email").fill(sampleEmail);
-  await page.getByRole("button", { name: "Add admin" }).click();
-  await expect(page.getByRole("button", { name: `Remove admin ${sampleEmail}` })).toBeVisible();
-  await page.goto(`/admin/users?user=${sampleId}`);
-  const dialog = page.getByRole("dialog", { name: /Alexandria Marguerite/ });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator("summary").filter({ hasText: "Delete user" })).toHaveCount(0);
+  await context.addCookies([{name: "khairyat-e2e-admin", value: "club-admin-members", url: baseURL!}]);
+  await page.goto("/admin");
+  await page.getByRole("link", {name:"Yep Club", exact:true}).click();
+  await page.getByRole("link", {name:"Members", exact:true}).click();
+  await page.locator('a[href*="tab=club"]').click();
+  await expect(page.getByRole("heading", {name:"Yep Club", exact:true})).toBeVisible();
+  await page.getByRole("link", {name:"Profile", exact:true}).click();
+  await expect(page.getByText("Best streak")).toBeVisible();
+  await expect(page.getByText("Admins", {exact:true})).toHaveCount(0);
 });
 
 for (const theme of THEMES) {
