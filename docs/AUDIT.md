@@ -16,7 +16,13 @@
 | A11Y1 | Accessibility | Medium | After accepting a personal invite, axe intermittently found an empty document title on the mobile page. | Screen reader users can lose their place. | Provide an explicit invitation title, avoid unrelated sign-in cookie changes and check the title before and after acceptance. |
 | PRV3 | Legacy data | Low | Some older notifications have no source ID, and old detached records may lack an account ID. | A name in a historical message may outlive an account. | Let Inbox retention clear old rows and review detached records privately. Never match deletions on a display name. |
 | MAIL1 | Domain | Medium | DMARC monitors without an aggregate reporting address. | Delivery failures and spoofing can go unnoticed. | Add a working reporting mailbox and review alignment before enforcing quarantine. |
-| PERF1 | Mobile | Medium | Terms scored 76 on the initial mobile run. | Some mobile visitors may wait for interaction. | On repeat, Terms scored 97. No redesign or performance patch needed. |
+| PERF1 | Mobile | Medium | Terms scored 76 on the initial mobile run. | Some mobile visitors may wait for interaction. | Terms scored 97 after security changes and 90 after the final deployment. No redesign or performance patch needed. |
+
+## Launch decision
+
+Hold final sign-off until the account deletion trigger is installed, the provider and DNS settings are verified, and the outstanding security review is complete. The code changes for SEO1, SEC1 and PRV2 deployed. PRV1 depends on the database step below. No critical finding was confirmed. No production accounts were deleted during testing.
+
+The SEO PR was merged while a UX job was still running. That job passed. A separate post-merge run identified the intermittent title problem, fixed in #79. The [combined release CI](https://github.com/builtDifferentCoder/khairyat/actions/runs/49905875688) passed the build, unit, browser, visual, UX and Lighthouse checks before the final code merge.
 
 ## Public site measurements
 
@@ -24,11 +30,11 @@ Mobile Lighthouse CLI on the canonical production URLs, fresh headless browser, 
 
 | Page | Before | After |
 |---|---|---|
-| / | 85 / 100 / 100 | 94 / 100 / 100 |
+| / | 85 / 100 / 100 | 95 / 100 / 100 |
 | /privacy | 96 / 100 / 100 | 96 / 100 / 100 |
-| /terms | 76 / 100 / 100 | 97 / 100 / 100 |
+| /terms | 76 / 100 / 100 | 90 / 100 / 100 |
 
-After measurements are from the deployed SEO and security fixes at 19a791e. The privacy page score was taken before the new disclosure copy. The preview requires authentication and is noindexed, so it was excluded.
+After measurements are from production at d05811c after Vercel confirmed deployment and the new privacy copy was visible. The Terms trace initially missed navigation start, so only that page was rerun. The protected preview was excluded. All three pages met all three targets.
 
 The public inventory is home, Privacy and Terms. FAQ is a section of home. The website spec checks the single H1, H2s, metadata, install icons, manifest, preview and an actual 404. Testing used 390 and 1440 screenshots in both themes. The local public and auth UX pass covered six widths, 72 cases including a successful isolated retry after one keyboard test timed out. No redesign.
 
@@ -90,7 +96,7 @@ Two-account deletion test scans every public table after removing one auth row a
 - Confirmed the deployed nonce-based script policy has no unsafe-inline script permission. Inline styles remain allowed. COOP is same-origin. Hosted auth uses HttpOnly, Secure and SameSite=Lax. Admin cookies use Strict. Browser-facing values include the public site and donation URLs, Supabase project URL and anonymous key, Sentry ingest DSN, Turnstile site key and VAPID public key.
 - Public HTML checks for home, Privacy and Terms found title lengths 51, 56 and 50 and description lengths 155, 143 and 142. Each has one H1, the expected canonical URL and sharing image. Home includes JSON-LD. Login, signup, recovery and admin sign-in all returned noindex and nofollow.
 - After the security deployment, the first home trace failed with NO_NAVSTART. A fresh complete mobile run measured 94 / 100 / 100 for home, 96 / 100 / 100 for Privacy and 97 / 100 / 100 for Terms. Repeated runs vary. The scores alone do not establish a specific speed improvement.
-- Gitleaks checked all refs of the full checkout. An additional scan of 272 commit objects and 3,470 unique blobs including printable binary strings had zero findings with explicit file boundaries. A preliminary concatenation joined a blank RESEND_API_KEY at the end of .env.example to the next object's Git ID. Verified the original empty value in blob 89be1962 (history b77dcdc, 9539708, faa7a8a, 6cc45d3). This was a scan artifact. npm audit again reported zero advisories. No package was removed without confirmed disuse.
+- Gitleaks checked all refs of the full checkout. An additional scan of 273 commit objects and 3,476 unique blobs including printable binary strings had zero findings with explicit file boundaries. A preliminary concatenation joined a blank RESEND_API_KEY at the end of .env.example to the next object's Git ID. Verified the original empty value in blob 89be1962 (history b77dcdc, 9539708, faa7a8a, 6cc45d3). This was a scan artifact. npm audit again reported zero advisories. No package was removed without confirmed disuse.
 - The UX suite checks serious and critical axe findings, pointer styles, focus and layout across both themes at 320, 375, 390, 768, 1024 and 1440, with 1280 added for app layouts. Redirect aliases are covered through their destinations. The post-SEO main run caught the invite title regression at light 375 and dark 390. The targeted fix passed 24 local UX cases plus the acceptance flow. [SEO PR](https://github.com/builtDifferentCoder/khairyat/pull/76), [security PR](https://github.com/builtDifferentCoder/khairyat/pull/77), [privacy PR](https://github.com/builtDifferentCoder/khairyat/pull/78), [accessibility PR](https://github.com/builtDifferentCoder/khairyat/pull/79).
 - In Vercel → Khairyat → Settings → Environment Variables, confirm ALERT_SIGNING_SECRET, CRON_SECRET, TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY are set for Production. Do not send values to support. In Domains → www.khairyat.com → Edit, check Redirect to khairyat.com. If offered, select 301 and save. Verify the HTTP policy separately with Vercel if 301 is required. No domain or dashboard settings were changed.
 - Before launch, have the security reviewer complete the pending independent checks, provider retention review and negative authorization coverage. No outside service grades, zero-risk guarantees or live Supabase permission results are claimed.
