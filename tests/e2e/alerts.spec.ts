@@ -15,7 +15,7 @@ test("accepts an email invitation once and offers notifications", async ({ page,
   await page.getByRole("button", { name: "Accept", exact: true }).click();
   await expect(page).toHaveURL(/\/connect$/);
   await expect(page.getByRole("heading", { name: "You're one of Ali's people." })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Get alerts as notifications" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Turn on notifications" })).toBeVisible();
   await page.goto("/invite/review");
   await expect(page.getByRole("heading", { name: "This link has expired or was already used." })).toBeVisible();
   await signIn(context, baseURL, "sara@example.test");

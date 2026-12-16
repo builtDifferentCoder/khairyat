@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { respondToClub } from "@/app/actions/club";
 import type { ClubResult } from "@/lib/club/model";
 import { SITE_URL } from "@/lib/site";
@@ -18,7 +18,7 @@ export function RoomActions({ id }: { id: string }) {
   </form>;
 }
 
-export function ShareInvite({ token }: { token: string }) {
+export function ShareInvite({ token, adding = false }: { token: string; adding?: boolean }) {
   const t = useTranslations("invites");
   const [status, set] = useState<"share" | "copied" | "copyError">("share");
   const url = SITE_URL + "/i/" + token;
@@ -31,13 +31,17 @@ export function ShareInvite({ token }: { token: string }) {
     catch { set("copyError"); }
   }
   return <section className="min-w-0 rounded-card bg-plum p-4 text-on-plum">
-    <h2 className="font-sans font-bold">{t("link")}</h2>
+    <h2 className="font-sans font-bold">{t(adding ? "shareTitle" : "link")}</h2>
     <p className="mt-1 text-sm text-on-plum-muted">{t("hint")}</p>
-    <div className="mt-3 flex gap-2">
+    <div className="mt-3 flex flex-col gap-3">
       <input aria-label={t("link")} readOnly value={url} onFocus={e => e.currentTarget.select()}
-        className="min-w-0 flex-1 rounded-control bg-plum-raised px-3 font-mono text-xs text-on-plum" />
-      <button data-primary-action onClick={share} className="min-h-control rounded-control bg-sun px-4 font-bold text-on-bright">{t("share")}</button>
+        className="min-h-control w-full min-w-0 rounded-control bg-plum-raised px-3 font-mono text-xs text-on-plum" />
+      <div className="flex flex-wrap gap-2">
+        <button type="button" data-primary-action onClick={share} className="app-button min-h-control flex-1 rounded-control bg-sun px-3 font-bold text-on-bright">{t(status === "copied" ? "copied" : "share")}</button>
+        <a className={buttonClasses("surface", "flex-1 px-3 text-sm")} href={"https://wa.me/?text=" + encodeURIComponent(t("whatsappText", { link: url }))}
+          target="_blank" rel="noopener noreferrer">{t("whatsapp")}</a>
+      </div>
     </div>
-    <p role="status" className="text-sm">{status !== "share" && t(status)}</p>
+    <p role="status" className="text-sm">{status === "copyError" && t(status)}</p>
   </section>;
 }

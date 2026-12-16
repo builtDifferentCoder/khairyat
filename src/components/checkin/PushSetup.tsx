@@ -36,8 +36,8 @@ function report(step: PushStep, error: unknown, problem: string) {
 type Problem = ReturnType<typeof pushProblem> | ReturnType<typeof pushResponseProblem> | "ios";
 type Status = "idle" | "enabled" | "sent" | Problem;
 
-export function PushSetup({ publicKey, next, settings = false, alternative }: {
-  publicKey?: string; next?: string; settings?: boolean; alternative?: ReactNode;
+export function PushSetup({ publicKey, next, settings = false, alternative, onEnabled }: {
+  publicKey?: string; next?: string; settings?: boolean; alternative?: ReactNode; onEnabled?: () => void;
 }) {
   const t = useTranslations("checkin");
   const browser = useSyncExternalStore<ReturnType<typeof browserState> | "loading">(subscribe, browserState, () => "loading");
@@ -81,6 +81,7 @@ export function PushSetup({ publicKey, next, settings = false, alternative }: {
         body: JSON.stringify(mode === "enable" ? subscription : { endpoint: subscription.endpoint }),
       });
       if (response.ok) {
+        if (mode === "enable") onEnabled?.();
         setStatus(mode === "enable" ? "enabled" : "sent");
       } else {
         const problem = pushResponseProblem(response.status);
@@ -98,7 +99,7 @@ export function PushSetup({ publicKey, next, settings = false, alternative }: {
 
   if (status === "enabled" && next) return <ButtonLink href={next}>{t("setup.continue")}</ButtonLink>;
 
-  const blocked = browser === "denied" || status === "denied";
+  const blocked = (!onEnabled && browser === "denied") || status === "denied";
   const ios = status === "ios";
   const success = status === "enabled" || status === "sent";
   const unavailable = browser === "loading" || pending !== null;
@@ -130,7 +131,7 @@ export function PushSetup({ publicKey, next, settings = false, alternative }: {
           {pending === "test" ? t("forms.working") : t("push.test")}
         </Button>
       )}
-      {!settings && <p className="text-center text-sm text-text-subtle">{t("push.hint")}</p>}
+      {!settings && !onEnabled && <p className="text-center text-sm text-text-subtle">{t("push.hint")}</p>}
       {alternative ?? (next && <ButtonLink href={next} variant="secondary">{t("push.later")}</ButtonLink>)}
     </div>
   );

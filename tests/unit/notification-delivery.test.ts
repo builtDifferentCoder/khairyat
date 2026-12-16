@@ -25,6 +25,7 @@ function fixture({ paused = false, status = "missed", kind = "missed", pushOnly 
     delivery_key: alert.delivery_key + (pushOnly ? ":push" : "") };
   const tables: Record<string, object> = {
     profiles: profile,
+    person_alerts: { email: "sara@example.test" },
     people: { id: contact, email: "sara@example.test", status: "accepted", contact_user_id: linked ? "test-device" : null },
     checkins: { id: checkin, status, alert_at: "2026-10-25T11:00:00Z", resolved_at: null },
     push_subscriptions: [{ id: "browser", endpoint: "https://fcm.googleapis.com/abc", auth: "auth", p256dh: "key", failed_count: 0 }],
@@ -155,6 +156,16 @@ describe("notification tick", () => {
       { onConflict: "delivery_key", ignoreDuplicates: true });
     expect(rpc).toHaveBeenCalledWith("khairyat_finish_notification",
       expect.objectContaining({ p_id: alert.id, p_channel: "email", p_result: "sent", p_retry: false }));
+  });
+
+  it("keeps acceptance separate from consent to alert email", async () => {
+    const { db, tables } = fixture();
+    tables.person_alerts = { email: null };
+    expect(await runNotificationTick(db, now)).toMatchObject({ skipped: 1 });
+    expect(email).not.toHaveBeenCalled();
+    tables.person_alerts = { email: "alerts@example.test" };
+    expect(await runNotificationTick(db, now)).toMatchObject({ sent: 1 });
+    expect(email).toHaveBeenCalledWith("alerts@example.test", expect.anything());
   });
 
   it("sends the independent push with the signed alert", async () => {

@@ -1,6 +1,8 @@
 import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
+import { inbox } from "@/lib/checkin/inbox";
+import { ShareInvite } from "./InviteActions";
 import { PersonForm } from "@/components/checkin/PersonForm";
 import { SetupProgress } from "@/components/checkin/SetupProgress";
 import { ButtonLink } from "@/components/ui/Button";
@@ -9,7 +11,7 @@ import { requireProfile } from "@/lib/checkin/session";
 
 export async function AddPersonScreen({ setup }: { setup: boolean }) {
   const [app, t] = await Promise.all([requireProfile(), getTranslations()]);
-  const people = await app.store.people();
+  const [people, links] = await Promise.all([app.store.people(), setup ? null : inbox()]);
   if (setup && people.length) redirect("/today");
   const content = (
     <>
@@ -19,13 +21,19 @@ export async function AddPersonScreen({ setup }: { setup: boolean }) {
         </Link>
       )}
       <h1 className="text-app-heading">{t("checkin.people.title")}</h1>
-      <p className="text-text-muted">{t("checkin.people.addHint")}</p>
+      {setup && <p className="text-text-muted">{t("checkin.people.addHint")}</p>}
       {people.filter(({ status }) => status === "invited" || status === "accepted").length >= 5 ? (
         <>
           <p role="status">{t("checkin.forms.limit")}</p>
           <ButtonLink href="/people" variant="secondary">{t("tabs.people")}</ButtonLink>
         </>
-      ) : <PersonForm setup={setup} />}
+      ) : <>
+        {!setup && <>
+          {links ? <ShareInvite token={links.token} adding /> : <p role="alert">{t("invites.error")}</p>}
+          <h2>{t("invites.byEmail")}</h2>
+        </>}
+        <PersonForm setup={setup} />
+      </>}
       {setup && <ButtonLink href="/today" variant="secondary">{t("checkin.people.skip")}</ButtonLink>}
     </>
   );
