@@ -1,5 +1,8 @@
 {
   "meta": {
+    "home": {"title":"Khairyat | Free daily check-in app for living alone","description":"Live alone? Pick a time and tap once a day to say you're okay. If you miss a check-in, Khairyat alerts the people you choose by notification or email."},
+    "privacy": {"title":"Khairyat privacy policy | Your check-in data and choices","description":"See what Khairyat stores about your account, daily check-ins and people, how alerts work, which services we use and how to delete your account."},
+    "terms": {"title":"Khairyat terms of use | Daily check-ins and alerts","description":"Read the terms for using Khairyat, including how daily check-ins and missed alerts work, your responsibilities and what to do in an emergency."},
     "title": "Khairyat",
     "description": "A free daily check-in. One tap tells your people you're good.",
     "ogAlt": "Khairyat: Still alive? Prove it. Once a day."

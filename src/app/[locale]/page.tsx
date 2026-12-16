@@ -11,11 +11,9 @@ import { SunIllustration } from "@/components/ui/SunIllustration";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { Link } from "@/i18n/navigation";
 import { getIdentity } from "@/lib/auth/session";
-import { pageAlternates } from "@/lib/site-url";
+import { publicMetadata, questions, structuredData } from "@/lib/public-metadata";
 
-export function generateMetadata() {
-  return { alternates: pageAlternates(DEFAULT_LOCALE, "/") };
-}
+export const metadata = publicMetadata("home");
 
 const steps = [
   { key: "pick", icon: Clock3, tone: "bg-sun" },
@@ -30,7 +28,6 @@ const audiences = [
   { key: "nightShift", icon: MoonStar },
 ] as const;
 
-const questions = ["free", "emergency", "away", "alerts", "delete"] as const;
 
 async function GuestSignIn() {
   const [user, t] = await Promise.all([getIdentity(), getTranslations("foundation")]);
@@ -198,6 +195,7 @@ export default async function Home() {
         </nav>
       } />
       <main id="main">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
         <Hero />
         <HowItWorks />
         <FreeAndFaq />

@@ -1,3 +1,4 @@
+import { privatePaths } from "./src/lib/private-paths";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { withSentryConfig } from "@sentry/nextjs/config";
@@ -39,6 +40,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      ...privatePaths.flatMap(segment => ["", "/en"].map(prefix => ({
+        source: prefix + "/" + segment + "/:path*",
+        headers: [{key:"X-Robots-Tag", value:"noindex, nofollow"}],
+      }))),
       { source: "/sw.js", headers: [{ key: "Service-Worker-Allowed", value: "/" }] },
     ];
   },

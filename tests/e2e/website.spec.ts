@@ -12,8 +12,8 @@ test("serves the new browser, install and link preview assets", async ({ page, r
   await expect(favicon).toHaveAttribute("href", "/brand/khairyat-icon-32.png");
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/brand/khairyat-icon-180.png");
   const preview = page.locator('meta[property="og:image"]');
-  await expect(preview).toHaveAttribute("content", /\/opengraph-image\.png/);
-  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", /\/twitter-image\.png/);
+  await expect(preview).toHaveAttribute("content", /\/brand\/link-preview-og-1200x630\.png/);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", /\/brand\/link-preview-og-1200x630\.png/);
   const alt = "Khairyat: Still alive? Prove it. Once a day.";
   await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", alt);
   await expect(page.locator('meta[name="twitter:image:alt"]')).toHaveAttribute("content", alt);
@@ -27,7 +27,7 @@ test("serves the new browser, install and link preview assets", async ({ page, r
   ]);
   const previewUrl = new URL((await preview.getAttribute("content"))!);
   const files = ["/icon.svg", "/brand/khairyat-icon-32.png", "/brand/khairyat-icon-180.png", "/brand/khairyat-badge-96.png",
-    "/brand/khairyat-icon-maskable-512.png", previewUrl.pathname, "/twitter-image.png"];
+    "/brand/khairyat-icon-maskable-512.png", previewUrl.pathname];
   for (const file of files) expect((await request.get(file)).ok(), file).toBe(true);
 
   if (process.env.BRAND_REVIEW === "1") {
@@ -65,6 +65,28 @@ test("takes visitors from the home page to sign-up", async ({ page }) => {
   await expect(welcome.getByRole("heading", { name: title, exact: true })).toBeVisible();
   await expect(welcome.getByText(description, { exact: true })).toBeVisible();
   await expect(welcome.getByRole("link", { name: "Get started, it's free", exact: true })).toHaveAttribute("href", "/signup");
+});
+
+test("only the public pages are indexable and English paths are canonical", async ({page,request})=>{
+  for(const path of ["/","/terms","/privacy"]) {
+    const res = await page.goto(path);
+    expect(res?.headers()["x-robots-tag"]).toBeUndefined();
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("h2").first()).toBeVisible();
+    await expect(page).toHaveTitle(/^.{50,60}$/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content",/^.{140,160}$/);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content","index, follow");
+    for(const field of ['property="og:image"','name="twitter:image"']) {
+      await expect(page.locator("meta["+field+"]")).toHaveAttribute("content",/brand\/link-preview-og-1200x630.png$/);
+    }
+  }
+  const locale = await request.get("/en/privacy",{maxRedirects:0});
+  expect(locale.status()).toBe(301);
+  expect(locale.headers().location).toMatch(/\/privacy$/);
+  const auth = await page.goto("/login");
+  expect(auth?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content","noindex, nofollow");
+  expect((await request.get("/missing-launch-page")).status()).toBe(404);
 });
 
 test("explains the check-in and links to the public legal pages", async ({ page }) => {

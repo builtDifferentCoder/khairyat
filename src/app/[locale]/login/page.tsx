@@ -9,7 +9,7 @@ import { pageAlternates } from "@/lib/site-url";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations({ locale: DEFAULT_LOCALE, namespace: "login" });
-  return { title: t("metaTitle"), alternates: pageAlternates(DEFAULT_LOCALE, "/login"), robots: { index: false } };
+  return { title: t("metaTitle"), alternates: pageAlternates(DEFAULT_LOCALE, "/login"), robots: { index: false, follow: false } };
 }
 
 async function NoticesFromUrl({ searchParams }: { searchParams: PageProps<"/[locale]/login">["searchParams"] }) {
