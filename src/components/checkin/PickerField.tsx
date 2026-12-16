@@ -38,10 +38,18 @@ export function PickerField({ label, display, hint, open, onOpen, onClose, child
 
   useEffect(() => {
     if (!open) return;
+    window.addEventListener("khairyat:dismiss", onClose);
+    return () => window.removeEventListener("khairyat:dismiss", onClose);
+  }, [open, onClose]);
+
+  useEffect(() => {
+    if (!open) return;
     const modal = dialog.current;
     if (modal && !modal.open) modal.showModal();
     panel.current?.querySelector<HTMLElement>("[data-picker-focus]")?.focus({ preventScroll: Boolean(modal) });
-    return () => { if (modal?.open) modal.close(); };
+    return () => {
+      if (modal?.open) modal.close();
+    };
   }, [open, narrow]);
 
   function close() {

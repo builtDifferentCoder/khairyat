@@ -98,6 +98,7 @@
     "cta": "Back to the home page"
   },
   "app": {
+    "updated": "Updated",
     "error": "Khairyat couldn't load this page.",
     "retry": "Try again"
   },

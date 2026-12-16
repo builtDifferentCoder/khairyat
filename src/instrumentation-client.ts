@@ -1,5 +1,10 @@
 import { privateData, scrubEvent } from "@/lib/monitoring/scrub";
 
+import { recoverChunk } from "@/lib/notifications/reload";
+
+window.addEventListener("error", event => recoverChunk(event.error ?? event.message));
+window.addEventListener("unhandledrejection", event => recoverChunk(event.reason));
+
 let progressTimeout: ReturnType<typeof setTimeout> | undefined;
 
 export function onRouterTransitionStart(url: string) {

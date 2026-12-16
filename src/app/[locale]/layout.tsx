@@ -1,3 +1,4 @@
+import { PushNavigation } from "@/components/checkin/PushNavigation";
 import type { Metadata } from "next";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
@@ -61,7 +62,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
       <body className="min-h-full">
         <ThemeSync />
         <Suspense><NavigationProgress /></Suspense>
-        <NextIntlClientProvider messages={{ admin, alerts, app, checkin, club, dev, invites, login, settings, tabs }}>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={{ admin, alerts, app, checkin, club, dev, invites, login, settings, tabs }}><Suspense><PushNavigation /></Suspense>{children}</NextIntlClientProvider>
       </body>
     </html>
   );
