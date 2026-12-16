@@ -1,3 +1,4 @@
+import { limitedText } from "@/lib/security";
 import { z } from "zod";
 import { getClubContext } from "@/lib/club/data";
 import { ghostNow, ghostRealtimeToken, readGhostState, relayGhostEvent } from "@/lib/club/ghost-data";
@@ -32,9 +33,9 @@ export async function POST(request: Request, { params }: RouteContext<"/api/club
     return new Response(null, { status: 403, headers });
   }
   if (Number(request.headers.get("content-length")) > 4_096) return new Response(null, { status: 413, headers });
-  const [context, { peer }, content] = await Promise.all([getClubContext(), params, request.text().catch(() => "")]);
+  const [context, { peer }, content] = await Promise.all([getClubContext(), params, limitedText(request, 4096)]);
   if (!context || !z.uuid().safeParse(peer).success) return new Response(null, { status: 404, headers });
-  if (content.length > 4_096) return new Response(null, { status: 413, headers });
+  if (content === null) return new Response(null, { status: 413, headers });
   try {
     const input = ghostRelayInput.safeParse(JSON.parse(content));
     if (!input.success) return Response.json({ status: "invalid" }, { status: 400, headers });

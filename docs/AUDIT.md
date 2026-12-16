@@ -49,3 +49,24 @@ Suggested wording for future copy reviews, one phrase at a time where it reads n
 - npm audit returned zero advisories. Dependabot covers npm and Actions weekly. Gitleaks found no matches in the initial non-shallow all-ref Git scan or the existing 57-file static build. Only .env.example appeared in history. No key rotation was indicated by those scans. The existing local build has not been tied to the release commit.
 - The live 404 returned HTTP 404. HTTP and www pointed to the HTTPS apex. The initial HTTPS response set HSTS for two years with subdomains and preload, nosniff, frame denial and strict-origin-when-cross-origin. A header alone does not establish preload enrollment.
 - Mozilla Observatory, SecurityHeaders, Semgrep OWASP and a preview ZAP report are unverified. No grade or third-party scan result is assumed.
+
+## Security review and authorization inventory
+
+SEC1–4 changes cover a per-response script nonce, COOP, secure hosted cookies, pinned OAuth return origin, byte caps including streamed bodies, and signed personal invites. An eight-character lookup code alone stops working on 1 January 2027 UTC, as do old UUIDs. New links use an owner-bound HMAC with a 14-day UTC date window and can be rotated sooner. The full new bearer is never stored in invite_links. Reusable sharing is intentional. Email invitations have a stored digest and conditional one-time acceptance. Alert links bind a contact and check-in. Unsubscribe is a durable signed opt-out. Recovery keys use bcrypt and rotate after recovery.
+
+| Entry points | Boundary checked in code |
+|---|---|
+| accounts, auth and admin-login actions, Google and callback | Sign-up, login and recovery use server-side Supabase Auth and generic credential errors. Password verification and session issuance are delegated to Supabase. Recovery requires the matching digest. Lookup is capped at 80 per network, access at 30 per network and 12 per account per 15 minutes. Access asks for Turnstile after three attempts. Admin login uses a separate bcrypt check and throttle. Sign-out uses the current session. |
+| checkin actions, /api/check-in, /api/push/subscriptions | The server session supplies the owner. Store queries filter by owner. Check-in must match today's row. Subscription writes use the authenticated owner. |
+| invites, looking-out, alert-email, alerts | Session identifies the viewer or owner for relationship RPCs. Public actions require a signed purpose-specific capability or verified matching address to connect. Starting and dismissing an invite only change a cookie. Link lookups and sharing actions have separate throttles. |
+| inbox actions, /api/inbox/read | Filter by authenticated user even for supplied row IDs. |
+| club, ghost, /api/club/buddy and /api/club/ghost | Viewer comes from the server. Pair membership, state and request limits are enforced by the database functions. |
+| admin and club-admin | Server validates the separate admin session before privileged operations. Target IDs are intentional admin capabilities. |
+| /api/cron/tick, /api/resend, /api/push/receipt | Cron secret comparison, signed raw webhook payload, and time-bounded delivery receipt ID respectively. |
+| Health, time and icon handlers | Aggregate status, clock and public images only. No account selection. |
+
+Isolated PostgreSQL tests apply the app schema with stubbed platform auth and realtime. For every public table, check RLS, read access and write privileges as anonymous and two separate users. Check cross-account row visibility on browser-readable tables and notification updates, fixed definer paths and browser grants. The realtime membership helper is an intentional exception. Service credentials stay in server code. CI now examines each fresh static bundle for private-key patterns. A scrubber test includes email, username, keys, chat and credential strings.
+
+Ghost Room uses ephemeral P-256 key agreement and AES-GCM with room and sender context. The relay handles public keys and ciphertext. Outcome functions delete room rows. Reporter-submitted transcripts are an explicit exception, cleared by maintenance 30 days after resolution. Buddy chat has separate server storage. This is a source review, not independent cryptographic certification.
+
+The inventory records code checks. It does not prove every deployed ID substitution, immediate revocation of all existing access tokens, provider-side OAuth settings or live migration parity. Verify session revocation and recovery with separate staging accounts before launch. No active probing of deployed endpoints was performed.

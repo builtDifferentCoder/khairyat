@@ -116,7 +116,7 @@ async function Content() {
       <span data-warm-screen={!done || undefined} hidden />
       {watched.some(entry => channels.get(entry.person_id) === "off") &&
         <InviteLink href="/inbox" variant="secondary" className="bg-alert-soft text-sm text-alert-text">{inviteText("alertsOff")}</InviteLink>}
-      {pendingInvite && /^(?:[a-f0-9-]{36}|[2-9A-HJ-NP-Za-km-z]{8})$/.test(pendingInvite) && <InviteLink href={`/i/${pendingInvite}`}>{inviteText("continue")}</InviteLink>}
+      {pendingInvite && /^(?:[a-f0-9-]{36}|[2-9A-HJ-NP-Za-km-z]{8}(?:~[0-9]{5}~[A-Za-z0-9_-]{22})?)$/.test(pendingInvite) && <InviteLink href={`/i/${pendingInvite}`}>{inviteText("continue")}</InviteLink>}
       <PushWarning registered={push} />
       <PeopleReminder userId={app.session.user.id} people={people} />
       <header className="flex flex-wrap items-end justify-between gap-3">

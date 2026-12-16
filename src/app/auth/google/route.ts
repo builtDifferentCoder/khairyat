@@ -1,3 +1,4 @@
+import { authOrigin } from "@/lib/security";
 import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
@@ -11,7 +12,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  * Google returns to /auth/callback.
  */
 export async function GET(request: NextRequest) {
-  const { origin } = request.nextUrl;
+  const origin = authOrigin(request.nextUrl.origin);
   const locale = chosenLocale(request.cookies);
   const entry = "/login";
   const store = await cookies();
@@ -29,7 +30,7 @@ export async function GET(request: NextRequest) {
     options: { redirectTo: `${origin}/auth/callback`, skipBrowserRedirect: true },
   });
   if (error || !data.url) {
-    console.error("[auth] Google sign-in could not start:", error?.message);
+    console.error("[auth] Google sign-in could not start");
     return NextResponse.redirect(pageUrl(origin, locale, entry, { error: "unavailable" }));
   }
   return NextResponse.redirect(data.url);

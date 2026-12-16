@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { PushNavigation } from "@/components/checkin/PushNavigation";
 import type { Metadata } from "next";
 import { getMessages, setRequestLocale } from "next-intl/server";
@@ -49,7 +50,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
       className={`${display.variable} ${sans.variable} antialiased`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script nonce={(await headers()).get("x-nonce") ?? undefined} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="min-h-full">
         <ThemeSync />

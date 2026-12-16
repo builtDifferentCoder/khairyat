@@ -1,3 +1,4 @@
+import { limitedText } from "@/lib/security";
 import { z } from "zod";
 import { verifiedDelivery } from "@/lib/notifications/status";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
@@ -9,7 +10,8 @@ const event = z.object({
 });
 
 export async function POST(request: Request) {
-  const body = await request.text();
+  const body = await limitedText(request, 256 * 1024);
+  if (body === null) return new Response(null, {status:413});
   if (!verifiedDelivery(request.headers, body, process.env.RESEND_WEBHOOK_SECRET ?? "", Date.now())) {
     return new Response(null, { status: 401 });
   }

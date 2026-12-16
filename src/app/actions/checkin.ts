@@ -1,5 +1,8 @@
 "use server";
 
+import { headers } from "next/headers";
+import { inviteAllowed } from "@/lib/auth/account-limits";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -49,6 +52,7 @@ export async function addPerson(_state: Result, data: FormData): Promise<Result>
     if (app.session.user.email === parsed.data.email) return { status: "invalid" };
     const active = (await app.store.people()).filter((person) => person.status === "accepted" || person.status === "invited");
     if (active.length >= 5 || active.some((person) => person.email === parsed.data.email)) return { status: "limit" };
+    if (!app.test && !await inviteAllowed(createSupabaseAdminClient()!,await headers(),"send",app.session.user.id)) return {status:"cooldown"};
     await app.store.addPerson(parsed.data);
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && ["23514", "23505"].includes(String(error.code))) {
@@ -66,6 +70,7 @@ export async function changePerson(_state: Result, data: FormData): Promise<Resu
   try {
     const app = await getAppContext();
     if (!app) return { status: "unavailable" };
+    if (operation.data === "resend" && !app.test && !await inviteAllowed(createSupabaseAdminClient()!, await headers(), "send", app.session.user.id)) return { status: "cooldown" };
     if (!(await app.store.changeInvite(id.data, operation.data))) {
       return { status: operation.data === "resend" ? "cooldown" : "unavailable" };
     }

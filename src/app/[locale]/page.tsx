@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { BriefcaseBusiness, Check, Clock3, GraduationCap, Luggage, MoonStar, UsersRound } from "lucide-react";
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -195,7 +196,7 @@ export default async function Home() {
         </nav>
       } />
       <main id="main">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
+        <script nonce={(await headers()).get("x-nonce") ?? undefined} type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
         <Hero />
         <HowItWorks />
         <FreeAndFaq />

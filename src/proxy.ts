@@ -1,3 +1,4 @@
+import { browserPolicy } from "./lib/security";
 import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
 import { TEST_USER_COOKIE, testAuthEnabled, testUserFromCookie } from "./lib/auth/test-mode";
@@ -8,6 +9,18 @@ import { supabasePublicEnv } from "./lib/supabase/config";
 const intl = createMiddleware(routing);
 
 export default async function proxy(request: NextRequest) {
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const policy = browserPolicy(nonce, process.env.NODE_ENV === "development");
+  // next-intl forwards these request headers on its internal rewrite.
+  request.headers.set("x-nonce", nonce);
+  request.headers.set("Content-Security-Policy", policy);
+  const response = await route(request);
+  response.headers.set("Content-Security-Policy", policy);
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
+}
+
+async function route(request: NextRequest) {
   const path = request.nextUrl.pathname.replace(/^\/en(?=\/|$)/, "");
   if (["GET","HEAD"].includes(request.method) && (path !== request.nextUrl.pathname ||
       request.nextUrl.hostname === "www.khairyat.com" ||
@@ -29,7 +42,7 @@ export default async function proxy(request: NextRequest) {
   }
   const admin = path === "/admin" || path.startsWith("/admin/");
   const blocked = () => NextResponse.rewrite(new URL(`/${DEFAULT_LOCALE}/retired-route`, request.url), {
-    status: 404, headers: { "Cache-Control": "private, no-store" },
+    status: 404, request: {headers: request.headers}, headers: { "Cache-Control": "private, no-store" },
   });
   if (admin) {
     const { adminConfig, adminCookie, validAdminSession } = await import("./lib/auth/admin-session");
@@ -51,7 +64,7 @@ export default async function proxy(request: NextRequest) {
       setAll(list) {
         for (const { name, value } of list) request.cookies.set(name, value);
         applyResponseCookies = (response) => {
-          for (const { name, value, options } of list) response.cookies.set(name, value, { ...options, httpOnly: true, secure: request.nextUrl.protocol === "https:", sameSite: "lax" });
+          for (const { name, value, options } of list) response.cookies.set(name, value, { ...options, httpOnly: true, secure: process.env.NODE_ENV === "production" || request.nextUrl.protocol === "https:", sameSite: "lax" });
         };
       },
     },

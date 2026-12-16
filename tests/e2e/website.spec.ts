@@ -67,6 +67,24 @@ test("takes visitors from the home page to sign-up", async ({ page }) => {
   await expect(welcome.getByRole("link", { name: "Get started, it's free", exact: true })).toHaveAttribute("href", "/signup");
 });
 
+test("fresh script nonces protect the document without blocking hydration", async ({page})=>{
+  const seen = new Set<string>();
+  const violations:string[]=[];
+  page.on("console",message=>{if(message.type()==="error" && /Content Security Policy/i.test(message.text())) violations.push(message.text());});
+  for(let i=0;i<2;i++){
+    const res=await page.goto("/");
+    const policy=res?.headers()["content-security-policy"] ?? "";
+    const nonce=policy.match(/'nonce-([^']+)'/)?.[1];
+    expect(nonce).toBeTruthy();
+    seen.add(nonce!);
+    await settle(page);
+    expect(await page.locator('script[type="application/ld+json"]').evaluate(el=>(el as HTMLScriptElement).nonce)).toBe(nonce);
+    expect(res?.headers()["cross-origin-opener-policy"]).toBe("same-origin");
+  }
+  expect(seen.size).toBe(2);
+  expect(violations).toEqual([]);
+});
+
 test("only the public pages are indexable and English paths are canonical", async ({page,request})=>{
   for(const path of ["/","/terms","/privacy"]) {
     const res = await page.goto(path);
