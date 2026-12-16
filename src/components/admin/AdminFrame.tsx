@@ -1,13 +1,14 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { SignOutForm } from "@/components/sections/SignOutForm";
+import { logoutAdmin } from "@/app/actions/admin-login";
+import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Link } from "@/i18n/navigation";
 
 const tabs = [
   { path: "/admin", key: "overview" },
   { path: "/admin/users", key: "users" },
-  { path: "/admin/roles", key: "roles" },
+  { path: "/admin/club", key: "club" },
 ] as const;
 
 export async function AdminFrame({ active, title, children }: { active: (typeof tabs)[number]["key"]; title: string; children: ReactNode }) {
@@ -24,7 +25,7 @@ export async function AdminFrame({ active, title, children }: { active: (typeof 
               </Link>
             ))}
           </nav>
-          <SignOutForm outlined />
+          <form action={logoutAdmin}><Button variant="secondary" type="submit">{t("signOut")}</Button></form>
         </Container>
       </div>
       <main id="main">

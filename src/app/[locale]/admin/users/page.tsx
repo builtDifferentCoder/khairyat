@@ -16,11 +16,9 @@ import { Link } from "@/i18n/navigation";
 import { getUserDetail, getUsers, pageSize, userSorts } from "@/lib/admin/data";
 import { adminUserMonth, adminUsersUrl } from "@/lib/admin/users-url";
 import { getAdminContext } from "@/lib/auth/admin";
-import { getSession } from "@/lib/auth/session";
 
 async function Content({ searchParams }: { searchParams: PageProps<"/[locale]/admin/users">["searchParams"] }) {
-  const [session, context, params, t] = await Promise.all([getSession(), getAdminContext(), searchParams, getTranslations("admin.users")]);
-  if (!session) redirect("/admin");
+  const [context, params, t] = await Promise.all([getAdminContext(), searchParams, getTranslations("admin.users")]);
   if (!context) notFound();
   const search = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
   const sort = userSorts.find((item) => item === params.sort) ?? "joined";

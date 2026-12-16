@@ -29,15 +29,15 @@ const clubShellReviewRoutes = ["/today?review=club", "/people?review=club", "/lo
 const adminUserRoute = "/admin/users/6c4617b9-4906-4cbb-b301-000000000001";
 const adminClubReport = "/admin/club?view=reports&report=5c4617b9-4906-4cbb-b301-000000000001";
 const adminClubRoutes = [
-  "/admin/club", "/admin/club?view=reports", adminClubReport, "/admin/club?view=flagged",
+  "/admin/club", "/admin/club?view=members", `${adminUserRoute}?tab=club`, "/admin/club?view=reports", adminClubReport, "/admin/club?view=flagged",
   "/admin/club?view=leaderboard", "/admin/club?view=leaderboard&week=2026-12-07",
   `${adminUserRoute}?review=club`, "/admin/users?review=club",
 ];
-const adminRoutes = ["/admin?review=overview", "/admin/users", adminUserRoute, "/admin/users?review=delete", "/admin/roles", "/admin/club/settings", "/admin?review=club"];
+const adminRoutes = ["/admin?review=overview", "/admin/users", adminUserRoute, "/admin/users?review=delete", "/admin/club/settings", "/admin?review=club"];
 const adminReviewRoutes = [
   "/admin/users?review=popup", "/admin/users?review=confirm", "/admin/users?q=deleted-fixture&deleted=1", `${adminUserRoute}?review=delete`,
 ];
-const defaultRoutes = ["/i/00000000-0000-4000-8000-000000000001", "/", "/privacy", "/terms", "/login", "/signup", "/signup?review=key", "/recover", "/setup/account", "/dev/ui", "/retired-route", "/welcome", ...appRoutes.filter((route) => route !== "/today?review=checkin-error"), ...alertRoutes, ...clubRoutes, ...leaderboardRoutes, ...ghostRoutes, buddyRoute, "/admin", ...adminRoutes, ...adminClubRoutes];
+const defaultRoutes = ["/i/00000000-0000-4000-8000-000000000001", "/", "/privacy", "/terms", "/login", "/signup", "/signup?review=key", "/recover", "/setup/account", "/dev/ui", "/retired-route", "/welcome", ...appRoutes.filter((route) => route !== "/today?review=checkin-error"), ...alertRoutes, ...clubRoutes, ...leaderboardRoutes, ...ghostRoutes, buddyRoute, "/admin", "/admin?error=login", ...adminRoutes, ...adminClubRoutes];
 const routes = process.env.UX_ROUTES?.split(",").map((route) => route.trim()).filter(Boolean) ?? defaultRoutes;
 const buttons = 'button,[role="button"],.app-button,[data-ui-button],summary';
 const controls = `a[href],${buttons},[role="switch"],[role="tab"],[role="radio"],label[for],select,input:not([type="hidden"]),[onclick],[data-interactive]`;

@@ -6,16 +6,14 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { adminFixture, canDeleteAdminUser, getUserDetail } from "@/lib/admin/data";
 import { adminUsersUrl, type AdminUserFilters } from "@/lib/admin/users-url";
-import { adminEmails, getAdminContext, type AdminContext } from "@/lib/auth/admin";
-import { loginSchema } from "@/lib/auth/credentials";
+import { getAdminContext, type AdminContext } from "@/lib/auth/admin";
 import { localDay } from "@/lib/checkin/schedule";
 import { pushChannel } from "@/lib/notifications/push";
 import { vapidConfiguration } from "@/lib/notifications/vapid";
 import messages from "../../../messages/en.json";
 
 const userAction = z.enum(["test-push", "pause", "resume", "delete-user"]);
-const roleAction = z.enum(["add-admin", "remove-admin"]);
-type AuditAction = z.infer<typeof userAction> | z.infer<typeof roleAction>;
+type AuditAction = z.infer<typeof userAction>;
 export type AdminResult = { status: "idle" | "invalid" | "failed" | "saved" };
 
 async function withAudit(context: Extract<AdminContext, { test: false }>, action: AuditAction, target: string, perform: () => Promise<boolean>) {
@@ -94,46 +92,6 @@ export async function manageUser(filters: AdminUserFilters | undefined, _state: 
     return { status: "failed" };
   }
   if (action === "delete-user") redirect(adminUsersUrl(filters, { deleted: "1" }));
-  refresh();
-  return { status: "saved" };
-}
-
-export async function manageAdmin(_state: AdminResult, form: FormData): Promise<AdminResult> {
-  const operation = roleAction.safeParse(form.get("operation"));
-  const parsed = loginSchema.safeParse({ email: form.get("email") });
-  if (!operation.success || !parsed.success) return { status: "invalid" };
-  const action = operation.data;
-  const email = parsed.data.email;
-  try {
-    const context = await getAdminContext();
-    if (context?.role !== "owner") return { status: "failed" };
-    if (email === context.user.email || adminEmails().has(email)) return { status: "invalid" };
-    if (context.test) {
-      const fixture = adminFixture(context);
-      const found = fixture.admins.find((admin) => admin.email === email);
-      if (action === "add-admin") {
-        if (found) return { status: "invalid" };
-        fixture.admins.push({ email, role: "admin", from_environment: false });
-      } else {
-        if (!found || found.from_environment || found.role !== "admin") return { status: "invalid" };
-        fixture.admins = fixture.admins.filter((admin) => admin.email !== email);
-      }
-    } else {
-      const db = context.db;
-      const succeeded = await withAudit(context, action, email, async () => {
-        if (action === "add-admin") {
-          const { error } = await db.from("admins").insert({ email, role: "admin" });
-          return !error;
-        }
-        const { data, error } = await db.from("admins").delete().eq("email", email)
-          .eq("role", "admin").eq("from_environment", false).select("id").maybeSingle();
-        return !error && Boolean(data);
-      });
-      if (!succeeded) return { status: "failed" };
-    }
-  } catch {
-    return { status: "failed" };
-  }
   refresh();
   return { status: "saved" };
 }

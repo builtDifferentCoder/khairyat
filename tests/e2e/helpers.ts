@@ -1,3 +1,4 @@
+import { adminCookie, issueAdminSession } from "../../src/lib/auth/admin-session";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type BrowserContext, type Page } from "@playwright/test";
 
@@ -53,6 +54,11 @@ export async function stabilizeDevNavigation(page: Page) {
 export const TEST_USER_COOKIE = "khairyat-e2e-user";
 
 export async function signIn(context: BrowserContext, baseURL: string | undefined, email: string) {
+  if (email === "owner-admin@example.test") {
+    await context.addCookies([{ name: adminCookie, value: issueAdminSession({ email, hash: process.env.E2E_ADMIN_HASH! }),
+      url: baseURL ?? "http://localhost:3100", httpOnly: true, sameSite: "Strict" }]);
+    return;
+  }
   await context.addCookies([
     { name: TEST_USER_COOKIE, value: encodeURIComponent(email), url: baseURL ?? "http://localhost:3100" },
   ]);

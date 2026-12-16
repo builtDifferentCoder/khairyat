@@ -1,6 +1,5 @@
 import { visibleEmail } from "@/lib/auth/account";
-import type { AdminContext, AdminRole } from "@/lib/auth/admin";
-import { TEST_ADMIN_EMAIL, TEST_STAFF_EMAIL, adminEmails } from "@/lib/auth/admin";
+import type { AdminContext } from "@/lib/auth/admin";
 import type { Checkin, Person, Profile } from "@/lib/checkin/types";
 
 export const pageSize = 12;
@@ -21,7 +20,6 @@ export type AdminUserRow = {
   status: "active" | "paused" | "setup";
 };
 
-export type AdminRecord = { email: string; role: AdminRole; from_environment: boolean };
 type Alert = { id: string; channel: "push" | "email"; delivery_status: string; sent_at: string | null; person: { name: string } | null };
 type Device = { id: string; user_agent: string | null; failed_count: number; last_success_at: string | null; created_at: string };
 
@@ -39,7 +37,7 @@ function checked<T>({ data, error }: { data: T; error: unknown }): T {
   return data;
 }
 
-type Fixture = { users: AdminUserRow[]; admins: AdminRecord[]; pauseUntil: Map<string, string> };
+type Fixture = { users: AdminUserRow[]; pauseUntil: Map<string, string> };
 const fixtures = globalThis as typeof globalThis & { khairyatAdminFixtures?: Map<string, Fixture> };
 const sampleName = "Alexandria Marguerite Fitzgerald Anderson";
 const joined = "2026-12-05T00:00:00Z";
@@ -57,10 +55,6 @@ export function adminFixture(context: Extract<AdminContext, { test: true }>): Fi
         joined_at: joined, streak: index % 7 + 1, last_checkin: last, people_count: Math.min(index + 1, 5),
         push_enabled: index % 3 !== 1, status: index % 5 === 3 ? "paused" : "active",
       })),
-      admins: [
-        { email: TEST_ADMIN_EMAIL, role: "owner", from_environment: true },
-        { email: TEST_STAFF_EMAIL, role: "admin", from_environment: false },
-      ],
       pauseUntil: new Map(),
     });
   }
@@ -120,7 +114,7 @@ export async function getUserDetail(context: AdminContext, id: string, month?: s
     if (!row) return null;
     return {
       user: { id, email: row.email, joined_at: row.joined_at },
-      profile: { user_id: id, display_name: row.name ?? "", timezone: row.timezone ?? "UTC", paused_until: fixture.pauseUntil.get(id) ?? null,
+      profile: { current_streak: row.streak, best_streak: 12, user_id: id, display_name: row.name ?? "", timezone: row.timezone ?? "UTC", paused_until: fixture.pauseUntil.get(id) ?? null,
         checkin_time: "09:00", reminder_after_minutes: 75, alert_after_minutes: 120 },
       people: ["Sara", "Bilal", "Zara"].map((name, index) => ({
         id: String(index), name, email: `${name.toLowerCase()}@example.test`, relationship: "Friend",
@@ -144,7 +138,7 @@ export async function getUserDetail(context: AdminContext, id: string, month?: s
   let history = db.from("checkins").select("*").eq("user_id", id);
   if (month) history = history.gte("local_date", month + "-01").lt("local_date", moveMonth(month, 1) + "-01");
   const [profile, people, checkins, alerts, subscriptions] = await Promise.all([
-    db.from("profiles").select("user_id,display_name,timezone,checkin_time,reminder_after_minutes,alert_after_minutes,paused_until,shared_phone").eq("user_id", id).is("deleted_at", null).maybeSingle(),
+    db.from("profiles").select("user_id,display_name,timezone,checkin_time,reminder_after_minutes,alert_after_minutes,paused_until,current_streak,best_streak").eq("user_id", id).is("deleted_at", null).maybeSingle(),
     db.from("people").select("id,name,email,status,relationship,invited_at,contact_user_id").eq("owner_id", id).order("invited_at"),
     history.order("local_date", { ascending: false }).limit(31),
     db.from("alerts").select("id,channel,delivery_status,sent_at,person:people!alerts_person_id_fkey(name),checkins!inner(user_id)")
@@ -162,20 +156,6 @@ export async function getUserDetail(context: AdminContext, id: string, month?: s
   };
 }
 
-export async function getAdmins(context: AdminContext) {
-  if (context.test) return adminFixture(context).admins;
-  const env = adminEmails();
-  const stored = checked(await context.db.from("admins").select("email,role,from_environment").order("email")) as AdminRecord[];
-  return [...stored.filter(({ email, from_environment }) => !from_environment && !env.has(email)),
-    ...[...env].map((email): AdminRecord => ({ email, role: "owner", from_environment: true }))];
-}
-
 export async function canDeleteAdminUser(context: AdminContext, user: AdminUserDetail["user"]) {
-  if (!user.email || context.user.id === user.id) return false;
-  const email = user.email.toLowerCase();
-  if (context.test) return !adminFixture(context).admins.some((admin) => admin.email === email);
-  if (adminEmails().has(email)) return false;
-  const { data, error } = await context.db.from("admins").select("email").eq("email", email)
-    .eq("from_environment", false).maybeSingle();
-  return !error && !data;
+  return Boolean(user.email && user.email.toLowerCase() !== context.user.email);
 }

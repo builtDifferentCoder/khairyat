@@ -622,7 +622,10 @@
   "adminClub": {
     "title": "Yep Club admin",
     "memberTitle": "Yep Club",
-    "views": { "overview": "Club overview", "reports": "Reports", "flagged": "Flagged", "leaderboard": "Leaderboard", "settings": "Club settings" },
+    "emptyMembers": "No members yet.",
+    "previousMembers": "Previous members",
+    "nextMembers": "Next members",
+    "views": { "overview": "Club overview", "reports": "Reports", "flagged": "Flagged", "leaderboard": "Leaderboard", "settings": "Club settings", "members": "Members" },
     "groups": { "membership": "Membership", "requestActivity": "Requests", "roomActivity": "Ghost Rooms" },
     "metrics": {
       "members": "Members", "eligible": "Newly eligible this week", "reports": "Open reports", "sanctions": "Active sanctions",
@@ -692,7 +695,14 @@
   },
   "admin": {
     "title": "Khairyat admin",
-    "intro": "Sign in with your admin account.",
+    "club": {"title":"Yep Club"},
+    "signOut": "Sign out",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "invalid": "We couldn't sign you in. Check your details or try again in 15 minutes.",
+    "best": "Best streak",
+    "profile": "Profile",
     "nav": "Admin navigation",
     "overview": {
       "title": "Overview",
@@ -793,17 +803,6 @@
       "confirm": "Type the user's email to confirm",
       "deleteHint": "This permanently deletes their account, contacts and check-in history.",
       "audit": "Admin changes are recorded in the audit log."
-    },
-    "roles": {
-      "title": "Admins",
-      "owner": "Owner",
-      "admin": "Admin",
-      "environment": "Managed in Vercel settings",
-      "email": "Admin email",
-      "add": "Add admin",
-      "remove": "Remove admin",
-      "removeName": "Remove admin {email}",
-      "readOnly": "Owners can add or remove admins."
     },
     "forms": {
       "saved": "Done.",
