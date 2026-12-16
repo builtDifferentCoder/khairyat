@@ -4,29 +4,36 @@ import { randomUUID } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { hashSync } from "bcryptjs";
 import { afterEach, expect, it, vi } from "vitest";
-import { adminConfig, issueAdminSession, lifetime, validAdminSession } from "@/lib/auth/admin-session";
+import { adminConfig, deriveAdminKey, issueAdminSession, lifetime, validAdminSession } from "@/lib/auth/admin-session";
 
 afterEach(() => vi.unstubAllEnvs());
 
 it("requires the owner email and a bcrypt hash, even when a test cookie exists", () => {
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+  vi.stubEnv("SUPABASE_SERVICE_KEY", "");
   vi.stubEnv("ADMIN_EMAIL", "Owner@example.test");
   vi.stubEnv("ADMIN_PASSWORD_HASH", randomUUID());
   expect(adminConfig("khairyat.com")).toBeNull();
   vi.stubEnv("ADMIN_PASSWORD_HASH", hashSync(randomUUID(), 10));
+  expect(adminConfig("khairyat.com")).toBeNull();
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", randomUUID());
   expect(adminConfig("khairyat.com")?.email).toBe("owner@example.test");
   vi.stubEnv("ADMIN_EMAIL", "");
   expect(adminConfig("khairyat.com")).toBeNull();
 });
 
 it("rejects modified, expired and rotated admin sessions", () => {
-  const config = { email: "owner@example.test", hash: randomUUID() };
+  const secret = randomUUID();
+  const hash = randomUUID();
+  const config = { email: "owner@example.test", hash, signingKey: deriveAdminKey(secret, hash) };
   const value = issueAdminSession(config, 1000);
   expect(lifetime).toBe(28800);
   expect(validAdminSession(config, value, 1001)).toBe(true);
   expect(validAdminSession(config, value, 1000 + lifetime * 1000)).toBe(false);
   expect(validAdminSession(config, value + "x", 1001)).toBe(false);
-  expect(validAdminSession({ ...config, hash: randomUUID() }, value, 1001)).toBe(false);
+  expect(validAdminSession({ ...config, signingKey: deriveAdminKey(secret, randomUUID()) }, value, 1001)).toBe(false);
   expect(validAdminSession({ ...config, email: "other@example.test" }, value, 1001)).toBe(false);
+  expect(validAdminSession({ ...config, signingKey: deriveAdminKey(randomUUID(), hash) }, value, 1001)).toBe(false);
   expect(validAdminSession(null, value, 1001)).toBe(false);
 });
 
