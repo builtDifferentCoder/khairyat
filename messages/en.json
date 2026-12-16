@@ -400,6 +400,8 @@
       "resume": "Resume check-ins",
       "account": "Account and security",
       "delete": "Delete my account",
+      "download": "Download my data",
+      "downloadError": "We couldn’t download your data. Please try again.",
       "confirm": "Type your username to confirm",
       "deleteHint": "This deletes your account, your people, and your check-in history.",
       "save": "Save changes",
@@ -633,14 +635,15 @@
     "privacy": {
       "title": "Privacy",
       "intro": "Khairyat uses the information you give us to run daily check-ins and tell your people if you miss one.",
-      "data": { "title": "What we store", "body": "We store your username, sign-in email if you use Google, a password hash and recovery key hash if you set a password, name, timezone, check-in and reminder settings, check-in history, and browser push subscriptions. We store the names and emails of the people you invite and their responses. If you choose to share your phone number, your accepted contacts can see it on a missed check-in alert." },
-      "use": { "title": "How we use it", "body": "We use this information to sign you in, send your daily notifications, invite the people you choose, and send updates about missed or resolved check-ins. We do not sell your data." },
+      "data": { "title": "What we store", "body": "We store your username, sign-in email if you use Google, a password hash and recovery key hash if you set a password, name, timezone, check-in and reminder settings, check-in history, and browser push subscriptions. We store the names and emails of the people you invite and their responses. If you choose to share your phone number, your accepted contacts can see it on a missed check-in alert. We keep Inbox notifications for up to 90 days. We also record delivery attempts, results and whether your browser reported showing a notification. If you choose email alerts, we store the alert address separately from your sign-in email." },
+      "use": { "title": "How we use it", "body": "We use this information to sign you in, send your daily notifications, invite the people you choose, and send updates about missed or resolved check-ins. We do not sell your data. We use temporary counters based on hashed network and account details to limit repeated sign-in attempts." },
       "club": {
         "title": "The Yep Club and Ghost Room",
-        "body": "We detect your country from your connection to show it in the Yep Club. We don't store your IP address. We store club membership, requests, room metadata, buddy messages and reports. Ghost Room messages are end-to-end encrypted and never stored as chat history. Admins can read only the messages a reporter attaches to a report. We delete reporter-supplied transcripts 30 days after the report is resolved."
+        "body": "If you join, we keep your birth year, country, membership, requests, room timing and outcomes, buddy messages and reports. We use your connection to estimate your country. Ghost Room messages are encrypted between devices. The server relays encrypted messages and removes the room when it ends. If you attach messages to a report, moderators can read that copy. We clear attached transcripts 30 days after a report is resolved."
       },
-      "providers": { "title": "Services we use", "body": "Supabase handles sign-in and data storage. Vercel hosts Khairyat. Resend delivers email invitations and alerts. Sentry helps us diagnose errors." },
-      "control": { "title": "Your choices", "body": "You can change your settings, remove a person, or delete your account at any time in Settings. People who receive alerts can opt out from the link in each email." }
+      "providers": { "title": "Services we use", "body": "Supabase handles sign-in, data storage and live updates. Vercel hosts Khairyat. Resend delivers invitations, alerts and verification codes. Sentry helps us diagnose errors. Cloudflare Turnstile checks for automated attempts after repeated sign-ins. If you choose Google sign-in, Google shares account details including your name and email." },
+      "cookies": {"title":"Cookies and your browser","body":"We use cookies to keep you signed in, remember your theme and carry an invitation or sign-in across pages. Admins have a separate session cookie. Your browser can also store notification settings and app files. We don’t use advertising or tracking cookies."},
+      "control": { "title": "Your choices", "body": "In Settings, choose Download my data to save a JSON file with your account details, check-ins, people, Inbox and Club activity. Keep the file private. Delete my account removes your sign-in and linked app data. It cannot recall messages already delivered to others or immediately erase provider backups. You can remove people or use the opt-out link in alert emails." }
     },
     "terms": {
       "title": "Terms",

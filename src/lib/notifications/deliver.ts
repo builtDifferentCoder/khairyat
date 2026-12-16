@@ -274,7 +274,7 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
     const recipient = await verifiedRecipient(db, contact);
     if (recipient) {
       const outcome = await notifyDevices(db, recipient, {
-        kind: "checked_in", url: "/looking-out-for", body, idempotencyKey: key, retry: (job.attempts ?? 1) > 1,
+        source: row?.id, kind: "checked_in", url: "/looking-out-for", body, idempotencyKey: key, retry: (job.attempts ?? 1) > 1,
       });
       if (outcome === "sent") return sent("push");
       if (outcome === "failed" && (job.attempts ?? 1) < 8) return failed("push");
