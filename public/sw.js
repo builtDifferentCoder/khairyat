@@ -25,25 +25,55 @@ self.addEventListener("push", (event) => {
   })());
 });
 
+self.addEventListener("install", (event) => event.waitUntil(self.skipWaiting()));
+self.addEventListener("activate", (event) => event.waitUntil(clients.claim()));
+
+// Never fall back to a cached app shell or script from a different deployment.
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method === "GET" && new URL(request.url).origin === self.location.origin &&
+      (request.mode === "navigate" || request.destination === "script")) {
+    event.respondWith(fetch(request, { cache: "no-store" }));
+  }
+});
+
+async function navigate(client, url) {
+  const channel = new MessageChannel();
+  let timeout;
+  try {
+    await client.focus().catch(() => {});
+    const routed = new Promise(resolve => {
+      channel.port1.onmessage = event => resolve(event.data === "routed");
+      timeout = setTimeout(() => resolve(false), 1500);
+    });
+    client.postMessage({ type: "navigate", url }, [channel.port2]);
+    if (await routed) return;
+  } catch {
+    // An older page may not understand messages from the active worker.
+  } finally {
+    clearTimeout(timeout);
+    channel.port1.close();
+  }
+  const destination = await client.navigate(url);
+  await destination?.focus();
+}
+
 self.addEventListener("notificationclick", (event) => {
-  const token = event.notification.data?.token;
-  event.notification.close();
   event.waitUntil((async () => {
+    const { token, url } = event.notification.data ?? {};
+    event.notification.close();
     if (event.action === "check-in" && typeof token === "string") {
       const response = await fetch("/api/check-in", {
         method: "POST", credentials: "omit", headers: { Authorization: `Bearer ${token}` },
       }).catch(() => null);
       if (response?.ok) return;
     }
+    const origin = self.location.origin;
+    const target = new URL(typeof url === "string" && URL.canParse(url, origin) ? url : "/today", origin);
+    const href = target.origin === origin ? target.href : new URL("/today", origin).href;
     const windows = await clients.matchAll({ type: "window", includeUncontrolled: true });
-    const link = event.notification.data?.url;
-    const target = new URL(typeof link === "string" && /^\/(?!\/)/.test(link) ? link : "/today", self.location.origin);
-    const destinationUrl = target.origin === self.location.origin ? target.href : new URL("/today", self.location.origin).href;
-    const existing = windows.find((client) => new URL(client.url).origin === self.location.origin);
-    if (existing) {
-      const destination = await existing.navigate(destinationUrl);
-      if (destination) { await destination.focus(); return; }
-    }
-    await clients.openWindow(destinationUrl);
+    const existing = windows.find(client => new URL(client.url).origin === origin);
+    if (existing) await navigate(existing, href);
+    else await clients.openWindow(href);
   })());
 });

@@ -5,6 +5,48 @@ test.beforeEach(async ({ page }) => {
   await stabilizeDevNavigation(page);
 });
 
+test("notification navigation releases the menu and leaves tabs usable", async ({ page, context, baseURL }, info) => {
+  await signIn(context, baseURL, freshEmail(info, "audit-settings-picker"));
+  await page.goto("/today");
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await expect(page.locator("[data-app-content]")).toHaveAttribute("inert", "");
+  await page.evaluate(() => {
+    document.body.style.overflow = "hidden";
+    navigator.serviceWorker.dispatchEvent(new MessageEvent("message", {
+      origin: location.origin, data: { type: "navigate", url: location.origin + "/looking-out-for" },
+    }));
+  });
+  await expect(page).toHaveURL(/\/looking-out-for$/);
+  await expect(page.locator("[inert][data-app-content],dialog[open]")).toHaveCount(0);
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
+  const nav = page.getByRole("navigation", { name: "App" });
+  await nav.getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("button", { name: /^My timezone/ }).click();
+  await expect(page.getByRole("combobox")).toBeVisible();
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByRole("combobox")).toBeHidden();
+  await nav.getByRole("link", { name: "Today" }).click();
+  await expect(page).toHaveURL(/\/today$/);
+});
+
+test("a ChunkLoadError reloads only once", async ({ page, context, baseURL }, info) => {
+  await signIn(context, baseURL, freshEmail(info, "audit-settings-picker"));
+  await page.addInitScript(() => {
+    sessionStorage.setItem("visits", String(Number(sessionStorage.getItem("visits")) + 1));
+  });
+  await page.goto("/today");
+  await settle(page);
+  const fail = () => page.evaluate(() => {
+    window.dispatchEvent(new ErrorEvent("error", { message: "ChunkLoadError: Loading chunk 42 failed" }));
+  });
+  await Promise.all([page.waitForEvent("load"), fail()]);
+  await settle(page);
+  await fail();
+  await page.getByRole("navigation", { name: "App" }).getByRole("link", { name: "Settings" }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  expect(await page.evaluate(() => sessionStorage.getItem("visits"))).toBe("2");
+});
+
 test("celebrates a new tier and opens the ladder", async ({ context, baseURL, page }, info) => {
   await signIn(context, baseURL, freshEmail(info, "audit-today-tier"));
   await page.goto("/today");

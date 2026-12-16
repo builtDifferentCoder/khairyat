@@ -25,6 +25,8 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 
+export function clearPendingTab() { update(null); }
+
 export function navigateAppTab(href: string) {
   if (Object.hasOwn(screens, href)) update(href as TabPath);
 }

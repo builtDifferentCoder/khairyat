@@ -1,5 +1,6 @@
 "use client";
 
+import { recoverChunk } from "@/lib/notifications/reload";
 import { captureException } from "@sentry/nextjs";
 import { createTranslator } from "next-intl";
 import { useEffect } from "react";
@@ -10,7 +11,7 @@ import "./globals.css";
 const t = createTranslator({ locale: "en", messages, namespace: "app" });
 
 export default function GlobalError({ error, reset }: { error: Error; reset: () => void }) {
-  useEffect(() => { if (process.env.NEXT_PUBLIC_SENTRY_DSN) captureException(error); }, [error]);
+  useEffect(() => { recoverChunk(error); if (process.env.NEXT_PUBLIC_SENTRY_DSN) captureException(error); }, [error]);
   return (
     <html lang="en" data-theme="system">
       <body>

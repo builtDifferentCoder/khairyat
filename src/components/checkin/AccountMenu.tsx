@@ -19,6 +19,8 @@ export function AccountMenu({ name, username, sidebar = false }: { sidebar?: boo
     const content = document.querySelector<HTMLElement>("[data-app-content]");
     if (content) content.inert = true;
     const resize = () => { if (!trigger.current?.getClientRects().length) setOpen(false); };
+    const dismiss = () => setOpen(false);
+    window.addEventListener("khairyat:dismiss", dismiss);
     window.addEventListener("resize", resize);
     const outside = (e: Event) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
     root.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
@@ -26,6 +28,7 @@ export function AccountMenu({ name, username, sidebar = false }: { sidebar?: boo
     document.addEventListener("focusin", outside);
     return () => {
       if (content) content.inert = false;
+      window.removeEventListener("khairyat:dismiss", dismiss);
       window.removeEventListener("resize", resize);
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("focusin", outside);
