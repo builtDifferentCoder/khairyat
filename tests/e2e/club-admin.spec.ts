@@ -61,11 +61,13 @@ test("shows review flags, past winners and Club history in the user popup", asyn
 test("discloses Club rules and data retention in Terms and Privacy", async ({ page }) => {
   await page.goto("/terms");
   await expect(page.getByText(/You must be 18 or older to join/)).toBeVisible();
-  for (const route of ["/terms", "/privacy"]) {
-    await page.goto(route);
-    await expect(page.getByText(/We detect your country from your connection.*We don't store your IP address/)).toBeVisible();
-    await expect(page.getByText(/transcripts 30 days after the report is resolved/)).toBeVisible();
-  }
+  await expect(page.getByText(/We detect your country from your connection.*We don't store your IP address/)).toBeVisible();
+  await expect(page.getByText(/transcripts 30 days after the report is resolved/)).toBeVisible();
+  await page.goto("/privacy");
+  await expect(page.getByText(/We use your connection to estimate your country/)).toBeVisible();
+  await expect(page.getByText(/transcripts 30 days after a report is resolved/)).toBeVisible();
+  await expect(page.getByText(/hashed network and account details/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cookies and your browser" })).toBeVisible();
 });
 
 for (const theme of THEMES) {
