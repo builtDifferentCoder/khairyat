@@ -89,7 +89,10 @@ export async function saveClubSettings(_state: ClubResult, form: FormData): Prom
         p_requests: values.requests_per_day, p_room_limit: values.rooms_per_day, p_days: values.rerequest_after_days,
         p_terms: values.blocked_terms, p_badges: values.leaderboard_top_n_badge,
       });
-      if (error) return { status: "unavailable" };
+      if (error) {
+        console.error("Club settings save failed", error.code);
+        return { status: "unavailable" };
+      }
     }
     refresh();
     return { status: "saved" };

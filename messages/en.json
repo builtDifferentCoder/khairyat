@@ -536,6 +536,7 @@
       "terms": "Blocked terms, one per line",
       "badges": "Leaderboard ring badges",
       "confirm": "I confirm these changes to the Club settings.",
+      "saveFailed": "We couldn't save Club settings. Confirm your changes and try again.",
       "save": "Save Club settings"
     }
   },
