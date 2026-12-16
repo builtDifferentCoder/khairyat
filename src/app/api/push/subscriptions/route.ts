@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { logAttempt } from "@/lib/notifications/deliver";
 import { captureException } from "@sentry/nextjs";
 import { z } from "zod";
 import { getAppContext, PushEndpointConflict } from "@/lib/checkin/store";
@@ -51,9 +54,21 @@ export async function PUT(request: Request) {
     const subscription = await app.store.pushSubscription(parsed.data.endpoint);
     if (!subscription) return empty(404);
     if (!app.test && !config.error) {
-      await pushChannel(config).send({ subscription }, {
-        title: SITE_NAME, body: messages.checkin.push.testBody, url: "/settings", idempotencyKey: "khairyat-test-notification",
-      });
+      const db = createSupabaseAdminClient();
+      const receipt = randomUUID();
+      if (db) await logAttempt(db.from("push_deliveries").insert({
+        id: receipt, user_id: app.session.user.id, kind: "test", result: "sending",
+      }));
+      try {
+        await pushChannel(config).send({ subscription }, {
+          title: SITE_NAME, body: messages.checkin.push.message, url: "/settings",
+          idempotencyKey: "test:" + receipt, receipt, ttl: 60,
+        });
+      } catch (error) {
+        if (db) await logAttempt(db.from("push_deliveries").update({ result: "failed", error: "transport" }).eq("id", receipt));
+        throw error;
+      }
+      if (db) await logAttempt(db.from("push_deliveries").update({ result: "accepted" }).eq("id", receipt));
     }
     return empty(204);
   } catch (error) {

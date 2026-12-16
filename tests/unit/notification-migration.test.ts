@@ -31,6 +31,7 @@ describe("delivery migration in an isolated Postgres database", () => {
     await db.exec(migration("20261212000300_people_delivery"));
     await db.exec(migration("20261213000200_looking_out_for"));
     await db.exec(migration("20261213000300_first_checkin_day"));
+    await db.exec(migration("20261216000500_push_deliveries"));
   }, 30_000);
   afterAll(async () => { await db.close(); });
 
@@ -60,6 +61,20 @@ describe("delivery migration in an isolated Postgres database", () => {
     expect(await jobs()).toHaveLength(2);
     expect((await db.query("select id from public.khairyat_claim_notifications($1, 12)", [lease])).rows).toHaveLength(2);
     expect((await db.query("select id from public.khairyat_claim_notifications($1, 12)", [owner])).rows).toHaveLength(0);
+  });
+
+  it.each([
+    ["Asia/Karachi", "2026-03-29", "04"], ["America/New_York", "2026-03-29", "13"],
+    ["Europe/London", "2026-03-28", "09"], ["Europe/London", "2026-03-29", "08"],
+    ["Europe/London", "2026-10-25", "09"],
+  ])("asks at nine with zero people in %s on %s", async (zone, date, hour) => {
+    await db.exec("delete from people");
+    await db.query("update profiles set timezone = $1 where user_id = $2", [zone, owner]);
+    const time = date + "T" + hour + ":00:00Z";
+    await tick(time);
+    await tick(time);
+    expect((await db.query("select id from checkins where ask_at = $1 and status = 'pending'", [time])).rows).toHaveLength(1);
+    expect((await jobs()).map(row => row.kind)).toEqual(["ask"]);
   });
 
   it("keeps the original ask through a timezone change and alerts only people who accepted", async () => {

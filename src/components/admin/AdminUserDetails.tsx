@@ -66,6 +66,27 @@ async function CheckinCalendar({ rows, today, month: selected, historyUrl, Headi
   );
 }
 
+async function PushHistory({ context, user, Heading }: { context: AdminContext; user: string; Heading: "h2" | "h3" }) {
+  const t = await getTranslations("admin.user");
+  const { data, error } = context.test
+    ? { data: [{ sent_at: context.now.toISOString(), kind: "ask", result: "accepted", display_result: "shown", error: null }], error: null }
+    : await context.db.from("push_deliveries").select("sent_at,kind,result,error,display_result")
+      .eq("user_id", user).order("sent_at", { ascending: false }).limit(20);
+  type Label = keyof (typeof import("../../../messages/en.json"))["admin"]["user"]["delivery"];
+  const label = (value: Label) => t(`delivery.${value}`);
+  return <Card className="flex min-w-0 flex-col gap-3 lg:col-span-2">
+    <Heading className="text-2xl">{t("pushLog")}</Heading>
+    {error ? <p>{t("logUnavailable")}</p> : data?.length ? <ul className="flex flex-col gap-2">
+      {data.map((row, i) => <li key={i} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <strong>{label(row.kind as Label)}</strong>
+        <time dateTime={row.sent_at}>{t("pushTime", { time: new Date(row.sent_at).toISOString().slice(0, 19).replace("T", " ") })}</time>
+        <span>{label(row.result as Label)}{row.display_result && " · " + label(row.display_result === "failed" ? "displayFailed" : row.display_result as Label)}
+          {row.error && " · " + row.error}</span>
+      </li>)}
+    </ul> : <p>{t("noResult")}</p>}
+  </Card>;
+}
+
 export async function AdminUserDetails({ context, detail, month, filters, club = false }: {
   context: AdminContext; detail: AdminUserDetail; month?: string; filters?: AdminUserFilters; club?: boolean;
 }) {
@@ -162,6 +183,7 @@ export async function AdminUserDetails({ context, detail, month, filters, club =
           {canDelete && user.email && <AdminDeleteUser userId={user.id} email={user.email} action={action} />}
           <p className="text-sm text-text-muted">{t("admin.user.audit")}</p>
         </Card>
+        <PushHistory context={context} user={user.id} Heading={Heading} />
       </div>}
       {filters && member && <ClubMemberDetails member={member} title={t("adminClub.memberTitle")} heading={Heading} canModerate={context.user.id !== user.id} />}
     </>

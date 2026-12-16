@@ -8,8 +8,7 @@ import { adminFixture, canDeleteAdminUser, getUserDetail } from "@/lib/admin/dat
 import { adminUsersUrl, type AdminUserFilters } from "@/lib/admin/users-url";
 import { getAdminContext, type AdminContext } from "@/lib/auth/admin";
 import { localDay } from "@/lib/checkin/schedule";
-import { pushChannel } from "@/lib/notifications/push";
-import { vapidConfiguration } from "@/lib/notifications/vapid";
+import { notifyDevices } from "@/lib/notifications/deliver";
 import messages from "../../../messages/en.json";
 
 const userAction = z.enum(["test-push", "pause", "resume", "delete-user"]);
@@ -74,17 +73,9 @@ export async function manageUser(filters: AdminUserFilters | undefined, _state: 
           const { error } = await db.auth.admin.deleteUser(userId);
           return !error;
         }
-        const settings = vapidConfiguration();
-        if (settings.error) return false;
-        const { data: devices, error } = await db.from("push_subscriptions").select("endpoint,p256dh,auth").eq("user_id", userId).limit(8);
-        if (error || !devices?.length) return false;
-        const channel = pushChannel(settings);
-        const key = `admin-test:${randomUUID()}`;
-        const sent = await Promise.allSettled(devices.map(({ endpoint, p256dh, auth }) => channel.send(
-          { subscription: { endpoint, keys: { p256dh, auth } } },
-          { idempotencyKey: key, title: messages.meta.title, body: messages.admin.user.testNotification },
-        )));
-        return sent.some(({ status }) => status === "fulfilled");
+        return await notifyDevices(db, userId, {
+          kind: "test", idempotencyKey: "admin-test:" + randomUUID(), body: messages.admin.user.testNotification,
+        }) === "sent";
       });
       if (!succeeded) return { status: "failed" };
     }

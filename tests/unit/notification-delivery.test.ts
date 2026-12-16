@@ -51,6 +51,7 @@ function fixture({ paused = false, status = "missed", kind = "missed", pushOnly 
           if (table === "notification_jobs") Object.assign(job, value);
           return chain;
         },
+        async insert(value: object) { updates(table, value); return { error: null }; },
         delete() { return chain; },
         async upsert(value: object, options: object) {
           enqueue(table, value, options);
@@ -76,6 +77,18 @@ describe("notification tick", () => {
     vi.stubEnv("VAPID_SUBJECT", "mailto:hello@example.test");
   });
   afterEach(() => vi.unstubAllEnvs());
+
+  it.each(["ask", "reminder"])("logs and retries a transient %s failure", async (kind) => {
+    const { db, tables, updates, rpc } = fixture({ kind, status: "pending" });
+    Object.assign(tables.checkins, { alert_at: "2026-10-25T13:00:00Z" });
+    push.mockRejectedValueOnce({ statusCode: 503 });
+    expect(await runNotificationTick(db, now)).toMatchObject({ failed: 1 });
+    expect(updates).toHaveBeenCalledWith("push_deliveries", expect.objectContaining({ user_id: owner, kind: kind === "ask" ? "ask" : "remind" }));
+    expect(updates).toHaveBeenCalledWith("push_deliveries", { result: "failed", error: "HTTP 503" });
+    expect(rpc).toHaveBeenCalledWith("khairyat_finish_notification", expect.objectContaining({ p_retry: true }));
+    expect(await runNotificationTick(db, now)).toMatchObject({ sent: 1 });
+    expect(updates).toHaveBeenCalledWith("push_deliveries", { result: "accepted", error: null });
+  });
 
   it("pushes a tier celebration without exposing an account identifier", async () => {
     const { db, tables, job } = fixture({ kind: "tier", status: "checked_in" });
