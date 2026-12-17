@@ -35,13 +35,13 @@ async function ClubPage({ searchParams }: Pick<Props, "searchParams">) {
   const heading = <h1 className="text-app-heading tracking-heading md:text-page">{t("title")}</h1>;
   return (
     <>
-      {(!data?.active || !data.joined || data.accepted < 3) && heading}
+      {(!data?.active || !data.joined || data.accepted < 1) && heading}
       {data === null ? (
         <div data-clear-state className="grid max-w-app gap-3">
           <Notice tone="info">{t("status.unavailable")}</Notice>
           <ButtonLink href="/club" variant="secondary">{t("refresh")}</ButtonLink>
         </div>
-      ) : data.accepted < 3 ? (
+      ) : data.accepted < 1 ? (
         <section className="grid max-w-app gap-3 rounded-block border border-border bg-surface p-5">
           <h2 className="text-2xl">{t("locked")}</h2>
           <p className="text-text-muted">{t("progress", { count: data.accepted })}</p>

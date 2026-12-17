@@ -47,7 +47,7 @@ export function PushSetup({ publicKey, next, settings = false, alternative, onEn
   async function submit(mode: "enable" | "test") {
     if (browser === "loading") return;
     if (browser !== "available") { setStatus(browser); return; }
-    const key = publicKey && (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || publicKey);
+    const key = publicKey;
     if (!key) { setStatus("configuration"); return; }
     setPending(mode);
     setStatus("idle");
@@ -63,10 +63,14 @@ export function PushSetup({ publicKey, next, settings = false, alternative, onEn
       step = "subscribe";
       const applicationServerKey = vapidBytes(key);
       let subscription = await registration.pushManager.getSubscription();
+      const send = (device: PushSubscription, method: "POST" | "PUT") => fetch("/api/push/subscriptions", {
+        method, signal: AbortSignal.timeout(12_000), headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(method === "POST" ? device : { endpoint: device.endpoint }),
+      });
       if (mode === "enable") {
         const attachedKey = subscription?.options.applicationServerKey;
-        if (subscription && attachedKey &&
-          new Uint8Array(attachedKey).some((byte, index) => byte !== applicationServerKey[index])) {
+        if (subscription && ((subscription.expirationTime && subscription.expirationTime <= Date.now()) ||
+          (attachedKey && new Uint8Array(attachedKey).some((byte, index) => byte !== applicationServerKey[index])))) {
           await subscription.unsubscribe();
           subscription = null;
         }
@@ -74,12 +78,20 @@ export function PushSetup({ publicKey, next, settings = false, alternative, onEn
       }
       if (!subscription) { setStatus("device"); return; }
       step = mode === "enable" ? "save" : "test";
-      const response = await fetch("/api/push/subscriptions", {
-        method: mode === "enable" ? "POST" : "PUT",
-        signal: AbortSignal.timeout(12_000),
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(mode === "enable" ? subscription : { endpoint: subscription.endpoint }),
-      });
+      let response = await send(subscription, mode === "enable" ? "POST" : "PUT");
+      // Only a provider-confirmed expiry of this account's endpoint permits
+      // replacement. Never unsubscribe a device linked to another account.
+      if (mode === "test" && response.status === 410) {
+        step = "subscribe";
+        await subscription.unsubscribe();
+        subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+        step = "save";
+        response = await send(subscription, "POST");
+        if (response.ok) {
+          step = "test";
+          response = await send(subscription, "PUT");
+        }
+      }
       if (response.ok) {
         if (mode === "enable") onEnabled?.();
         setStatus(mode === "enable" ? "enabled" : "sent");

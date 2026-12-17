@@ -40,6 +40,9 @@
       "name": "Your name",
       "hint": "Your people and buddies see your first name.",
       "username": "Username",
+      "emailUsername": "Choose a username like sam_42 instead of your email address.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
       "private": "Only you can see your username",
       "password": "Password",
       "current": "Current password",
@@ -230,7 +233,7 @@
   "checkin": {
     "welcome": {
       "title": "Still alive? <phrase>Prove it.</phrase> <phrase>Once a day.</phrase>",
-      "body": "One tap tells your people you're good. Skip it, and they come looking. Add 3 people and you unlock the Yep Club, full of strangers who are just a letter.",
+      "body": "One tap tells your people you're good. Skip it, and they come looking. Add one person and you unlock the Yep Club, full of strangers who are just a letter.",
       "start": "Get started, it's free",
       "signIn": "I already have an account"
     },
@@ -441,8 +444,8 @@
     "everyone": "Everyone",
     "buddies": "My buddies",
     "requests": "Requests",
-    "locked": "Add 3 accepted people to join the Yep Club.",
-    "progress": "{count} of 3 people accepted",
+    "locked": "You can join the Yep Club when one person accepts your invite.",
+    "progress": "Invites accepted: {count} of 1",
     "people": "My people",
     "join": "Join the Yep Club",
     "birth": "Date of birth",
@@ -493,7 +496,7 @@
       "invalid": "Check the form and try again.",
       "unavailable": "The Yep Club is unavailable right now.",
       "paused": "The Ghost Room is paused right now.",
-      "locked": "You need 3 accepted people to join the Yep Club.",
+      "locked": "One person needs to accept your invite to join the Yep Club.",
       "underage": "You must be 18 or older to join the Yep Club.",
       "limit": "You’ve reached the daily limit. Try again tomorrow.",
       "saved": "Saved.",
@@ -582,7 +585,7 @@
     "navigation": "Website",
     "hero": {
       "headline": "Still alive? <accent>Prove it.</accent> <phrase>Once a day.</phrase>",
-      "lead": "One tap tells your people you're good. Skip it, and they come looking. Add 3 people and you unlock the Yep Club, full of strangers who are just a letter.",
+      "lead": "One tap tells your people you're good. Skip it, and they come looking. Add one person and you unlock the Yep Club, full of strangers who are just a letter.",
       "details": "See how it works",
       "previewName": "Ali",
       "previewTime": "11:00",
@@ -828,7 +831,7 @@
       "logUnavailable": "Push history is unavailable. Try refreshing the page.",
       "delivery": {
         "ask": "Still alive?", "remind": "Reminder", "alert": "Missed check-in",
-        "invite_received": "Invite", "ghost_room_request": "Ghost Room request", "streak_tier": "Streak", "club": "Club",
+        "invite_accepted": "Invite accepted", "invite_received": "Invite", "ghost_room_request": "Ghost Room request", "streak_tier": "Streak", "club": "Club",
         "checked_in": "Checked in", "test": "Test", "accepted": "Provider accepted",
         "sending": "Sending", "skipped": "Skipped", "failed": "Failed",
         "shown": "Browser showed it", "fallback": "Shown without buttons", "displayFailed": "Browser couldn't show it"

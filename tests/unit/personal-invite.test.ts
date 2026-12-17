@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { acceptPersonal } from "@/app/actions/invites";
+import { acceptPersonal, rememberPersonal } from "@/app/actions/invites";
 import { issueShare } from "@/lib/checkin/share-code";
 
 const mock = vi.hoisted(() => ({ rpc: vi.fn(), lookup: vi.fn(), remove: vi.fn(), get: vi.fn() }));
@@ -31,6 +31,22 @@ beforeEach(() => {
   mock.rpc.mockResolvedValueOnce({ data: 1 });
 });
 afterEach(() => vi.unstubAllEnvs());
+
+it("moves the sign-in handoff into the viewer's Inbox without storing a bearer token", async () => {
+  mock.rpc.mockResolvedValueOnce({data:true});
+  expect(await rememberPersonal()).toBe(true);
+  expect(mock.rpc).toHaveBeenLastCalledWith("khairyat_save_link", {
+    p_viewer:"viewer", p_code:code, p_day:Number(token.split("~")[1]),
+    p_hash:expect.stringMatching(/^[a-f0-9]{64}$/), p_expiry:expect.any(String),
+  });
+  expect(mock.remove).toHaveBeenCalledWith("khairyat-personal");
+});
+
+it("won't save a forged link or clear the genuine handoff", async () => {
+  expect(await rememberPersonal(issueShare(code,"other",Date.now()))).toBe(false);
+  expect(mock.rpc).toHaveBeenCalledTimes(1);
+  expect(mock.remove).not.toHaveBeenCalled();
+});
 
 it("validates the signed URL but sends just the lookup code and session identity to SQL", async () => {
   mock.rpc.mockResolvedValueOnce({ data: person });

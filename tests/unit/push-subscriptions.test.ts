@@ -7,7 +7,7 @@ const { context, subscribe, lookup, send, configuration } = vi.hoisted(() => ({
   context: vi.fn(), subscribe: vi.fn(), lookup: vi.fn(), send: vi.fn(), configuration: vi.fn(),
 }));
 
-vi.mock("@/lib/supabase/server", () => ({ createSupabaseAdminClient: () => ({ from: () => ({ upsert: async () => ({error:null}), insert: async () => ({error:null}), update: () => ({eq: async () => ({error:null})}) }) }) }));
+vi.mock("@/lib/supabase/server", () => ({ createSupabaseAdminClient: () => ({ from: () => ({ delete: () => ({eq: () => ({eq: async () => ({error:null})})}), upsert: async () => ({error:null}), insert: async () => ({error:null}), update: () => ({eq: async () => ({error:null})}) }) }) }));
 vi.mock("@/lib/checkin/store", () => ({
   getAppContext: context,
   PushEndpointConflict: class PushEndpointConflict extends Error {},
@@ -51,6 +51,20 @@ describe("push subscriptions API", () => {
     expect((await POST(request("POST"))).status).toBe(503);
     subscribe.mockRejectedValueOnce(new PushEndpointConflict());
     expect((await POST(request("POST"))).status).toBe(409);
+  });
+
+  it("checks this account's device without sending a test push", async () => {
+    lookup.mockResolvedValueOnce(null).mockResolvedValueOnce(subscription);
+    const body = { ...subscription, checkOnly: true };
+    expect(await (await PUT(request("PUT", body))).json()).toEqual({ registered: false });
+    expect(await (await PUT(request("PUT", body))).json()).toEqual({ registered: true });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("distinguishes a provider-expired owned subscription from a missing one", async () => {
+    lookup.mockResolvedValueOnce(subscription);
+    send.mockRejectedValueOnce({statusCode:410});
+    expect((await PUT(request("PUT"))).status).toBe(410);
   });
 
   it("only sends a provider test for a subscription found in the signed-in account", async () => {

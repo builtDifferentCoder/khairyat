@@ -3,10 +3,10 @@ import { expectNoSeriousA11yViolations, freshEmail, settle, signIn, stabilizeDev
 
 test.beforeEach(async ({ page }) => { await stabilizeDevNavigation(page); });
 
-test("keeps the Club locked with only two accepted people", async ({ page, context, baseURL }, info) => {
+test("keeps the Club locked until one person accepts", async ({ page, context, baseURL }, info) => {
   await signIn(context, baseURL, freshEmail(info, "club-locked"));
   await page.goto("/club");
-  await expect(page.getByText("2 of 3 people accepted")).toBeVisible();
+  await expect(page.getByText("Invites accepted: 0 of 1")).toBeVisible();
   await expect(page.getByLabel("Date of birth", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("main").getByRole("link", { name: "My people", exact: true })).toHaveAttribute("href", "/people");
 });

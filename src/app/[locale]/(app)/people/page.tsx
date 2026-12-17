@@ -1,3 +1,5 @@
+import { inbox } from "@/lib/checkin/inbox";
+import { ShareInvite } from "@/components/checkin/InviteActions";
 import { alertChannels } from "@/lib/checkin/alert-channels";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -15,13 +17,14 @@ import { requireApp } from "@/lib/checkin/session";
 
 async function Content() {
   const [app, t] = await Promise.all([requireApp(), getTranslations()]);
-  const [profile, people, channels] = await Promise.all([app.store.profile(), app.store.people(), alertChannels()]);
+  const [profile, people, channels, links] = await Promise.all([app.store.profile(), app.store.people(), alertChannels(), inbox()]);
   if (!profile || profile.setup_pending) redirect("/setup/time");
   const statuses = people.map(person => deliveryStatus(person, app.test));
   const pending = people.find((person) => person.status === "invited");
   const hasRoom = people.filter(({ status }) => status === "invited" || status === "accepted").length < 5;
   return (
     <>
+      {hasRoom && links?.token && <ShareInvite token={links.token} />}
       {people.length ? (
         <ul data-people-list className="grid gap-3 md:grid-cols-2">
           {people.map((person, index) => (

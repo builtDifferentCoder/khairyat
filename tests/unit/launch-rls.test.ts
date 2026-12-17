@@ -52,6 +52,35 @@ describe("Launch schema access", () => {
       expect(answer.rows).toEqual([{ok:false}]);
     } finally { await db.exec("rollback"); }
   });
+  it("unlocks the Club after exactly one acceptance, never on send", async () => {
+    await db.exec("begin");
+    try {
+      await db.exec("update app_settings set club_enabled=true");
+      const join = async () => (await db.query("select khairyat_club_join($1,'1990-01-01','A','PK',true) as status",[a])).rows;
+      await db.query("update people set status='invited', invited_at=now() where owner_id=$1",[a]);
+      expect(await join()).toEqual([{status:"locked"}]);
+      await db.query("update people set status='accepted', accepted_at=now() where owner_id=$1",[a]);
+      expect(await join()).toEqual([{status:"saved"}]);
+      expect((await db.query("select khairyat_club_active($1) as active",[a])).rows).toEqual([{active:true}]);
+    } finally { await db.exec("rollback"); }
+  });
+  it("saves one private reminder until link rotation or expiry", async () => {
+    await db.exec("begin");
+    try {
+      const code = (await db.query<{code:string}>("select khairyat_inbox($1)->>'token' as code",[a])).rows[0].code;
+      const save = () => db.query("select khairyat_save_link($1,$2,null,'example',now()+interval '1 day')",[b,code]);
+      const count = async (id: string) => (await db.query("select jsonb_array_length(khairyat_inbox($1)->'links') as n",[id])).rows;
+      await save();
+      await save();
+      expect(await count(a)).toEqual([{n:0}]);
+      expect(await count(b)).toEqual([{n:1}]);
+      await db.exec("update pending_links set expires_at=now(); select khairyat_clean_inbox()");
+      expect(await count(b)).toEqual([{n:0}]);
+      await save();
+      await db.query("update invite_links set short_code=khairyat_short_code() where user_id=$1",[a]);
+      expect(await count(b)).toEqual([{n:0}]);
+    } finally { await db.exec("rollback"); }
+  });
   it("checks export projections against the migrated schema", async () => {
     for(const [table, owner, key, fields] of sections) {
       const columns = fields.split(",alerts!")[0];
@@ -105,9 +134,13 @@ describe("Launch schema access", () => {
       expect((await db.query("select has_table_privilege('service_role','auth.users','select') as readable")).rows).toEqual([{readable:false}]);
       await db.exec("set local role service_role");
       const accept = async () => (await db.query<{person:string}>("select khairyat_accept_link($1,$2) as person",[b,token.split("~")[0]])).rows[0].person;
+      await db.query("select khairyat_save_link($1,$2,null,'fixture',now()+interval '1 day')",[b,code]);
       const person = await accept();
       expect(person).toBeTruthy();
       expect(await accept()).toBe(person);
+      expect((await db.query("select * from pending_links where viewer_id=$1",[b])).rows).toHaveLength(0);
+      await db.exec("reset role");
+      expect((await db.query("select * from notification_jobs where person_id=$1 and kind='invite-accepted'",[person])).rows).toHaveLength(1);
       const rows = await db.query("select id,status from people where owner_id=$1 and contact_user_id=$2",[a,b]);
       expect(rows.rows).toEqual([{id:person,status:"accepted"}]);
       expect((await db.query("select channel from khairyat_alert_channels($1) where person_id=$2",[a,person])).rows).toEqual([{channel:"off"}]);

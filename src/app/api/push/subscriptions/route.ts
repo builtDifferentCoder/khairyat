@@ -44,7 +44,7 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   if (!sameOrigin(request)) return empty(403);
-  const parsed = z.object({ endpoint }).safeParse(await limitedJson(request));
+  const parsed = z.object({ endpoint, checkOnly: z.boolean().optional() }).safeParse(await limitedJson(request));
   if (!parsed.success) return empty(400);
   try {
     const app = await getAppContext();
@@ -52,6 +52,7 @@ export async function PUT(request: Request) {
     const config = vapidConfiguration();
     if (!app.test && config.error) return empty(503);
     const subscription = await app.store.pushSubscription(parsed.data.endpoint);
+    if (parsed.data.checkOnly) return Response.json({ registered: Boolean(subscription) });
     if (!subscription) return empty(404);
     if (!app.test && !config.error) {
       const db = createSupabaseAdminClient();
@@ -65,7 +66,7 @@ export async function PUT(request: Request) {
     return empty(204);
   } catch (error) {
     const code = (error as { statusCode?: number })?.statusCode;
-    if (code === 404 || code === 410) return empty(404);
+    if (code === 404 || code === 410) return empty(410);
     captureException(error, { tags: { push_step: "test" } });
     return empty(502);
   }

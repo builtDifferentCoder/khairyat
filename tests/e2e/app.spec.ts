@@ -347,6 +347,15 @@ test("registers the root worker, saves this device, and requests a test push", a
   await send.click();
   expect((await response).status()).toBe(204);
   await expect(page.getByText("Test notification sent. Check this device’s notifications.")).toBeVisible();
+  const attempts: string[] = [];
+  await page.route("**/api/push/subscriptions", async route => {
+    attempts.push(route.request().method());
+    if (attempts.length === 1) await route.fulfill({status:410});
+    else await route.continue();
+  });
+  await send.click();
+  await expect.poll(() => attempts).toEqual(["PUT", "POST", "PUT"]);
+  await expect(page.getByText("Test notification sent. Check this device’s notifications.")).toBeVisible();
 });
 
 for (const theme of THEMES) {

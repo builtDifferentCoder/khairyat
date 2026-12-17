@@ -77,6 +77,16 @@ describe("notification tick", () => {
     vi.stubEnv("VAPID_PRIVATE_KEY", Buffer.from([...Array(31).fill(0), 1]).toString("base64url"));
     vi.stubEnv("VAPID_SUBJECT", "mailto:hello@example.test");
   });
+  it("pushes the original acceptance without creating a duplicate Inbox row", async () => {
+    const { db, tables, job, enqueue } = fixture({ kind: "invite-accepted" });
+    job.delivery_key = "accept:" + checkin;
+    job.checkin_id = null;
+    tables.notifications = { id: checkin, body: "Someone accepted your invite" };
+    expect((await runNotificationTick(db, now)).sent).toBe(1);
+    expect(push).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ notificationId: checkin, url: "/people" }));
+    expect(enqueue).not.toHaveBeenCalled();
+  });
+
   afterEach(() => vi.unstubAllEnvs());
 
   it("stores the ask even without a device and reuses its id on retry", async () => {
