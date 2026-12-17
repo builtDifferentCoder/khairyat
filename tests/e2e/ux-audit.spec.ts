@@ -317,15 +317,17 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     page.on("response", (response) => {
       if (response.status() >= 400 && response.request().resourceType() !== "document") faults.push(`${response.status()} ${response.url()}`);
     });
-    const navigation = await page.goto(route);
+    const navigation = await page.goto(route === "/inbox?review=link" ? "/i/7Kp2vQ9a" : route);
     expect(navigation?.status()).toBe(route === "/retired-route" ? 404 : 200);
     await settle(page);
     if (route === "/inbox?review=link") {
-      await page.goto("/i/7Kp2vQ9a");
-      await settle(page);
       await page.getByRole("button", { name: "Not right now" }).click();
       await expect(page).toHaveURL(/\/today$/);
-      await page.goto("/inbox");
+      await settle(page);
+      await page.locator('nav a[href="/inbox"]:visible').click();
+      await expect(page).toHaveURL(/\/inbox$/);
+      await settle(page);
+      await expect(page).toHaveTitle(/Khairyat/);
       await expect(page.getByText(/Hamza wants you/)).toBeVisible();
     }
     if (route === "/inbox?review=accepted-watching" || route === "/i/7Kp2vQ9a?review=accepted") {
