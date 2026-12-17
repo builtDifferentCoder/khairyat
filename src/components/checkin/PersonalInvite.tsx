@@ -22,13 +22,13 @@ export function PersonalInvite({ token, name, registered, publicKey }: {
 }) {
   const t = useTranslations();
   const [state, action, pending] = useActionState(acceptPersonal.bind(null, token), "");
-  if (state && state !== "invalid") return <>
+  if (state && state !== "invalid" && state !== "unavailable") return <>
     <p role="status">{t("alerts.invite.accepted", { name })}</p>
     {!registered && <AlertSetup person={state} name={name} publicKey={publicKey} />}
     <ButtonLink variant="secondary" href="/today">{t(registered ? "tabs.today" : "checkin.people.skip")}</ButtonLink>
   </>;
   return <form action={action} className="grid gap-3">
-    {state && <p role="alert">{t("invites.invalid")}</p>}
+    {state && <p role="alert">{t(state === "invalid" ? "invites.invalid" : "login.account.unavailable")}</p>}
     <Button data-primary-action type="submit" pending={pending}>{t("alerts.invite.accept")}</Button>
     <Button type="submit" formAction={dismissPersonal} formNoValidate variant="secondary">{t("alerts.invite.decline")}</Button>
   </form>;

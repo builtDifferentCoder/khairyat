@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from "node:fs";
+import { issueShare, validShare } from "@/lib/checkin/share-code";
 import { sections } from "@/lib/checkin/export";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -13,7 +14,7 @@ describe("Launch schema access", () => {
     await db.exec(`
       create role anon;
       create role authenticated;
-      create role service_role;
+      create role service_role bypassrls;
       create schema auth;
       create schema realtime;
       create table realtime.messages (extension text);
@@ -90,6 +91,27 @@ describe("Launch schema access", () => {
         expect((await db.query("select * from "+name)).rows,name).toHaveLength(0);
       for(const name of ["auth.users","profiles","people","checkins","push_subscriptions","club_members","person_alerts"])
         expect((await db.query("select * from "+name)).rows,name).toHaveLength(1);
+    } finally { await db.exec("rollback"); }
+  });
+  it.each([false, true])("accepts a signed share as service_role without auth table access (pending email %s)", async pending => {
+    await db.exec("begin");
+    try {
+      await db.query("delete from push_subscriptions where user_id=$1",[b]);
+      if (pending) await db.query("insert into people(owner_id,name,email,status,invited_at) values ($1,'Guest','owner1@example.test','invited',now())",[a]);
+      const code = (await db.query<{code:string}>("select khairyat_inbox($1)->>'token' as code",[a])).rows[0].code;
+      const now = Date.now();
+      const token = issueShare(code,a,now,"fixture");
+      expect(validShare(token,a,now,"fixture")).toBe(true);
+      expect((await db.query("select has_table_privilege('service_role','auth.users','select') as readable")).rows).toEqual([{readable:false}]);
+      await db.exec("set local role service_role");
+      const accept = async () => (await db.query<{person:string}>("select khairyat_accept_link($1,$2) as person",[b,token.split("~")[0]])).rows[0].person;
+      const person = await accept();
+      expect(person).toBeTruthy();
+      expect(await accept()).toBe(person);
+      const rows = await db.query("select id,status from people where owner_id=$1 and contact_user_id=$2",[a,b]);
+      expect(rows.rows).toEqual([{id:person,status:"accepted"}]);
+      expect((await db.query("select channel from khairyat_alert_channels($1) where person_id=$2",[a,person])).rows).toEqual([{channel:"off"}]);
+      expect((await db.query("select count(*)::int as n from khairyat_looking_out_for($1,now())",[b])).rows).toEqual([{n:1}]);
     } finally { await db.exec("rollback"); }
   });
   afterAll(()=>db.close());
