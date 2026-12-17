@@ -110,8 +110,8 @@ export const RULES: Rule[] = [
   {
     id: "banned-phrase",
     message: "Banned marketing phrase (DESIGN.md).",
-    // CLUB.md section 1 explicitly uses “unlock” for the three-person requirement.
-    pattern: /\b(?:revolutioni[sz]e\w*|seamless\w*|unlock(?! the Yep Club, full of strangers who are just a letter\.)\w*|empower\w*|reimagined|AI-powered|peace of mind)\b/gi,
+    // CLUB.md section 1 explicitly uses “unlock” for Club eligibility.
+    pattern: /\b(?:revolutioni[sz]e\w*|seamless\w*|unlock(?!ed Yep Club!| the Yep Club, full of strangers who are just a letter\.)\w*|empower\w*|reimagined|AI-powered|peace of mind)\b/gi,
     files: /\.(tsx|jsx|mdx?|json)$/,
   },
   {

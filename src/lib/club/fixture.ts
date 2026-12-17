@@ -19,8 +19,8 @@ export function clubFixture(key: string) {
     ["S", "EG", null], ["A", "NG", null], ["E", "FR", null],
   ] as const;
   const fixture: Fixture = {
-    accepted: key.includes("locked") ? 0 : 1,
-    joined: !key.includes("join") && !key.includes("locked"),
+    accepted: key.includes("-locked") ? 0 : 1,
+    joined: !key.includes("today-unlocked-") && !key.includes("join") && !key.includes("-locked"),
     settings: { ...defaultClubSettings, club_enabled: true, ghost_room_enabled: true },
     directory: key.includes("empty") ? [] : entries.map(([letter, country_code, pair_state], index) => ({
       public_id: `33000000-1234-4000-a000-${String(index + 1).padStart(12, "0")}`,

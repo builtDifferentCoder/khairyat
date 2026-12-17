@@ -46,6 +46,8 @@ describe("lint:design", () => {
     expect(rules("a.tsx", `const f = Fraunces({})`)).toContain("banned-font");
     expect(rules("a.tsx", `<p className="font-serif" />`)).toContain("banned-font");
     expect(rules("messages/en.json", `{"a": "Peace of mind for families"}`)).toContain("banned-phrase");
+    expect(rules("messages/en.json", `{"a": "You've unlocked Yep Club!"}`)).not.toContain("banned-phrase");
+    expect(rules("messages/en.json", `{"a": "You've unlocked new features!"}`)).toContain("banned-phrase");
     expect(rules("messages/en.json", `{"a": "Unlock your potential"}`)).toContain("banned-phrase");
     expect(rules("messages/en.json", `{"a": "Add 3 people and you unlock the Yep Club, full of strangers who are just a letter."}`)).not.toContain("banned-phrase");
   });

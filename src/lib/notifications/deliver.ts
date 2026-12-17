@@ -20,7 +20,7 @@ type Job = {
   id: number;
   attempts?: number;
   delivery_key: string;
-  kind: "invite-accepted" | "tier" | "invite" | "ask" | "reminder" | "missed" | "reached" | "checked-in" | "club-request" | "club-accepted" | "club-entered";
+  kind: "club-unlock" | "invite-accepted" | "tier" | "invite" | "ask" | "reminder" | "missed" | "reached" | "checked-in" | "club-request" | "club-accepted" | "club-entered";
   owner_id: string;
   person_id: string | null;
   checkin_id: string | null;
@@ -190,6 +190,14 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
   const name = owner.display_name.trim().split(/\s+/)[0];
   const zone = owner.timezone.split("/").at(-1)?.replaceAll("_", " ") || owner.timezone;
   const paused = Boolean(owner.paused_until && owner.paused_until >= localDay(now, owner.timezone));
+  if (job.kind === "club-unlock") {
+    if (nowMs - Date.parse(job.created_at) > DAY_MS ||
+        !dataOrThrow(await db.rpc("khairyat_club_can_join", { p_user: owner.user_id }))) return skipped;
+    const outcome = await notifyDevices(db, owner.user_id, {
+      kind: "club", body: t("club.readyToJoin"), url: "/club", idempotencyKey: key, retry: true,
+    });
+    return outcome === "sent" ? sent("push") : outcome === "failed" ? failed("push") : skipped;
+  }
   if (job.kind === "invite-accepted") {
     if (contact?.status !== "accepted" || nowMs - Date.parse(job.created_at) > DAY_MS) return skipped;
     const item = dataOrThrow(await db.from("notifications").select("id,body")

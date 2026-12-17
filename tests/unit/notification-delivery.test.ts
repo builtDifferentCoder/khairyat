@@ -19,7 +19,7 @@ const alert = {
   owner_id: owner, person_id: contact, checkin_id: checkin, invite_version: null, created_at: now.toISOString(),
 };
 
-function fixture({ paused = false, status = "missed", kind = "missed", pushOnly = false, verified = true, linked = true } = {}) {
+function fixture({ paused = false, status = "missed", kind = "missed", pushOnly = false, verified = true, linked = true, eligible = false } = {}) {
   const profile = { user_id: owner, display_name: "Ali", timezone: "Europe/London", paused_until: paused ? "2026-10-25" : null };
   const job: Record<string, unknown> = { ...alert, kind, mail_payload: null,
     delivery_key: alert.delivery_key + (pushOnly ? ":push" : "") };
@@ -33,9 +33,9 @@ function fixture({ paused = false, status = "missed", kind = "missed", pushOnly 
   };
   const updates = vi.fn();
   const enqueue = vi.fn();
-  const rpc = vi.fn<(method: string, params: Record<string, unknown>) => Promise<{ data: object[] | null; error: null }>>()
+  const rpc = vi.fn<(method: string, params: Record<string, unknown>) => Promise<{ data: object[] | boolean | null; error: null }>>()
     .mockImplementation(async (method) => ({
-      data: method === "khairyat_claim_notifications" ? [job] : null, error: null,
+      data: method === "khairyat_claim_notifications" ? [job] : method === "khairyat_club_can_join" ? eligible : null, error: null,
     }));
   const db = {
     rpc,
@@ -77,6 +77,19 @@ describe("notification tick", () => {
     vi.stubEnv("VAPID_PRIVATE_KEY", Buffer.from([...Array(31).fill(0), 1]).toString("base64url"));
     vi.stubEnv("VAPID_SUBJECT", "mailto:hello@example.test");
   });
+  it.each([true,false])("checks eligibility at Club push time (%s)", async eligible => {
+    const {db,job,enqueue} = fixture({kind:"club-unlock",eligible});
+    Object.assign(job,{delivery_key:"club-unlock:" + owner, person_id:null, checkin_id:null});
+    await runNotificationTick(db, now);
+    if (!eligible) {
+      expect(push).not.toHaveBeenCalled();
+      expect(enqueue).not.toHaveBeenCalled();
+      return;
+    }
+    expect(enqueue).toHaveBeenCalledWith("notifications",expect.objectContaining({user_id:owner,kind:"club",url:"/club"}), expect.anything());
+    expect(push).toHaveBeenCalledWith(expect.anything(),expect.objectContaining({body:"You've unlocked Yep Club!",url:"/club"}));
+  });
+
   it("pushes the original acceptance without creating a duplicate Inbox row", async () => {
     const { db, tables, job, enqueue } = fixture({ kind: "invite-accepted" });
     job.delivery_key = "accept:" + checkin;
