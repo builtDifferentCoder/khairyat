@@ -19,7 +19,7 @@ export function clubFixture(key: string) {
     ["S", "EG", null], ["A", "NG", null], ["E", "FR", null],
   ] as const;
   const fixture: Fixture = {
-    accepted: key.includes("locked") ? 2 : 3,
+    accepted: key.includes("locked") ? 0 : 1,
     joined: !key.includes("join") && !key.includes("locked"),
     settings: { ...defaultClubSettings, club_enabled: true, ghost_room_enabled: true },
     directory: key.includes("empty") ? [] : entries.map(([letter, country_code, pair_state], index) => ({
@@ -34,7 +34,7 @@ export function clubFixture(key: string) {
 export function fixtureMembership(key: string, birth: string, today: Date): ClubResult["status"] {
   const fixture = clubFixture(key);
   if (!fixture.settings.club_enabled) return "paused";
-  if (fixture.accepted < 3) return "locked";
+  if (fixture.accepted < 1) return "locked";
   const oldestPermitted = new Date(today);
   oldestPermitted.setUTCFullYear(oldestPermitted.getUTCFullYear() - 18);
   if (birth > oldestPermitted.toISOString().slice(0, 10)) return "underage";

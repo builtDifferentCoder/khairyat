@@ -5,9 +5,10 @@ import { refresh } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { shareCode, validShare } from "@/lib/checkin/share-code";
+import { DAY_MS, hashLink, INVITE_DAYS } from "@/lib/notifications/links";
+import { legacyUntil, shareCode, validShare } from "@/lib/checkin/share-code";
 import { inviteAllowed } from "@/lib/auth/account-limits";
-import { testTokens } from "@/lib/checkin/inbox";
+import { testLinks, testTokens } from "@/lib/checkin/inbox";
 import { requireProfile } from "@/lib/checkin/session";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 
@@ -21,9 +22,48 @@ export async function startInvite(token: string, form: FormData) {
   redirect(form.get("create") ? "/signup" : "/login");
 }
 
-export async function dismissPersonal() {
-  (await cookies()).delete("khairyat-personal");
+export async function rememberPersonal(input?: string) {
+  const jar = await cookies();
+  const handoff = jar.get("khairyat-personal")?.value;
+  const token = input ?? handoff;
+  if (!token || !shareCode.safeParse(token).success) return false;
+  const app = await requireProfile();
+  const viewer = app.session.user.id;
+  if (app.test) {
+    const links = testLinks.get(viewer) ?? new Set<string>();
+    testLinks.set(viewer, links.add(token));
+  } else {
+    const db = createSupabaseAdminClient();
+    if (!db || !await inviteAllowed(db, await headers(), "open")) return false;
+    const [code, day] = token.split("~");
+    const link = await db.from("invite_links").select("user_id").eq("short_code", code).maybeSingle();
+    if (!link.data || !validShare(token, link.data.user_id, Date.now())) return false;
+    const expiry = day ? (Number(day) + INVITE_DAYS) * DAY_MS : legacyUntil;
+    const saved = await db.rpc("khairyat_save_link", {
+      p_viewer: viewer, p_code: code, p_day: day ? Number(day) : null,
+      p_hash: hashLink(token), p_expiry: new Date(expiry).toISOString(),
+    });
+    if (saved.error) return false;
+  }
+  if (token === handoff) jar.delete("khairyat-personal");
+  return true;
+}
+
+export async function dismissPersonal(token: string) {
+  if (!await rememberPersonal(token)) return "unavailable";
   redirect("/today");
+}
+
+export async function declineLink(id: string) {
+  const app = await requireProfile();
+  const viewer = app.session.user.id;
+  if (app.test) testLinks.get(viewer)?.delete(id);
+  else {
+    if (!z.uuid().safeParse(id).success) return;
+    const result = await createSupabaseAdminClient()?.from("pending_links").delete().eq("viewer_id", viewer).eq("id", id);
+    if (!result || result.error) throw new Error("Could not remove invite");
+  }
+  refresh();
 }
 
 export async function rotateInvite() {
@@ -47,6 +87,7 @@ export async function acceptPersonal(token: string) {
   if (!shareCode.safeParse(token).success) return "invalid";
   let personId: string;
   if (app.test) {
+    testLinks.get(app.session.user.id)?.delete(token);
     personId = randomUUID();
   } else {
     const db = createSupabaseAdminClient();

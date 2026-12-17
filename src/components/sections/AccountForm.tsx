@@ -1,10 +1,10 @@
 "use client";
 
-import { KeyRound } from "lucide-react";
+import { Eye, EyeOff, KeyRound } from "lucide-react";
 import Image from "next/image";
 import Script from "next/script";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { checkUsername, submitAccount } from "@/app/actions/accounts";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -52,7 +52,7 @@ function Username({ check }: { check: boolean }) {
   const [value, setValue] = useState("");
   const [status, setStatus] = useState<Awaited<ReturnType<typeof checkUsername>> | "checking">("checking");
   useEffect(() => {
-    if (!check || !value) return;
+    if (!check || !usernameField.safeParse(value).success) return;
     let active = true;
     const timer = setTimeout(async () => {
       try {
@@ -62,15 +62,15 @@ function Username({ check }: { check: boolean }) {
     }, 400);
     return () => { active = false; clearTimeout(timer); };
   }, [value, check]);
-  const hint = !value ? "format" : !usernameField.safeParse(value).success ? "invalid" : status;
+  const hint = !value ? "format" : value.includes("@") ? "emailUsername" : !usernameField.safeParse(value).success ? "invalid" : status;
   return <div className="grid gap-1">
     <label className="grid gap-1 font-bold">{t("username")}
-      <Input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={20}
+      <Input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={80} aria-invalid={check && (hint === "invalid" || hint === "emailUsername" || hint === "taken")}
         aria-describedby={check ? "username-status" : undefined}
         onChange={e => { setValue(e.target.value); setStatus("checking"); }}
         className="py-3 font-normal" />
     </label>
-    {check && <span id="username-status" role="status" className={hint === "available" ? "text-sm font-bold text-ok-text" : "text-sm text-text-muted"}>{t(hint)}</span>}
+    {check && <span id="username-status" role="status" className={hint === "emailUsername" || hint === "invalid" || hint === "taken" ? "text-sm font-bold text-alert-text" : hint === "available" ? "text-sm font-bold text-ok-text" : "text-sm text-text-muted"}>{t(hint)}</span>}
   </div>;
 }
 
@@ -93,6 +93,8 @@ function Challenge({ siteKey }: { siteKey: string }) {
 export function AccountForm({ mode, name, notices, brand }: { mode: Mode; name?: string; notices?: ReactNode; brand?: ReactNode }) {
   const t = useTranslations("login.account");
   const login = useTranslations("login");
+  const passwordId = useId();
+  const [visible, setVisible] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<Problem>();
   const [challenge, setChallenge] = useState<string>();
@@ -106,6 +108,11 @@ export function AccountForm({ mode, name, notices, brand }: { mode: Mode; name?:
     event.preventDefault();
     if (pending) return;
     const form = new FormData(event.currentTarget);
+    if (creating && !usernameField.safeParse(form.get("username")).success) {
+      setError(undefined);
+      event.currentTarget.querySelector<HTMLInputElement>('input[name="username"]')?.focus();
+      return;
+    }
     form.set("zone", Intl.DateTimeFormat().resolvedOptions().timeZone);
     form.set("mode", mode);
     setPending(true);
@@ -142,10 +149,15 @@ export function AccountForm({ mode, name, notices, brand }: { mode: Mode; name?:
       <Input name="recovery" autoComplete="off" required maxLength={40} spellCheck={false} className="py-3 font-normal" />
     </label>}
     {mode !== "google" && <div className="grid gap-1">
-      <label className="grid gap-1 font-bold">{t(mode === "rotate" ? "current" : mode === "recover" ? "new" : "password")}
-        <Input name="password" type="password" required minLength={existing ? 1 : 10}
-          autoComplete={existing ? "current-password" : "new-password"} className="py-3 font-normal" />
-      </label>
+      <label htmlFor={passwordId} className="font-bold">{t(mode === "rotate" ? "current" : mode === "recover" ? "new" : "password")}</label>
+      <div className="flex items-stretch rounded-input rule-control border-border-strong bg-surface">
+        <input id={passwordId} name="password" type={visible ? "text" : "password"} required minLength={existing ? 1 : 10}
+          autoCapitalize="none" spellCheck={false} autoComplete={existing ? "current-password" : "new-password"} className="min-h-control min-w-0 flex-1 rounded-input bg-surface ps-4 pe-1 py-3 text-md font-normal text-text focus-visible:outline-coral" />
+        <button type="button" className="app-button grid w-control shrink-0 cursor-pointer place-items-center rounded-control"
+          aria-label={t(visible ? "hidePassword" : "showPassword")} aria-controls={passwordId} onClick={() => setVisible(!visible)}>
+          {visible ? <EyeOff aria-hidden /> : <Eye aria-hidden />}
+        </button>
+      </div>
       {!existing && <span className="text-sm text-text-muted">{t("length")}</span>}
     </div>}
     {mode === "login" && <Link href="/recover" className="app-button inline-flex min-h-control items-center font-bold text-action-text">{t("forgot")}</Link>}

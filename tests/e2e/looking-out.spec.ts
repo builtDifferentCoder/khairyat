@@ -104,6 +104,25 @@ test("four tabs, private account menu, room response, rotation and consent", asy
   await expect(page.getByText("Email alerts are on.")).toBeVisible();
 });
 
+test("keeps a deferred link in Inbox until declined and shares directly from People and setup", async ({ context, baseURL, page }, info) => {
+  await signIn(context, baseURL, freshEmail(info, "audit-add"));
+  await page.goto("/setup/person");
+  const link = page.getByLabel("Your invite link");
+  const value = await link.inputValue();
+  await page.goto("/people");
+  await expect(link).toHaveValue(value);
+  await page.goto("/i/7Kp2vQ9a");
+  await settle(page);
+  await page.getByRole("button", {name:"Not right now"}).click();
+  await expect(page).toHaveURL(/\/today$/);
+  await page.goto("/inbox");
+  await page.reload();
+  const card = page.getByRole("listitem").filter({hasText:"Hamza wants you"});
+  await expect(card.getByRole("link")).toHaveAttribute("href","/i/7Kp2vQ9a");
+  await card.getByRole("button",{name:"Decline"}).click();
+  await expect(card).toHaveCount(0);
+});
+
 test("shares a short link before the email form", async ({ context, baseURL, page }, info) => {
   await signIn(context, baseURL, freshEmail(info, "audit-add"));
   await page.addInitScript(() => {

@@ -49,7 +49,7 @@ export const inboxSummary = cache(async () => {
   const pending = today?.status === "pending" && Date.parse(today.alert_at) > app.now.getTime() ? today : null;
   const alerts = watch.filter(needsReach);
   return { ...data, alerts, pending, now: app.now, zone: profile?.timezone ?? "UTC", unread,
-    count: badgeCount(unread, data.requests.length, alerts.length, !!pending) };
+    count: badgeCount(unread, data.requests.length + data.links.length, alerts.length, !!pending) };
 });
 
 export async function feedPage(cursor?: Cursor) {

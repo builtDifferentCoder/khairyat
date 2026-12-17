@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { declineLink } from "@/app/actions/invites";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Bell, Ghost, PhoneCall, UsersRound } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
@@ -48,6 +50,14 @@ async function Content() {
             <p className={detail}>{t("invites.deadline", {time:displayTime(pending.alert_at,zone)})}</p></div>
           <Yep id={pending.id} />
         </li>}
+        {data.links.map(({id, name, token}) => <li key={id} className={card}>
+          <span aria-hidden className={tile + "bg-surface-soft text-text"}><UsersRound /></span>
+          <strong className={copy + " min-w-24"}>{t("invites.person", {name})}</strong>
+          <form action={declineLink.bind(null, id)} className="flex flex-wrap gap-2">
+            <ButtonLink href={"/i/" + token} className="px-3 text-sm">{t("invites.continue")}</ButtonLink>
+            <Button type="submit" variant="secondary" className="px-3 text-sm">{t("checkin.lookingOut.decline")}</Button>
+          </form>
+        </li>)}
         {requests.map(({kind,id,name,country}) => {
           const room = kind === "club";
           return <li key={id} className={card}>

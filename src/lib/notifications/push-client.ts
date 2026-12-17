@@ -22,6 +22,7 @@ export function pushResponseProblem(status: number) {
     case 400: return "subscription";
     case 401: return "session";
     case 403: return "origin";
+    case 410:
     case 404: return "device";
     case 409: return "linked";
     case 503: return "configuration";
@@ -32,6 +33,17 @@ export function pushResponseProblem(status: number) {
 export function vapidBytes(key: string) {
   const encoded = key.replaceAll("-", "+").replaceAll("_", "/");
   return Uint8Array.from(atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, "=")), (char) => char.charCodeAt(0));
+}
+
+export async function checkDevice() {
+  const registration = await navigator.serviceWorker.getRegistration("/");
+  const subscription = await registration?.pushManager.getSubscription();
+  if (!subscription || (subscription.expirationTime && subscription.expirationTime <= Date.now())) return false;
+  const response = await fetch("/api/push/subscriptions", {
+    method: "PUT", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(12_000),
+    body: JSON.stringify({ endpoint: subscription.endpoint, checkOnly: true }),
+  });
+  return response.ok && (await response.json()).registered === true;
 }
 
 export async function activePushWorker() {

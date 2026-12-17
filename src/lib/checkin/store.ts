@@ -165,6 +165,7 @@ function fixture(id: string, now: Date): Memory {
     status: index < 2 ? "accepted" : "invited", invited_at: "2026-12-11T08:00:00Z", contact_user_id: null,
   }));
   if (id.startsWith("test-audit-setup-") || id.startsWith("test-audit-add-")) data.people = [];
+  if (id.startsWith("test-audit-people-alerts-off-")) data.people = data.people.slice(0, 2);
   if (id.startsWith("test-audit-today-solo-")) data.people = [];
   if (id.startsWith("test-audit-today-invited-")) data.people = data.people.slice(2);
   if (id.startsWith("test-audit-setup-time-")) data.profile = null;

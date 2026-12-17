@@ -14,7 +14,7 @@ export async function getLeaderboard(context: NonNullable<Awaited<ReturnType<typ
   if (!context.settings.club_enabled) return null;
   if (context.test) {
     const fixture = clubFixture(context.user.id);
-    if (!fixture.joined || fixture.accepted < 3) return null;
+    if (!fixture.joined || fixture.accepted < 1) return null;
     const samples = [["A", "AE", 14], ["J", "BR", 11], ["H", "PK", 9], ["N", "IN", 8], ["S", "ES", 7], ["T", "US", 6]] as const;
     return { week: "2026-12-07", badges: context.settings.leaderboard_top_n_badge,
       members: context.user.id.includes("board-empty") ? [] : samples.map(([letter, country_code, kept_count], i) => ({

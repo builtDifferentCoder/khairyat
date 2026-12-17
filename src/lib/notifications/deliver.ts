@@ -20,7 +20,7 @@ type Job = {
   id: number;
   attempts?: number;
   delivery_key: string;
-  kind: "tier" | "invite" | "ask" | "reminder" | "missed" | "reached" | "checked-in" | "club-request" | "club-accepted" | "club-entered";
+  kind: "invite-accepted" | "tier" | "invite" | "ask" | "reminder" | "missed" | "reached" | "checked-in" | "club-request" | "club-accepted" | "club-entered";
   owner_id: string;
   person_id: string | null;
   checkin_id: string | null;
@@ -48,7 +48,7 @@ function vapidChannel() {
   return settings.error ? null : pushChannel(settings);
 }
 
-type PushKind = "ask" | "remind" | "alert" | "checked_in" | "test" | "invite_received" | "ghost_room_request" | "club" | "streak_tier";
+type PushKind = "invite_accepted" | "ask" | "remind" | "alert" | "checked_in" | "test" | "invite_received" | "ghost_room_request" | "club" | "streak_tier";
 
 export async function logAttempt(query: PromiseLike<{ error: unknown }>) {
   try {
@@ -60,17 +60,17 @@ export async function logAttempt(query: PromiseLike<{ error: unknown }>) {
 
 export async function notifyDevices(db: SupabaseClient, user: string, notification: {
   body: string; url?: string; idempotencyKey: string; checkinToken?: string;
-  kind: PushKind; source?: string; device?: { endpoint: string; keys: { auth: string; p256dh: string } }; ttl?: number; retry?: boolean;
+  kind: PushKind; existingId?: string; source?: string; device?: { endpoint: string; keys: { auth: string; p256dh: string } }; ttl?: number; retry?: boolean;
 }) {
   // Stable across leases and devices. Never persist signed action tokens.
   const hash = createHash("sha256").update(user + ":" + notification.idempotencyKey).digest("hex");
-  const id = [hash.slice(0,8),hash.slice(8,12),"8"+hash.slice(13,16),"a"+hash.slice(17,20),hash.slice(20,32)].join("-");
+  const id = notification.existingId ?? [hash.slice(0,8),hash.slice(8,12),"8"+hash.slice(13,16),"a"+hash.slice(17,20),hash.slice(20,32)].join("-");
   const target = new URL(notification.url ?? "/today", siteUrl());
-  const { error } = await db.from("notifications").upsert({
+  const error = notification.existingId ? null : (await db.from("notifications").upsert({
     id, user_id: user, kind: notification.kind === "alert" ? "missed_alert" : notification.kind,
     title: SITE_NAME, body: notification.body, data: { source: notification.source },
     url: notification.kind === "alert" ? "/looking-out-for" : target.pathname + target.search,
-  }, { onConflict: "id", ignoreDuplicates: true });
+  }, { onConflict: "id", ignoreDuplicates: true })).error;
   // Preserve existing safety pushes during rollout before the owner applies the migration.
   if (error && !["PGRST205", "42P01"].includes(error.code)) throw error;
   const channel = vapidChannel();
@@ -105,7 +105,12 @@ export async function notifyDevices(db: SupabaseClient, user: string, notificati
     } catch (error) {
       const code = (error as Partial<WebPushError>)?.statusCode;
       await finish("failed", typeof code === "number" ? "HTTP " + code : "transport");
-      if (notification.device) throw error;
+      if (notification.device) {
+        if (code === 404 || code === 410) {
+          await db.from("push_subscriptions").delete().eq("user_id", user).eq("endpoint", endpoint);
+        }
+        throw error;
+      }
       if (code === 404 || code === 410) {
         await db.from("push_subscriptions").delete().eq("id", id);
       } else {
@@ -185,6 +190,17 @@ async function deliver(db: SupabaseClient, job: Job, now: Date, lease: string): 
   const name = owner.display_name.trim().split(/\s+/)[0];
   const zone = owner.timezone.split("/").at(-1)?.replaceAll("_", " ") || owner.timezone;
   const paused = Boolean(owner.paused_until && owner.paused_until >= localDay(now, owner.timezone));
+  if (job.kind === "invite-accepted") {
+    if (contact?.status !== "accepted" || nowMs - Date.parse(job.created_at) > DAY_MS) return skipped;
+    const item = dataOrThrow(await db.from("notifications").select("id,body")
+      .eq("id", key.slice("accept:".length)).eq("kind", "invite_accepted").eq("user_id", owner.user_id)
+      .eq("data->>person", contact.id).maybeSingle());
+    if (!item) return skipped;
+    const outcome = await notifyDevices(db, owner.user_id, {
+      kind: "invite_accepted", existingId: item.id, body: item.body, url: "/people", idempotencyKey: key, retry: true,
+    });
+    return outcome === "sent" ? sent("push") : outcome === "failed" ? failed("push") : skipped;
+  }
   if (job.kind === "tier") {
     const days = Number(key.split(":").at(-1));
     const { current, promoted } = streakTier(days);
