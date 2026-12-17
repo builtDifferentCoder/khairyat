@@ -303,6 +303,15 @@ test("gives people a recovery path when browser notifications are blocked", asyn
   await expect(page.getByRole("link", { name: /Notifications are off/ })).toBeVisible();
 });
 
+test("offers eligible nonmembers the Club rules without automatically joining", async ({ page, context, baseURL }, info) => {
+  await signIn(context, baseURL, freshEmail(info, "audit-today-unlocked"));
+  await page.goto("/today");
+  await settle(page);
+  await page.getByRole("link", { name: /You've unlocked Yep Club/ }).click();
+  await expect(page).toHaveURL(/\/club$/);
+  await expect(page.getByLabel("Date of birth", { exact: true })).toBeVisible();
+});
+
 test("registers the root worker, saves this device, and requests a test push", async ({ page, context, baseURL, request }, info) => {
   test.setTimeout(60_000);
   await signIn(context, baseURL, freshEmail(info, "audit-notifications"));
@@ -342,19 +351,22 @@ test("registers the root worker, saves this device, and requests a test push", a
   const send = page.getByRole("button", { name: "Send me a test Still alive?" });
   await enable.click();
   await expect(page.getByText("Notifications are on for this device.")).toBeVisible({ timeout: 20_000 });
+  await expect(enable).toHaveCount(0);
   expect(await page.evaluate(async () => (await navigator.serviceWorker.ready).scope)).toBe(new URL("/", baseURL).href);
-  const response = page.waitForResponse((item) => new URL(item.url()).pathname === "/api/push/subscriptions" && item.request().method() === "PUT");
+  const response = page.waitForResponse((item) => new URL(item.url()).pathname === "/api/push/subscriptions" && item.request().method() === "PUT" && !item.request().postDataJSON().checkOnly);
   await send.click();
   expect((await response).status()).toBe(204);
   await expect(page.getByText("Test notification sent. Check this device’s notifications.")).toBeVisible();
   const attempts: string[] = [];
   await page.route("**/api/push/subscriptions", async route => {
+    if (route.request().postDataJSON().checkOnly) return route.continue();
     attempts.push(route.request().method());
     if (attempts.length === 1) await route.fulfill({status:410});
     else await route.continue();
   });
   await send.click();
   await expect.poll(() => attempts).toEqual(["PUT", "POST", "PUT"]);
+  await expect(enable).toHaveCount(0);
   await expect(page.getByText("Test notification sent. Check this device’s notifications.")).toBeVisible();
 });
 

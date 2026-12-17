@@ -52,6 +52,31 @@ describe("Launch schema access", () => {
       expect(answer.rows).toEqual([{ok:false}]);
     } finally { await db.exec("rollback"); }
   });
+  it("queues a single Club prompt only on first qualification and rechecks membership", async () => {
+    await db.exec("begin");
+    try {
+      const jobs = async () => (await db.query("select id from notification_jobs where owner_id=$1 and kind='club-unlock'",[a])).rows;
+      const eligible = async () => (await db.query("select khairyat_club_can_join($1) as ok",[a])).rows;
+      const accept = async () => {
+        await db.query("update people set status='invited',invited_at=now() where owner_id=$1",[a]);
+        await db.query("update people set status='accepted',accepted_at=now() where owner_id=$1",[a]);
+      };
+      expect(await jobs()).toHaveLength(0);
+      await db.exec("update app_settings set club_enabled=true");
+      expect(await eligible()).toEqual([{ok:true}]);
+      expect(await jobs()).toHaveLength(0);
+      await accept();
+      await accept();
+      expect(await jobs()).toHaveLength(1);
+      await db.exec("update app_settings set club_enabled=false");
+      expect(await eligible()).toEqual([{ok:false}]);
+      await db.exec("update app_settings set club_enabled=true");
+      await db.query("select khairyat_club_join($1,'1990-01-01','A','PK',true)",[a]);
+      expect(await eligible()).toEqual([{ok:false}]);
+      await db.exec("set local role service_role");
+      expect(await eligible()).toEqual([{ok:false}]);
+    } finally { await db.exec("rollback"); }
+  });
   it("unlocks the Club after exactly one acceptance, never on send", async () => {
     await db.exec("begin");
     try {

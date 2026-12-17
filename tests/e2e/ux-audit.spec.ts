@@ -4,12 +4,12 @@ import { expectNoSeriousA11yViolations, seedLinkReview, settle, signIn, stabiliz
 const viewportWidths = [320, 375, 390, 768, 1024, 1440];
 const appLayoutRoutes = [
   "/inbox?review=link", "/inbox", "/inbox?review=empty", "/inbox?review=watching", "/inbox?review=direct-watching", "/inbox?review=accepted-watching", "/people?review=alerts-off",
-  "/today?review=solo", "/today?review=invited",
+  "/today?review=unlocked", "/today?review=solo", "/today?review=invited",
   "/today", "/today?review=done", "/today?review=paused", "/today?review=missed",
   "/today?review=watching", "/today?review=off-watching", "/people", "/people?review=watching", "/people/add",
   "/today?review=first", "/today?review=after-deadline", "/today?review=checkin-error",
   "/looking-out-for", "/looking-out-for?review=watching", "/looking-out-for?review=reached",
-  "/settings", "/settings?review=rotate", "/settings?review=add-password", "/settings?review=delete-account", "/settings?review=phone", "/settings?review=watching",
+  "/settings", "/settings?review=enabled", "/settings?review=rotate", "/settings?review=add-password", "/settings?review=delete-account", "/settings?review=phone", "/settings?review=watching",
   "/settings?review=timezone", "/settings?review=ask", "/settings?review=alert", "/settings?review=reminder",
 ];
 const appRoutes = [
@@ -301,6 +301,16 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
       const state = route === buddyRoute ? "buddy" : new URL(route, baseURL).searchParams.get("review");
       await signIn(context, baseURL, `audit-ghost-${state}-${theme}-${width}@example.test`);
     }
+    if (route === "/settings?review=enabled") {
+      await context.grantPermissions(["notifications"]);
+      await page.addInitScript(() => {
+        Object.defineProperty(Notification, "permission", { value: "granted" });
+        Object.defineProperty(navigator.serviceWorker,"getRegistration",{value:async () => ({
+          pushManager:{getSubscription:async () => ({endpoint:"https://fcm.googleapis.com/fcm/send/mock-device"})},
+        })});
+      });
+      await page.route("**/api/push/subscriptions", route => route.fulfill({json:{registered:true}}));
+    }
     if (route === "/settings?review=add-password") {
       await context.addCookies([{ name: "khairyat-e2e-owner", value: "sunnyhamza:google", url: baseURL! }]);
     }
@@ -320,6 +330,17 @@ for (const route of routes) for (const theme of THEMES) for (const width of appL
     const navigation = await page.goto(route === "/inbox?review=link" ? "/i/7Kp2vQ9a" : route);
     expect(navigation?.status()).toBe(route === "/retired-route" ? 404 : 200);
     await settle(page);
+    if (route === "/settings?review=enabled") {
+      const enabled = page.getByText("Notifications are on for this device.");
+      await expect(enabled).toBeVisible();
+      await enabled.scrollIntoViewIfNeeded();
+      await expect(page.getByRole("button", {name:"Turn on notifications"})).toHaveCount(0);
+    }
+    if (route === "/today?review=unlocked") {
+      const prompt = page.getByRole("link", { name: /You've unlocked Yep Club/ });
+      await expect(prompt).toBeVisible();
+      await prompt.scrollIntoViewIfNeeded();
+    }
     if (route === "/inbox?review=link") {
       await page.getByRole("button", { name: "Not right now" }).click();
       await expect(page).toHaveURL(/\/today$/);

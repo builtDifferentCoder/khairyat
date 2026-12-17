@@ -1,10 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
-import { activePushWorker, pushAvailability, pushProblem, pushResponseProblem, vapidBytes, type PushStep } from "@/lib/notifications/push-client";
+import { activePushWorker, checkDevice, pushAvailability, pushProblem, pushResponseProblem, vapidBytes, type PushStep } from "@/lib/notifications/push-client";
 
 function subscribe(onChange: () => void) {
   window.addEventListener("focus", onChange);
@@ -43,6 +43,29 @@ export function PushSetup({ publicKey, next, settings = false, alternative, onEn
   const browser = useSyncExternalStore<ReturnType<typeof browserState> | "loading">(subscribe, browserState, () => "loading");
   const [status, setStatus] = useState<Status>("idle");
   const [pending, setPending] = useState<"enable" | "test" | null>(null);
+
+  const [device, setDevice] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!settings || browser === "loading" || pending) return;
+    let revision = 0;
+    async function verify() {
+      if (document.hidden) return;
+      const request = ++revision;
+      const active = browser === "available" && Notification.permission === "granted"
+        && await checkDevice().catch(() => false);
+      if (request !== revision) return;
+      setDevice(active);
+      if (!active) setStatus(previous => previous === "enabled" || previous === "sent" ? "idle" : previous);
+    }
+    void verify();
+    window.addEventListener("focus", verify);
+    document.addEventListener("visibilitychange", verify);
+    return () => {
+      revision++;
+      window.removeEventListener("focus", verify);
+      document.removeEventListener("visibilitychange", verify);
+    };
+  }, [settings, browser, pending]);
 
   async function submit(mode: "enable" | "test") {
     if (browser === "loading") return;
@@ -93,6 +116,7 @@ export function PushSetup({ publicKey, next, settings = false, alternative, onEn
         }
       }
       if (response.ok) {
+        if (settings) setDevice(true);
         if (mode === "enable") onEnabled?.();
         setStatus(mode === "enable" ? "enabled" : "sent");
       } else {
@@ -111,6 +135,7 @@ export function PushSetup({ publicKey, next, settings = false, alternative, onEn
 
   if (status === "enabled" && next) return <ButtonLink href={next}>{t("setup.continue")}</ButtonLink>;
 
+  const connected = settings && browser === "available" && device === true;
   const blocked = (!onEnabled && browser === "denied") || status === "denied";
   const ios = status === "ios";
   const success = status === "enabled" || status === "sent";
@@ -135,9 +160,11 @@ export function PushSetup({ publicKey, next, settings = false, alternative, onEn
       )}
       {success && <Notice tone="success">{t(`push.feedback.${status}`)}</Notice>}
       {status !== "idle" && !success && !ios && !blocked && <Notice tone="error">{t(`push.feedback.${status}`)}</Notice>}
-      <Button onClick={() => submit("enable")} disabled={unavailable}>
+      {connected && status === "idle" && <Notice tone="success">{t("push.feedback.enabled")}</Notice>}
+      {settings && device === null ? <div aria-hidden className="skeleton-block min-h-control rounded-control bg-surface-soft" />
+        : !connected && <Button onClick={() => submit("enable")} disabled={unavailable}>
         {pending === "enable" ? t("forms.working") : t("push.enable")}
-      </Button>
+      </Button>}
       {settings && (
         <Button variant="secondary" onClick={() => submit("test")} disabled={unavailable}>
           {pending === "test" ? t("forms.working") : t("push.test")}

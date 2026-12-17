@@ -3,7 +3,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { RouteSkeleton } from "@/components/checkin/RouteSkeleton";
-import { Check } from "lucide-react";
+import { ChevronRight, Ghost, Check } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { clubFixture } from "@/lib/club/fixture";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { StreakChip } from "@/components/checkin/StreakChip";
 import { CheckInButton } from "@/components/checkin/CheckInButton";
 import { DonateCard } from "@/components/checkin/DonateCard";
@@ -80,6 +83,23 @@ async function DashboardPeople({ people }: { people: Person[] }) {
       </ButtonLink>
     </section>
   );
+}
+
+async function ClubPrompt() {
+  const app = await requireApp();
+  const user = app.session.user.id;
+  const eligible = app.test ? !clubFixture(user).joined && clubFixture(user).accepted >= 1
+    : (await createSupabaseAdminClient()?.rpc("khairyat_club_can_join", { p_user: user }))?.data === true;
+  if (!eligible) return null;
+  const t = await getTranslations("club");
+  return <Link href="/club" className="app-button flex min-h-control cursor-pointer items-center gap-3 rounded-card bg-plum p-4 text-on-plum hover:brightness-110 active:brightness-90 md:col-span-2 lg:col-span-12">
+    <span className="grid size-control shrink-0 place-items-center rounded-full bg-sun text-on-bright"><Ghost aria-hidden /></span>
+    <span className="min-w-0 flex-1">
+      <strong className="block text-balance font-display text-lg font-heavy">{t("readyToJoin")}</strong>
+      <span className="block text-sm text-on-plum-muted">{t("joinHint")}</span>
+    </span>
+    <ChevronRight className="size-5 shrink-0" aria-hidden />
+  </Link>;
 }
 
 async function Content() {
@@ -188,6 +208,7 @@ async function Content() {
           )}
         </section>
         <DashboardPeople people={people} />
+        {names && <Suspense><ClubPrompt /></Suspense>}
         <section className="hidden flex-col gap-4 rounded-card bg-surface p-6 md:col-span-2 md:flex lg:col-span-12">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-2xl">{tabs("lookingOut")}</h2>

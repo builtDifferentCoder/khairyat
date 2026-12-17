@@ -441,6 +441,8 @@
   },
   "club": {
     "title": "The Yep Club",
+    "readyToJoin": "You've unlocked Yep Club!",
+    "joinHint": "Use a letter instead of your name. See the rules.",
     "everyone": "Everyone",
     "buddies": "My buddies",
     "requests": "Requests",
