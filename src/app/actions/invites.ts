@@ -5,7 +5,7 @@ import { refresh } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { shareCode,validShare } from "@/lib/checkin/share-code";
+import { shareCode, validShare } from "@/lib/checkin/share-code";
 import { inviteAllowed } from "@/lib/auth/account-limits";
 import { testTokens } from "@/lib/checkin/inbox";
 import { requireProfile } from "@/lib/checkin/session";
@@ -45,21 +45,26 @@ export async function rotateInvite() {
 export async function acceptPersonal(token: string) {
   const app = await requireProfile();
   if (!shareCode.safeParse(token).success) return "invalid";
-  let person;
-  if(app.test) person={data:randomUUID()};
-  else {
+  let personId: string;
+  if (app.test) {
+    personId = randomUUID();
+  } else {
     const db = createSupabaseAdminClient();
-    if(!db || !await inviteAllowed(db,await headers(),"accept",app.session.user.id)) return "invalid";
-    const code=token.split("~")[0];
-    const {data}=await db.from("invite_links").select("user_id").eq("short_code",code).maybeSingle();
-    if(!data || !validShare(token,data.user_id,Date.now())) return "invalid";
-    person=await db.rpc("khairyat_accept_link",{p_viewer:app.session.user.id,p_code:code});
+    if (!db) return "unavailable";
+    const viewer = app.session.user.id;
+    if (!await inviteAllowed(db, await headers(), "accept", viewer)) return "unavailable";
+    const code = token.split("~")[0];
+    const link = await db.from("invite_links").select("user_id").eq("short_code", code).maybeSingle();
+    if (link.error) return "unavailable";
+    if (!link.data || link.data.user_id === viewer || !validShare(token, link.data.user_id, Date.now())) return "invalid";
+    const person = await db.rpc("khairyat_accept_link", { p_viewer: viewer, p_code: code });
+    const parsed = z.uuid().safeParse(person.data);
+    if (person.error || !parsed.success) return "unavailable";
+    personId = parsed.data;
   }
-  const parsed = z.uuid().safeParse(person?.data);
-  if (!parsed.success) return "invalid";
   // A cookie mutation makes Next render the route again. Only clear the
   // sign-in handoff for this invite, preserving other open invitations.
   const jar = await cookies();
   if (jar.get("khairyat-personal")?.value === token) jar.delete("khairyat-personal");
-  return parsed.data;
+  return personId;
 }
